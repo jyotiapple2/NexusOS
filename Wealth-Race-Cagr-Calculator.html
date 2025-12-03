@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compounder Pro | Wealth SaaS</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* --- Base SaaS Styles --- */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #0f172a;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* --- Chart & Animation Styles --- */
+        .sync-transition {
+            transition-property: width, left, transform;
+            transition-duration: 0.3s;
+            transition-timing-function: linear;
+        }
+
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 44px;
+            z-index: 20;
+            transition: transform 0.3s linear;
+        }
+
+        .bar-visualization {
+            height: 36px;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            position: relative;
+            transition: width 0.3s linear;
+        }
+
+        .bar-visualization::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.15), transparent);
+            pointer-events: none;
+        }
+
+        .bar-label-container {
+            width: 80px; 
+            text-align: right;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .rank-badge {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fbbf24; 
+            color: #0f172a;
+            border-radius: 6px; 
+            font-size: 0.85rem;
+            font-weight: 800;
+            margin-right: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .bar-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #e2e8f0;
+        }
+
+        .bar-value {
+            position: absolute;
+            left: 100%;
+            margin-left: 12px;
+            font-family: 'Roboto Mono', monospace; 
+            font-weight: 700;
+            font-size: 1rem;
+            white-space: nowrap;
+            color: #fff;
+            background-color: rgba(15, 23, 42, 0.85);
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.1);
+            z-index: 30;
+            transition: left 0.3s linear;
+        }
+
+        .chart-container {
+            position: relative;
+            min-height: 400px; 
+            padding-right: 180px; 
+            padding-left: 110px; 
+            overflow: hidden; 
+            background: linear-gradient(to right, #1e293b 0%, #0f172a 100%);
+            border-radius: 12px;
+            border: 1px solid #334155;
+            transition: height 0.3s ease;
+        }
+
+        /* Full Screen Chart Mode */
+        .chart-fullscreen-wrapper {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 100 !important;
+            background-color: #0f172a !important;
+            padding: 2rem !important;
+            display: flex;
+            flex-direction: column;
+            border-radius: 0 !important;
+        }
+        .chart-fullscreen-wrapper .chart-container {
+            flex: 1;
+            border: none;
+            background: linear-gradient(to right, #1e293b 0%, #0f172a 100%);
+            /* Recalculate height for fullscreen */
+            height: 100% !important; 
+        }
+
+        /* Axis Styles */
+        .axis-line {
+            position: absolute;
+            height: 100%;
+            top: 0;
+            border-left: 1px dashed rgba(255, 255, 255, 0.15); 
+            z-index: 10;
+            transition: left 0.3s linear;
+        }
+        .axis-label {
+            position: absolute;
+            bottom: 5px; 
+            right: -5px; 
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            background-color: rgba(15, 23, 42, 0.9);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+            z-index: 15;
+            pointer-events: none;
+            transition: left 0.3s linear;
+        }
+
+        /* SaaS Specific Styles */
+        .locked-feature {
+            position: relative;
+            opacity: 0.6;
+            pointer-events: none; 
+            filter: grayscale(0.8);
+            transition: all 0.3s ease;
+        }
+        .locked-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(1px);
+            border-radius: 6px;
+            z-index: 40;
+            cursor: pointer;
+            pointer-events: auto; 
+        }
+        .locked-overlay:hover {
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .modal-bg { animation: fadeIn 0.2s ease-out forwards; }
+        .modal-content { animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Mobile Sidebar Drawer */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 40;
+            display: none;
+        }
+        .sidebar-backdrop.open { display: block; }
+        
+        .mobile-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .mobile-sidebar.open { transform: translateX(0); }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+  <button onclick="window.location.href='dashboard.html'" 
+style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
+⬅ Back
+</button>
+
+
+    <!-- MOBILE SIDEBAR BACKDROP & DRAWER -->
+    <div id="mobileBackdrop" class="sidebar-backdrop md:hidden" onclick="toggleMobileMenu()"></div>
+    <div id="mobileSidebar" class="mobile-sidebar fixed inset-y-0 left-0 w-64 bg-slate-900 border-r border-slate-800 z-50 flex flex-col md:hidden shadow-2xl">
+        <!-- Replicated Sidebar Content for Mobile -->
+        <div class="p-6 border-b border-slate-800 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">C</div>
+                <h1 class="font-bold text-xl tracking-tight text-white">Compounder</h1>
+            </div>
+            <button onclick="toggleMobileMenu()" class="text-slate-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4" id="mobile-sidebar-content">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex-col hidden md:flex z-50">
+        <div class="p-6 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">C</div>
+                <h1 class="font-bold text-xl tracking-tight text-white">Compounder<span class="text-blue-400">Pro</span></h1>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-4 space-y-2 overflow-y-auto" id="desktop-nav">
+            <!-- Navigation Links -->
+            <div class="px-2 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Dashboard</div>
+            <a href="#" onclick="showSection('simulator')" class="flex items-center gap-3 px-3 py-2 text-blue-400 bg-blue-500/10 rounded-lg border border-blue-500/20 font-medium">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                Simulator
+            </a>
+            <a href="#" onclick="openSavedScenarios()" class="flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors group">
+                <svg class="w-5 h-5 group-hover:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                Saved Scenarios
+            </a>
+            <a href="#" onclick="openMarketComparison()" class="flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors group">
+                <svg class="w-5 h-5 group-hover:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                Market Comparison
+                <span class="ml-auto text-[10px] text-yellow-400 font-bold border border-yellow-400/30 bg-yellow-400/10 px-1.5 py-0.5 rounded">PRO</span>
+            </a>
+
+            <div class="px-2 mt-8 mb-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">Account</div>
+            <a href="#" onclick="openSettings()" class="flex items-center gap-3 px-3 py-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Settings
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div id="sidebar-plan-card" class="bg-slate-800/50 p-3 rounded-xl border border-slate-700">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-xs">👤</div>
+                    <div class="overflow-hidden">
+                        <div class="text-sm font-bold truncate">Guest User</div>
+                        <div class="text-xs text-slate-500">Free Plan</div>
+                    </div>
+                </div>
+                <button onclick="openPricing()" class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-xs font-bold py-2 rounded-lg shadow-lg transition-all active:scale-95">
+                    Upgrade to PRO ⚡
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
+        <!-- Top Bar -->
+        <header class="h-16 border-b border-slate-800 bg-slate-900/90 backdrop-blur flex items-center justify-between px-4 md:px-6 shrink-0 z-40">
+            <!-- Mobile Menu Button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-slate-400 hover:text-white mr-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            
+            <div class="md:hidden flex items-center gap-2">
+                <span class="font-bold text-white">Compounder</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-4">
+                <h2 class="text-slate-400 font-medium text-sm">Wealth Simulator / <span class="text-white">New Project</span></h2>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button onclick="saveCurrentScenario()" class="hidden md:flex items-center gap-2 px-3 py-1.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-md border border-slate-600 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                    Save
+                </button>
+                <div class="h-6 w-px bg-slate-700 mx-1 hidden md:block"></div>
+                <button id="toggleBtn" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold py-1.5 px-4 md:px-6 rounded-md shadow-lg shadow-blue-900/20 transition-all active:scale-95 text-sm">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    START
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Dashboard Area -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 bg-[#0f172a]">
+            
+            <div class="max-w-7xl mx-auto space-y-6">
+                
+                <!-- Metrics Bar -->
+                <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-slate-800/40 p-4 rounded-xl border border-slate-700">
+                    <div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-start">
+                        <div class="bg-slate-900 px-4 py-2 rounded-lg border border-slate-700 flex items-baseline gap-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Elapsed</span>
+                            <span class="text-xl md:text-2xl font-mono font-bold text-white w-[40px] md:w-[50px] text-right" id="displayYear">0</span>
+                            <span class="text-xs text-slate-400">Yrs</span>
+                            <span class="text-lg md:text-xl font-mono font-bold text-slate-400 w-[25px] md:w-[30px] text-right" id="displayMonth">0</span>
+                            <span class="text-xs text-slate-500">Mos</span>
+                        </div>
+                        <button id="resetBtn" class="md:hidden text-xs font-semibold text-slate-400 hover:text-white border border-slate-600 rounded px-3 py-2">
+                            Reset
+                        </button>
+                    </div>
+                    
+                    <button id="resetBtnDesktop" class="hidden md:block text-xs font-semibold text-slate-400 hover:text-white underline decoration-slate-600 hover:decoration-white underline-offset-4">
+                        Reset Simulation
+                    </button>
+                </div>
+
+                <!-- Simulation Config Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Global Settings -->
+                    <div class="lg:col-span-3 space-y-4">
+                        <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 border-b border-slate-700 pb-2">Global Settings</h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs text-cyan-400 font-semibold mb-1 block">Duration (Years)</label>
+                                    <input id="durationYears" type="number" value="50" min="1" max="1000" class="w-full bg-slate-900 border border-slate-600 text-white rounded px-3 py-2 font-mono text-sm focus:border-blue-500 focus:outline-none transition-colors">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-cyan-400 font-semibold mb-1 block">Speed (ms/mo)</label>
+                                    <input id="speed" type="number" value="30" min="10" max="2000" class="w-full bg-slate-900 border border-slate-600 text-white rounded px-3 py-2 font-mono text-sm focus:border-blue-500 focus:outline-none transition-colors">
+                                </div>
+                                
+                                <!-- LOCKED FEATURE: INFLATION -->
+                                <div id="inflation-container" class="locked-feature relative pt-2 border-t border-slate-700/50 mt-2">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label class="text-xs text-yellow-400 font-semibold">Inflation Adjustment</label>
+                                        <span class="text-[10px] bg-yellow-500/20 text-yellow-300 px-1.5 rounded border border-yellow-500/30">PRO</span>
+                                    </div>
+                                    <div class="relative">
+                                        <input id="inflationRate" type="number" value="0" placeholder="0" class="w-full bg-slate-900 border border-slate-600 text-white rounded px-3 py-2 font-mono text-sm">
+                                        <span class="absolute right-3 top-2 text-slate-500 text-sm">%</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 mt-1 leading-tight">Adjust for purchasing power in real-time.</div>
+                                    
+                                    <!-- Lock Overlay -->
+                                    <div class="locked-overlay" onclick="openPricing()">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Competitor Settings -->
+                    <div class="lg:col-span-9">
+                        <div class="bg-slate-800/50 p-5 rounded-xl border border-slate-700 h-full">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 border-b border-slate-700 pb-2 flex justify-between">
+                                <span>Portfolio Setup</span>
+                                <span class="text-blue-400">5/5 Slots Used</span>
+                            </h3>
+                            
+                            <!-- Responsive Headers -->
+                            <div class="grid grid-cols-12 gap-2 mb-2 px-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">
+                                <div class="col-span-3 md:col-span-2 text-left">Entity</div>
+                                <div class="col-span-3 md:col-span-2">Growth %</div>
+                                <div class="col-span-6 md:col-span-4">Initial Capital</div>
+                                <div class="hidden md:flex col-span-4 items-center justify-center gap-1 text-yellow-500">
+                                    Monthly SIP
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3" id="competitor-rows">
+                                <!-- Row Template will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart Section -->
+                <div id="chartWrapper" class="bg-slate-800/30 rounded-xl border border-slate-700 p-1 relative shadow-2xl">
+                    <div class="absolute top-4 left-6 z-10 flex items-center gap-4">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-widest">Live Projection</span>
+                    </div>
+                    
+                    <!-- Maximize Button -->
+                    <button onclick="toggleFullScreen()" class="absolute top-3 right-3 z-30 p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white rounded border border-slate-600 transition-colors" title="Toggle Full Screen">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                    </button>
+
+                    <div id="chart" class="chart-container">
+                        <!-- Dynamic Grid/Axis Visualization -->
+                        <div id="chartAxis" class="absolute inset-0 z-0 pointer-events-none"></div>
+                        <!-- Bars inserted via JS -->
+                    </div>
+                </div>
+
+                <div class="text-center text-slate-600 text-xs pb-8">
+                    Built with Wealth Simulator Engine v2.0 • Indian Numbering System Standard
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- === MODALS === -->
+
+    <!-- PRICING MODAL -->
+    <div id="pricingModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm modal-bg" onclick="closePricing()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="modal-content bg-slate-900 border border-slate-700 w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row relative">
+                <button onclick="closePricing()" class="absolute top-4 right-4 text-slate-500 hover:text-white z-20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                <!-- Content (Same as before) -->
+                <div class="bg-gradient-to-br from-blue-600 to-indigo-900 p-8 md:w-2/5 flex flex-col justify-between text-white">
+                    <div>
+                        <div class="inline-block bg-blue-500/20 border border-blue-400/30 rounded-full px-3 py-1 text-xs font-bold mb-4">POWER USER</div>
+                        <h2 class="text-3xl font-black mb-4 leading-tight">Unlock the Full Power</h2>
+                        <ul class="space-y-3 text-sm font-medium">
+                            <li class="flex items-center gap-2">✔ Market Comparisons</li>
+                            <li class="flex items-center gap-2">✔ Monthly SIP Tools</li>
+                            <li class="flex items-center gap-2">✔ Inflation Adjustment</li>
+                            <li class="flex items-center gap-2">✔ CSV Data Export</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="p-8 md:w-3/5 bg-slate-900">
+                    <h3 class="text-xl font-bold text-white mb-6">Choose your plan</h3>
+                    <div class="border-2 border-blue-500 bg-blue-500/5 rounded-xl p-4 relative cursor-pointer" onclick="upgradeToPro()">
+                        <div class="text-2xl font-bold text-white">₹499 <span class="text-sm font-normal text-slate-500">/ month</span></div>
+                    </div>
+                    <button onclick="upgradeToPro()" class="w-full mt-6 bg-white hover:bg-slate-200 text-slate-900 font-bold py-4 rounded-xl shadow-lg transition-all active:scale-95 text-lg">
+                        Upgrade Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SAVED SCENARIOS MODAL -->
+    <div id="savedModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm modal-bg" onclick="closeSaved()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="modal-content bg-slate-800 border border-slate-700 w-full max-w-md rounded-xl shadow-2xl p-6 relative">
+                <h3 class="text-xl font-bold text-white mb-4">Saved Scenarios</h3>
+                <div id="savedList" class="space-y-2 max-h-60 overflow-y-auto mb-4">
+                    <div class="text-slate-500 text-center text-sm py-4">No scenarios saved yet.</div>
+                </div>
+                <button onclick="closeSaved()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 rounded-lg">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-slate-900/80 backdrop-blur-sm modal-bg" onclick="closeSettings()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="modal-content bg-slate-800 border border-slate-700 w-full max-w-md rounded-xl shadow-2xl p-6 relative">
+                <h3 class="text-xl font-bold text-white mb-4">Settings</h3>
+                <div class="space-y-4 mb-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-300">Auto Full Screen on Start</span>
+                        <input type="checkbox" id="settingAutoFullscreen" class="accent-blue-500 w-5 h-5">
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-300">Dark Mode</span>
+                        <span class="text-xs bg-slate-700 px-2 py-1 rounded text-slate-400">Always On</span>
+                    </div>
+                    <div class="pt-4 border-t border-slate-700">
+                         <button onclick="localStorage.removeItem('savedScenarios'); alert('Data cleared!');" class="text-red-400 text-sm hover:text-red-300">Clear All Saved Data</button>
+                    </div>
+                </div>
+                <button onclick="closeSettings()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-lg">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- MOBILE MENU ---
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('mobileSidebar');
+            const backdrop = document.getElementById('mobileBackdrop');
+            const content = document.getElementById('desktop-nav').innerHTML;
+            
+            // Sync content
+            if (!sidebar.classList.contains('open')) {
+                document.getElementById('mobile-sidebar-content').innerHTML = `
+                    <div class="space-y-2 flex flex-col">
+                        ${content}
+                    </div>
+                `;
+            }
+
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('open');
+        }
+
+        // --- FULL SCREEN LOGIC ---
+        function toggleFullScreen() {
+            const wrapper = document.getElementById('chartWrapper');
+            wrapper.classList.toggle('chart-fullscreen-wrapper');
+            // Trigger resize event to fix chart width
+            window.dispatchEvent(new Event('resize'));
+        }
+
+        // --- PRO STATE MANAGEMENT ---
+        let isPro = false;
+
+        function openPricing() {
+            if(isPro) return; 
+            document.getElementById('pricingModal').classList.remove('hidden');
+        }
+        function closePricing() { document.getElementById('pricingModal').classList.add('hidden'); }
+
+        function upgradeToPro() {
+            const btn = document.querySelector('button[onclick="upgradeToPro()"]');
+            btn.textContent = "Processing...";
+            setTimeout(() => {
+                isPro = true;
+                closePricing();
+                unlockFeatures();
+                btn.textContent = "Upgrade Now";
+            }, 1000);
+        }
+
+        function unlockFeatures() {
+            document.querySelectorAll('.locked-feature').forEach(el => {
+                el.classList.remove('locked-feature');
+                const overlay = el.querySelector('.locked-overlay');
+                if(overlay) overlay.remove();
+            });
+            document.getElementById('sidebar-plan-card').innerHTML = '<div class="text-center text-white font-bold">Pro Plan Active</div>';
+            document.getElementById('inflationRate').removeAttribute('disabled');
+        }
+
+        // --- SIDEBAR ACTIONS ---
+        function openSavedScenarios() {
+            const list = document.getElementById('savedList');
+            const saved = JSON.parse(localStorage.getItem('savedScenarios') || '[]');
+            
+            if (saved.length === 0) {
+                list.innerHTML = '<div class="text-slate-500 text-center text-sm py-4">No scenarios saved yet.</div>';
+            } else {
+                list.innerHTML = saved.map((s, i) => `
+                    <div class="bg-slate-700/50 p-2 rounded flex justify-between items-center">
+                        <span class="text-sm text-white">Scenario ${i+1} (${s.date})</span>
+                        <button onclick="loadScenario(${i})" class="text-blue-400 text-xs hover:underline">Load</button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('savedModal').classList.remove('hidden');
+        }
+        function closeSaved() { document.getElementById('savedModal').classList.add('hidden'); }
+
+        function saveCurrentScenario() {
+            const inputs = getDataInputs();
+            const config = {
+                date: new Date().toLocaleDateString(),
+                duration: document.getElementById('durationYears').value,
+                inputs: inputs
+            };
+            const saved = JSON.parse(localStorage.getItem('savedScenarios') || '[]');
+            saved.push(config);
+            localStorage.setItem('savedScenarios', JSON.stringify(saved));
+            alert('Scenario Saved!');
+        }
+
+        function loadScenario(index) {
+            const saved = JSON.parse(localStorage.getItem('savedScenarios') || '[]');
+            const s = saved[index];
+            if(s) {
+                document.getElementById('durationYears').value = s.duration;
+                // Simple load for now (reload would be better but keeping simple)
+                closeSaved();
+                alert('Scenario Loaded (Params updated)');
+                // In a real app, map inputs back to DOM here
+                initializeData(); 
+                renderChart();
+            }
+        }
+
+        function openMarketComparison() {
+            if (!isPro) {
+                openPricing();
+            } else {
+                alert("Market Comparison Tool loaded (Pro Feature)");
+            }
+        }
+
+        function openSettings() { document.getElementById('settingsModal').classList.remove('hidden'); }
+        function closeSettings() { document.getElementById('settingsModal').classList.add('hidden'); }
+
+
+        // --- CHART & SIMULATION LOGIC ---
+
+        const AXIS_PADDING = 110; 
+        const CHART_RIGHT_PADDING = 180; 
+        
+        let animationInterval = null;
+        let animationSpeedMs = 30;
+        let currentStep = 0;
+        let maxMonths = 50 * 12; 
+        
+        const competitors = [
+            { id: 'A', color: '#3b82f6', bg: 'bg-blue-400', name: 'A', defaultRate: 8, defaultInit: 1000000 },
+            { id: 'B', color: '#ef4444', bg: 'bg-red-400', name: 'B', defaultRate: 15, defaultInit: 1000000 },
+            { id: 'C', color: '#a855f7', bg: 'bg-purple-400', name: 'C', defaultRate: 5, defaultInit: 1000000 },
+            { id: 'D', color: '#22c55e', bg: 'bg-green-400', name: 'D', defaultRate: 12, defaultInit: 1000000 },
+            { id: 'E', color: '#eab308', bg: 'bg-yellow-400', name: 'E', defaultRate: 10, defaultInit: 1000000 }
+        ];
+
+        let data = []; 
+        let axisElementsMap = new Map();
+
+        const chartElement = document.getElementById('chart');
+        const chartAxisElement = document.getElementById('chartAxis');
+        const displayYearElement = document.getElementById('displayYear');
+        const displayMonthElement = document.getElementById('displayMonth');
+        const toggleButton = document.getElementById('toggleBtn');
+        const resetButton = document.getElementById('resetBtn');
+        const resetButtonDesktop = document.getElementById('resetBtnDesktop');
+        const speedInput = document.getElementById('speed');
+        const durationInput = document.getElementById('durationYears');
+        const inflationInput = document.getElementById('inflationRate');
+
+        function generateCompetitorRows() {
+            const container = document.getElementById('competitor-rows');
+            container.innerHTML = '';
+
+            competitors.forEach(comp => {
+                const div = document.createElement('div');
+                div.className = `grid grid-cols-12 gap-2 bg-slate-900/50 p-2 rounded-lg border border-slate-700/50 items-center`;
+                div.innerHTML = `
+                    <div class="col-span-3 md:col-span-2 flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full ${comp.bg}"></div>
+                        <span class="font-bold text-slate-200 text-sm">${comp.name}</span>
+                    </div>
+                    <div class="col-span-3 md:col-span-2">
+                        <input id="rate${comp.id}" type="number" value="${comp.defaultRate}" step="0.1" class="w-full bg-slate-800 border border-slate-600 text-white text-xs rounded px-2 py-1.5 focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div class="col-span-6 md:col-span-4">
+                        <input id="initial${comp.id}" type="number" value="${comp.defaultInit}" class="w-full bg-slate-800 border border-slate-600 text-white text-xs rounded px-2 py-1.5 focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <div class="col-span-12 md:col-span-4 relative locked-feature sip-container mt-2 md:mt-0">
+                         <!-- Hidden on mobile if not needed, or stacked -->
+                        <div class="flex items-center gap-2 md:block">
+                            <span class="md:hidden text-[10px] text-yellow-500 w-16">SIP (Pro):</span>
+                            <div class="relative w-full">
+                                <input id="sip${comp.id}" type="number" value="0" placeholder="0" class="w-full bg-slate-800 border border-slate-600 text-white text-xs rounded px-2 py-1.5 focus:border-blue-500 focus:outline-none pl-6">
+                                <span class="absolute left-2 top-1.5 text-slate-500 text-xs">+</span>
+                                <div class="locked-overlay rounded" onclick="openPricing()">
+                                    <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function updateSimulationParameters() {
+            const years = parseInt(durationInput.value) || 50;
+            maxMonths = years * 12;
+            const speed = parseInt(speedInput.value) || 30;
+            animationSpeedMs = speed;
+        }
+
+        function getDataInputs() {
+            const inflation = isPro ? (parseFloat(inflationInput.value) || 0) : 0;
+            return competitors.map(comp => {
+                const rate = parseFloat(document.getElementById(`rate${comp.id}`).value) / 100 || 0;
+                const initial = Math.max(1, parseFloat(document.getElementById(`initial${comp.id}`).value) || 1);
+                const sip = isPro ? (parseFloat(document.getElementById(`sip${comp.id}`).value) || 0) : 0;
+                const effectiveRate = rate - (inflation / 100);
+                const monthlyFactor = Math.pow(1 + effectiveRate, 1 / 12);
+
+                return {
+                    id: comp.id, name: comp.name, value: initial, monthlyFactor: monthlyFactor, sip: sip, color: comp.color
+                };
+            });
+        }
+
+        function initializeData() {
+            updateSimulationParameters();
+            data = getDataInputs();
+        }
+
+        function formatRupees(num) {
+            if (!isFinite(num) || num <= 0) return "₹0";
+            if (num > Number.MAX_VALUE) return "₹∞";
+            const LAKH = 100000; const CRORE = 10000000; const LAKH_CRORE = 1000000000000; const CRORE_CRORE = 100000000000000; const QUINTILLION = 1000000000000000000; 
+            const formatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+            if (num < LAKH) return '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(num);
+            if (num < CRORE) return '₹' + formatter.format(num / LAKH) + ' L';
+            if (num < LAKH_CRORE) return '₹' + formatter.format(num / CRORE) + ' Cr';
+            if (num < CRORE_CRORE) return '₹' + formatter.format(num / LAKH_CRORE) + ' LCr';
+            if (num < QUINTILLION) return '₹' + formatter.format(num / CRORE_CRORE) + ' CrCr';
+            return '₹' + num.toExponential(2);
+        }
+
+        function renderAxis(maxValue, chartWidth) {
+            const targetTicks = 5;
+            const roughStep = maxValue / targetTicks;
+            const magnitude = Math.pow(10, Math.floor(Math.log10(roughStep)));
+            const normalizedStep = roughStep / magnitude;
+            let niceStep = normalizedStep < 1.5 ? 1 : normalizedStep < 3.5 ? 2 : 5;
+            const step = niceStep * magnitude;
+            const neededValues = new Set();
+            
+            for (let val = step; val <= maxValue * 1.05; val += step) {
+                const xPos = (val / maxValue) * chartWidth;
+                if (xPos < 5 || xPos > chartWidth + 5) continue;
+                neededValues.add(val);
+                
+                let elements = axisElementsMap.get(val);
+                if (!elements) {
+                    const line = document.createElement('div'); line.className = 'axis-line';
+                    const label = document.createElement('div'); label.className = 'axis-label';
+                    label.textContent = formatRupees(val);
+                    chartAxisElement.appendChild(line); chartAxisElement.appendChild(label);
+                    elements = { line, label }; axisElementsMap.set(val, elements);
+                }
+                elements.line.style.left = `${AXIS_PADDING + xPos}px`;
+                elements.label.style.left = `${AXIS_PADDING + xPos + 5}px`;
+                elements.label.style.bottom = '0px';
+            }
+            for (const [val, elements] of axisElementsMap.entries()) {
+                if (!neededValues.has(val)) { elements.line.remove(); elements.label.remove(); axisElementsMap.delete(val); }
+            }
+        }
+
+        function renderChart() {
+            const sortedData = [...data].sort((a, b) => b.value - a.value);
+            const maxValue = sortedData[0].value;
+            const usableWidth = chartElement.clientWidth - AXIS_PADDING - CHART_RIGHT_PADDING;
+
+            renderAxis(maxValue, usableWidth);
+
+            data.forEach((person) => {
+                const rank = sortedData.findIndex(p => p.id === person.id) + 1;
+                const safeValue = Math.max(0, person.value);
+                let barWidth = (safeValue / maxValue) * usableWidth;
+                barWidth = Math.max(2, barWidth);
+                const translateY = (rank - 1) * 60 + 20;
+
+                let barItem = document.getElementById(`bar-${person.id}`);
+                if (!barItem) {
+                    barItem = document.createElement('div'); barItem.id = `bar-${person.id}`; barItem.className = 'bar-item';
+                    const labelContainer = document.createElement('div'); labelContainer.className = 'bar-label-container';
+                    const rankBadge = document.createElement('div'); rankBadge.className = 'rank-badge'; rankBadge.id = `rank-${person.id}`;
+                    const nameDiv = document.createElement('div'); nameDiv.className = 'bar-name'; nameDiv.textContent = person.name;
+                    labelContainer.appendChild(rankBadge); labelContainer.appendChild(nameDiv);
+                    const visDiv = document.createElement('div'); visDiv.className = 'bar-visualization';
+                    const valueDiv = document.createElement('div'); valueDiv.className = 'bar-value';
+                    barItem.appendChild(labelContainer); barItem.appendChild(visDiv); barItem.appendChild(valueDiv); 
+                    chartElement.appendChild(barItem);
+                }
+                
+                const rankBadge = document.getElementById(`rank-${person.id}`);
+                const visDiv = barItem.querySelector('.bar-visualization');
+                const valueDiv = barItem.querySelector('.bar-value');
+
+                barItem.style.transform = `translateY(${translateY}px)`;
+                barItem.style.left = `${AXIS_PADDING}px`; 
+                rankBadge.textContent = rank;
+                visDiv.style.width = `${barWidth}px`;
+                visDiv.style.backgroundColor = person.color;
+                valueDiv.textContent = formatRupees(person.value);
+                valueDiv.style.left = `${barWidth}px`;
+            });
+            chartElement.style.height = `${(data.length * 60) + 60}px`;
+        }
+
+        function stepMonth() {
+            if (currentStep >= maxMonths) {
+                pauseSimulation();
+                toggleButton.innerHTML = `FINISHED`;
+                toggleButton.classList.add('opacity-50', 'cursor-not-allowed');
+                return;
+            }
+            currentStep++;
+            const year = Math.floor(currentStep / 12);
+            const month = currentStep % 12;
+            displayYearElement.textContent = year;
+            displayMonthElement.textContent = month;
+            data.forEach(person => {
+                person.value = (person.value * person.monthlyFactor) + person.sip;
+            });
+            renderChart();
+        }
+
+        function startSimulation() {
+            if (animationInterval) return;
+            
+            // Check Auto Fullscreen Setting
+            const autoFull = document.getElementById('settingAutoFullscreen').checked;
+            if(autoFull && currentStep === 0) {
+                document.getElementById('chartWrapper').classList.add('chart-fullscreen-wrapper');
+                setTimeout(() => window.dispatchEvent(new Event('resize')), 100);
+            }
+
+            updateSimulationParameters();
+            const currentInputs = getDataInputs();
+            data.forEach(p => {
+                const input = currentInputs.find(i => i.id === p.id);
+                if(input) { p.monthlyFactor = input.monthlyFactor; p.sip = input.sip; }
+            });
+            
+            toggleButton.textContent = `PAUSE`;
+            toggleButton.classList.remove('bg-blue-600', 'hover:bg-blue-500');
+            toggleButton.classList.add('bg-orange-500', 'hover:bg-orange-400');
+            animationInterval = setInterval(stepMonth, animationSpeedMs);
+        }
+
+        function pauseSimulation() {
+            if (!animationInterval) return;
+            clearInterval(animationInterval);
+            animationInterval = null;
+            toggleButton.textContent = `RESUME`;
+            toggleButton.classList.remove('bg-orange-500', 'hover:bg-orange-400');
+            toggleButton.classList.add('bg-blue-600', 'hover:bg-blue-500');
+            toggleButton.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function toggleSimulation() {
+            if (currentStep >= maxMonths) return; 
+            if (animationInterval) pauseSimulation(); else startSimulation();
+        }
+
+        function resetSimulation() {
+            if (animationInterval) clearInterval(animationInterval);
+            animationInterval = null;
+            currentStep = 0;
+            displayYearElement.textContent = 0;
+            displayMonthElement.textContent = 0;
+            toggleButton.textContent = `START`;
+            toggleButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            toggleButton.classList.remove('bg-orange-500', 'hover:bg-orange-400');
+            toggleButton.classList.add('bg-blue-600', 'hover:bg-blue-500');
+            chartAxisElement.innerHTML = '';
+            axisElementsMap.clear();
+            
+            // Exit fullscreen on reset if preferred, or keep it. Keeping it for now.
+            // document.getElementById('chartWrapper').classList.remove('chart-fullscreen-wrapper');
+
+            initializeData();
+            renderChart();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            generateCompetitorRows();
+            initializeData();
+            renderChart();
+
+            toggleButton.addEventListener('click', toggleSimulation);
+            resetButton.addEventListener('click', resetSimulation);
+            resetButtonDesktop.addEventListener('click', resetSimulation);
+            
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('input', () => {
+                    if(currentStep === 0) { initializeData(); renderChart(); }
+                });
+            });
+
+            window.addEventListener('resize', renderChart);
+        });
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Infinity</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0f172a;
+            /* Deep Space Gradient */
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Loading Spinner */
+        .loader {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-left-color: #a855f7;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Animations */
+        .correct-anim {
+            animation: pulse-green 0.5s;
+            background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%) !important;
+            border-color: #4ade80 !important;
+            color: white !important;
+        }
+        
+        .wrong-anim {
+            animation: shake 0.4s;
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%) !important;
+            border-color: #f87171 !important;
+            color: white !important;
+        }
+
+        @keyframes pulse-green {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .timer-danger {
+            animation: pulse-red 1s infinite;
+            color: #ef4444;
+        }
+
+        @keyframes pulse-red {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 min-h-screen">
+  <button onclick="window.location.href='dashboard.html'" 
+style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
+⬅ Back
+</button>
+
+
+    <!-- App Container -->
+    <div class="w-full max-w-2xl relative">
+        
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-2 cursor-pointer" onclick="goToMenu()">
+                Trivia<span class="text-white">Nexus</span>
+            </h1>
+            <p class="text-gray-400 text-sm tracking-widest uppercase">Select Your Battle</p>
+        </header>
+
+        <!-- SCREEN 1: MENU (Mode Selection) -->
+        <div id="menu-screen" class="grid grid-cols-1 md:grid-cols-2 gap-6 fade-in">
+            <!-- Infinite Mode Card -->
+            <button onclick="startGame('infinite')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fa-solid fa-infinity text-9xl"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-blue-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-blue-300">
+                        <i class="fa-solid fa-layer-group text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Infinite Run</h3>
+                    <p class="text-gray-400 text-sm">Relax and learn. No timers, just endless trivia knowledge.</p>
+                </div>
+            </button>
+
+            <!-- Time Attack Mode Card -->
+            <button onclick="startGame('time_attack')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-pink-500/30">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fa-solid fa-stopwatch text-9xl text-pink-500"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-pink-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-pink-300">
+                        <i class="fa-solid fa-bolt text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Time Blitz</h3>
+                    <p class="text-gray-400 text-sm">Fight the clock! 60 seconds to get the highest score possible.</p>
+                </div>
+            </button>
+        </div>
+
+        <!-- SCREEN 2: GAME UI (Hidden by default) -->
+        <div id="game-screen" class="hidden">
+            <!-- Stats Dashboard -->
+            <div class="grid grid-cols-4 gap-2 md:gap-4 mb-6">
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Score</div>
+                    <div id="score" class="text-xl md:text-2xl font-bold text-green-400">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Streak</div>
+                    <div id="streak" class="text-xl md:text-2xl font-bold text-purple-400">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-3 text-center">
+                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">High Score</div>
+                    <div id="high-score" class="text-xl md:text-2xl font-bold text-yellow-400">0</div>
+                </div>
+                <!-- Timer Display -->
+                <div class="glass-card rounded-2xl p-3 text-center border-pink-500/30">
+                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Time</div>
+                    <div id="timer" class="text-xl md:text-2xl font-bold text-white">∞</div>
+                </div>
+            </div>
+
+            <!-- Main Question Card -->
+            <main class="glass-card rounded-3xl p-6 md:p-8 relative min-h-[400px] flex flex-col justify-center">
+                
+                <!-- Loading Overlay -->
+                <div id="loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-30 transition-opacity duration-300">
+                    <div class="loader mb-4"></div>
+                    <p class="text-purple-300 font-medium animate-pulse">Summoning Question...</p>
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div id="game-over-modal" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-40 text-center p-6">
+                    <i class="fa-solid fa-trophy text-6xl text-yellow-400 mb-4 animate-bounce"></i>
+                    <h2 class="text-3xl font-bold text-white mb-2">Time's Up!</h2>
+                    <p class="text-gray-400 mb-6">You fought bravely.</p>
+                    
+                    <div class="bg-white/10 rounded-xl p-4 w-full max-w-xs mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span>Final Score</span>
+                            <span id="final-score" class="font-bold text-green-400">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Best Streak</span>
+                            <span id="final-streak" class="font-bold text-purple-400">0</span>
+                        </div>
+                    </div>
+
+                    <button onclick="goToMenu()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors">
+                        Back to Menu
+                    </button>
+                </div>
+
+                <!-- Content Area -->
+                <div id="quiz-content" class="opacity-0 transition-opacity duration-500">
+                    
+                    <!-- Question Meta -->
+                    <div class="flex justify-between items-center mb-6">
+                        <span id="category-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate max-w-[150px]">
+                            General
+                        </span>
+                        <span id="difficulty-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 capitalize">
+                            Easy
+                        </span>
+                    </div>
+
+                    <!-- Question Text -->
+                    <h2 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed mb-8 text-white">
+                        Question placeholder...
+                    </h2>
+
+                    <!-- Answers Grid -->
+                    <div id="answers-grid" class="grid grid-cols-1 gap-4">
+                        <!-- Buttons injected via JS -->
+                    </div>
+
+                    <!-- Feedback Area (Next Button) -->
+                    <div id="feedback-area" class="mt-8 hidden flex flex-col items-center">
+                        <p id="feedback-text" class="text-lg font-bold mb-3"></p>
+                        <button id="next-btn" onclick="fetchQuestion()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors shadow-lg flex items-center gap-2">
+                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+            
+            <button onclick="goToMenu()" class="mt-8 text-gray-500 hover:text-white transition-colors text-sm flex items-center justify-center w-full gap-2">
+                <i class="fa-solid fa-arrow-left"></i> Exit to Menu
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- State ---
+        const state = {
+            mode: 'infinite', // 'infinite' or 'time_attack'
+            score: 0,
+            streak: 0,
+            maxStreak: 0,
+            highScoreInfinite: localStorage.getItem('triviaHighScore_inf') || 0,
+            highScoreTime: localStorage.getItem('triviaHighScore_time') || 0,
+            currentQuestion: null,
+            isAnswering: false,
+            timeLeft: 60,
+            timerInterval: null
+        };
+
+        // --- DOM Elements ---
+        const els = {
+            menuScreen: document.getElementById('menu-screen'),
+            gameScreen: document.getElementById('game-screen'),
+            score: document.getElementById('score'),
+            streak: document.getElementById('streak'),
+            highScore: document.getElementById('high-score'),
+            timer: document.getElementById('timer'),
+            loader: document.getElementById('loader'),
+            gameOverModal: document.getElementById('game-over-modal'),
+            quizContent: document.getElementById('quiz-content'),
+            questionText: document.getElementById('question-text'),
+            categoryBadge: document.getElementById('category-badge'),
+            difficultyBadge: document.getElementById('difficulty-badge'),
+            answersGrid: document.getElementById('answers-grid'),
+            feedbackArea: document.getElementById('feedback-area'),
+            feedbackText: document.getElementById('feedback-text'),
+            nextBtn: document.getElementById('next-btn'),
+            finalScore: document.getElementById('final-score'),
+            finalStreak: document.getElementById('final-streak')
+        };
+
+        // --- Navigation Functions ---
+
+        function goToMenu() {
+            clearInterval(state.timerInterval);
+            els.gameScreen.classList.add('hidden');
+            els.menuScreen.classList.remove('hidden');
+            els.gameOverModal.classList.add('hidden');
+        }
+
+        function startGame(mode) {
+            state.mode = mode;
+            state.score = 0;
+            state.streak = 0;
+            state.maxStreak = 0;
+            state.isAnswering = false;
+            
+            // Setup Timer
+            if (mode === 'time_attack') {
+                state.timeLeft = 60;
+                els.timer.textContent = "60s";
+                els.highScore.textContent = state.highScoreTime;
+            } else {
+                els.timer.textContent = "∞";
+                els.highScore.textContent = state.highScoreInfinite;
+            }
+            
+            updateStats();
+            
+            // Switch Screens
+            els.menuScreen.classList.add('hidden');
+            els.gameScreen.classList.remove('hidden');
+            
+            // First Fetch
+            fetchQuestion();
+            
+            // Start Timer if needed
+            if (mode === 'time_attack') {
+                clearInterval(state.timerInterval);
+                state.timerInterval = setInterval(() => {
+                    state.timeLeft--;
+                    els.timer.textContent = state.timeLeft + "s";
+                    
+                    if (state.timeLeft <= 10) {
+                        els.timer.classList.add('timer-danger');
+                    } else {
+                        els.timer.classList.remove('timer-danger');
+                    }
+
+                    if (state.timeLeft <= 0) {
+                        endGame();
+                    }
+                }, 1000);
+            } else {
+                els.timer.classList.remove('timer-danger');
+            }
+        }
+
+        function endGame() {
+            clearInterval(state.timerInterval);
+            els.finalScore.textContent = state.score;
+            els.finalStreak.textContent = state.maxStreak;
+            els.gameOverModal.classList.remove('hidden');
+
+            // Save Time Attack High Score
+            if (state.score > state.highScoreTime) {
+                state.highScoreTime = state.score;
+                localStorage.setItem('triviaHighScore_time', state.highScoreTime);
+            }
+        }
+
+        // --- Core Game Logic ---
+
+        async function fetchQuestion() {
+            setLoading(true);
+            resetUI();
+
+            try {
+                const res = await fetch('https://opentdb.com/api.php?amount=1&type=multiple');
+                const data = await res.json();
+
+                if (data.results && data.results.length > 0) {
+                    state.currentQuestion = data.results[0];
+                    renderQuestion();
+                } else {
+                    setTimeout(fetchQuestion, 1000);
+                }
+            } catch (error) {
+                console.error("API Error", error);
+                els.questionText.textContent = "Network error. Retrying...";
+                setTimeout(fetchQuestion, 2000);
+            }
+        }
+
+        function renderQuestion() {
+            const q = state.currentQuestion;
+            
+            // Decode HTML
+            els.questionText.innerHTML = q.question;
+            els.categoryBadge.textContent = q.category;
+            els.difficultyBadge.textContent = q.difficulty;
+            
+            // Difficulty Colors
+            const diffColors = {
+                easy: 'bg-green-500/20 text-green-300 border-green-500/30',
+                medium: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+                hard: 'bg-red-500/20 text-red-300 border-red-500/30'
+            };
+            els.difficultyBadge.className = `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffColors[q.difficulty] || diffColors.medium}`;
+
+            // Shuffle Answers
+            const allAnswers = [...q.incorrect_answers, q.correct_answer];
+            const shuffledAnswers = shuffleArray(allAnswers);
+
+            els.answersGrid.innerHTML = '';
+            
+            shuffledAnswers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn w-full p-4 text-left rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/30 text-gray-200 font-medium text-lg shadow-sm group';
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span>${answer}</span>
+                        <i class="fa-regular fa-circle text-gray-500 group-hover:text-purple-400 transition-colors"></i>
+                    </div>
+                `;
+                btn.onclick = () => handleAnswer(answer, btn);
+                els.answersGrid.appendChild(btn);
+            });
+
+            setLoading(false);
+            state.isAnswering = true;
+        }
+
+        function handleAnswer(selectedAnswer, btnElement) {
+            if (!state.isAnswering) return;
+            state.isAnswering = false;
+
+            // In Time Attack, we don't stop the timer while answering
+            // but we might want to auto-advance to keep the pace up?
+            // For now, let's keep the manual "Next" but maybe make it faster.
+
+            const isCorrect = selectedAnswer === state.currentQuestion.correct_answer;
+            const correctBtn = Array.from(els.answersGrid.children).find(b => b.innerText.includes(state.currentQuestion.correct_answer));
+
+            if (isCorrect) {
+                state.score += 10;
+                state.streak += 1;
+                if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+                updateStats();
+                
+                btnElement.classList.remove('bg-white/5', 'border-white/10');
+                btnElement.classList.add('correct-anim');
+                btnElement.querySelector('i').className = 'fa-solid fa-check-circle';
+                
+                showFeedback(true);
+            } else {
+                state.streak = 0;
+                updateStats();
+
+                btnElement.classList.remove('bg-white/5', 'border-white/10');
+                btnElement.classList.add('wrong-anim');
+                btnElement.querySelector('i').className = 'fa-solid fa-xmark-circle';
+
+                if (correctBtn) {
+                    correctBtn.classList.add('!bg-green-500/20', '!border-green-500', '!text-green-300');
+                    correctBtn.querySelector('i').className = 'fa-solid fa-check text-green-400';
+                }
+
+                showFeedback(false);
+            }
+
+            // Save Infinite High Score immediately
+            if (state.mode === 'infinite' && state.score > state.highScoreInfinite) {
+                state.highScoreInfinite = state.score;
+                localStorage.setItem('triviaHighScore_inf', state.highScoreInfinite);
+                els.highScore.textContent = state.highScoreInfinite;
+            }
+            
+            // In Time Attack, if user answers, we can auto-advance after a very short delay 
+            // to make it feel like a "fight" for time, OR keep the button.
+            // Let's keep the button to prevent user confusion, but focus it instantly.
+        }
+
+        function updateStats() {
+            els.score.textContent = state.score;
+            els.streak.textContent = state.streak;
+            els.score.classList.add('scale-125');
+            setTimeout(() => els.score.classList.remove('scale-125'), 200);
+        }
+
+        function showFeedback(isSuccess) {
+            els.feedbackArea.classList.remove('hidden');
+            els.feedbackText.textContent = isSuccess ? "Correct! +10" : "Missed it!";
+            els.feedbackText.className = isSuccess ? "text-lg font-bold mb-3 text-green-400" : "text-lg font-bold mb-3 text-red-400";
+            
+            // Auto-focus next button
+            setTimeout(() => els.nextBtn.focus(), 50);
+        }
+
+        function resetUI() {
+            els.feedbackArea.classList.add('hidden');
+            els.answersGrid.innerHTML = ''; 
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                els.loader.classList.remove('opacity-0', 'pointer-events-none');
+                els.quizContent.classList.add('opacity-0');
+            } else {
+                els.loader.classList.add('opacity-0', 'pointer-events-none');
+                els.quizContent.classList.remove('opacity-0');
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KKO Global Bank | Secure Banking</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Smooth transitions for views */
+        .view-section { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .view-section.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Card Gradient */
+        .bank-card { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+
+        /* Print Styles for Statements */
+        @media print {
+            body { background-color: white; }
+            #sidebar, #mobile-nav, #header-actions, .no-print { display: none !important; }
+            #main-content { margin: 0; padding: 0; width: 100%; }
+            .print-only-header { display: block !important; }
+            #view-statements { display: block !important; }
+            /* Hide other views */
+            #view-dashboard, #view-transfer, #view-cards { display: none !important; }
+        }
+        .print-only-header { display: none; }
+    </style>
+</head>
+<body class="text-gray-800 h-screen flex overflow-hidden">
+    <button onclick="window.location.href='dashboard.html'" 
+style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
+⬅ Back
+</button>
+
+    <!-- Login Overlay -->
+    <div id="login-screen" class="fixed inset-0 z-50 bg-slate-900 flex flex-col items-center justify-center text-white transition-all duration-500">
+        <div class="w-full max-w-md p-8 text-center">
+            <div class="mb-6 flex justify-center">
+                <div class="w-16 h-16 bg-blue-600 rounded-2xl flex items-center justify-center text-3xl font-bold shadow-lg shadow-blue-500/50">
+                    K
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold mb-2">KKO Global Bank</h1>
+            <p class="text-gray-400 mb-8">Secure Corporate Banking</p>
+            
+            <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 shadow-xl">
+                <p class="text-sm text-gray-400 mb-4">Enter PIN to access (Default: 1234)</p>
+                <div class="flex gap-4 justify-center mb-6">
+                    <input type="password" id="pin-input" maxlength="4" class="bg-slate-900 border border-slate-600 text-white text-center text-2xl tracking-[1em] rounded-lg w-full py-3 focus:outline-none focus:border-blue-500 transition-colors" placeholder="••••">
+                </div>
+                <button onclick="attemptLogin()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-3 rounded-lg transition-all shadow-lg shadow-blue-900/50">
+                    Access Account
+                </button>
+                <p id="login-error" class="text-red-400 text-sm mt-3 hidden"><i class="fas fa-exclamation-circle"></i> Invalid PIN</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar (Desktop) -->
+    <aside id="sidebar" class="hidden md:flex flex-col w-64 bg-white border-r border-gray-200 h-full">
+        <div class="p-6 flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-700 rounded-lg flex items-center justify-center text-white font-bold text-xl">K</div>
+            <div>
+                <h1 class="font-bold text-gray-900 text-lg">KKO Bank</h1>
+                <p class="text-xs text-gray-500">Retail Banking</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-4 space-y-2">
+            <button onclick="router('dashboard')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl bg-blue-50 text-blue-700 transition-colors">
+                <i class="fas fa-th-large w-5"></i> Dashboard
+            </button>
+            <button onclick="router('transfer')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                <i class="fas fa-paper-plane w-5"></i> Transfer
+            </button>
+            <button onclick="router('cards')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                <i class="fas fa-wallet w-5"></i> Wallet & Cards
+            </button>
+            <button onclick="router('statements')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 rounded-xl transition-colors">
+                <i class="fas fa-file-invoice w-5"></i> Statements
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-gray-100">
+            <div class="flex items-center gap-3 px-2 mb-4">
+                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-xs">JD</div>
+                <div class="flex-1 overflow-hidden">
+                    <p class="text-sm font-semibold truncate">John Doe</p>
+                    <p class="text-xs text-gray-500 truncate">Acc: ...8842</p>
+                </div>
+            </div>
+            <button onclick="logout()" class="w-full flex items-center justify-center gap-2 text-red-500 text-sm hover:bg-red-50 py-2 rounded-lg transition-colors">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 h-full overflow-y-auto relative">
+        <!-- Header Mobile -->
+        <header class="md:hidden bg-white border-b border-gray-200 p-4 flex justify-between items-center sticky top-0 z-20">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center text-white font-bold">K</div>
+                <span class="font-bold">KKO Bank</span>
+            </div>
+            <button onclick="logout()" class="text-gray-500"><i class="fas fa-sign-out-alt"></i></button>
+        </header>
+
+        <!-- Dynamic Views -->
+        <div class="p-4 md:p-8 max-w-7xl mx-auto pb-24 md:pb-8">
+            
+            <!-- VIEW: DASHBOARD -->
+            <section id="view-dashboard" class="view-section active">
+                <header class="flex justify-between items-end mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Overview</h2>
+                        <p class="text-gray-500">Welcome back, John.</p>
+                    </div>
+                    <button onclick="router('transfer')" class="hidden md:flex bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium items-center gap-2 transition shadow-lg shadow-blue-200">
+                        <i class="fas fa-plus"></i> Send Money
+                    </button>
+                </header>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Balance Card -->
+                    <div class="lg:col-span-2">
+                        <div class="bank-card rounded-2xl p-6 text-white shadow-xl shadow-blue-200 relative overflow-hidden h-full flex flex-col justify-between">
+                            <div class="absolute top-0 right-0 p-32 bg-white opacity-5 rounded-full -mr-16 -mt-16 pointer-events-none"></div>
+                            
+                            <div class="flex justify-between items-start z-10">
+                                <div>
+                                    <p class="text-blue-100 text-sm font-medium mb-1">Total Balance</p>
+                                    <h3 class="text-4xl font-bold tracking-tight"><span class="font-light text-2xl">KKO</span> <span id="display-balance">0.00</span></h3>
+                                </div>
+                                <i class="fab fa-cc-visa text-4xl opacity-80"></i>
+                            </div>
+                            
+                            <div class="flex justify-between items-end z-10 mt-8">
+                                <div>
+                                    <p class="text-blue-200 text-xs uppercase tracking-wider mb-1">Account Number</p>
+                                    <p class="font-mono text-lg tracking-widest">**** **** 8842</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-xs text-blue-200">Valid Thru</p>
+                                    <p class="font-medium">12/28</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-green-600 mb-3">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <p class="text-gray-500 text-xs">Income (This Month)</p>
+                            <p class="text-xl font-bold text-gray-800">KKO <span id="stat-income">0.00</span></p>
+                        </div>
+                        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-center">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600 mb-3">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <p class="text-gray-500 text-xs">Spend (This Month)</p>
+                            <p class="text-xl font-bold text-gray-800">KKO <span id="stat-expense">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h3 class="font-bold text-gray-800">Recent Transactions</h3>
+                        <button onclick="router('statements')" class="text-sm text-blue-600 font-medium hover:underline">View All</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3">Transaction</th>
+                                    <th class="px-6 py-3">Date</th>
+                                    <th class="px-6 py-3">Status</th>
+                                    <th class="px-6 py-3 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-tx-list">
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: TRANSFER -->
+            <section id="view-transfer" class="view-section">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Transfer Money</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Transfer Form -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Beneficiary</label>
+                            <div class="flex gap-4 overflow-x-auto pb-2 hide-scrollbar" id="beneficiary-list">
+                                <!-- Populated by JS -->
+                                <button onclick="openAddBeneficiaryModal()" class="flex-shrink-0 w-16 h-16 rounded-full border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-400 hover:border-blue-500 hover:text-blue-500 transition-colors">
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <form id="transfer-form" onsubmit="handleTransfer(event)" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Account Number / UPI ID</label>
+                                <input type="text" id="tx-account" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" placeholder="Enter Recipient Account">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Amount (KKO)</label>
+                                    <input type="number" id="tx-amount" min="1" step="0.01" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all font-mono" placeholder="0.00">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                                    <select id="tx-category" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none bg-white">
+                                        <option value="General">General</option>
+                                        <option value="Food">Food & Dining</option>
+                                        <option value="Shopping">Shopping</option>
+                                        <option value="Bills">Bills & Utilities</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Remarks (Optional)</label>
+                                <input type="text" id="tx-remarks" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all" placeholder="What's this for?">
+                            </div>
+
+                            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all transform hover:scale-[1.01]">
+                                Send KKO Securely
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Right Panel: Rules -->
+                    <div class="space-y-6">
+                        <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100">
+                            <h4 class="font-bold text-blue-900 mb-2">Transfer Limits</h4>
+                            <ul class="text-sm text-blue-800 space-y-2">
+                                <li class="flex justify-between"><span>Daily Limit:</span> <span class="font-mono">KKO 50,000</span></li>
+                                <li class="flex justify-between"><span>Per Transaction:</span> <span class="font-mono">KKO 10,000</span></li>
+                                <li class="flex justify-between"><span>Remaining:</span> <span class="font-mono text-green-600">KKO 50,000</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: CARDS & WALLET -->
+            <section id="view-cards" class="view-section">
+                <h2 class="text-2xl font-bold text-gray-900 mb-6">Wallet & Add Money</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Add Money -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4">Add Funds to Account</h3>
+                        <p class="text-sm text-gray-500 mb-6">Simulate receiving money from an external bank or gateway.</p>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Amount to Add (KKO)</label>
+                                <input type="number" id="add-amount" class="w-full px-4 py-3 rounded-lg border border-gray-300 font-mono text-xl" placeholder="1000">
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="fillAddAmount(500)" class="px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200">+500</button>
+                                <button onclick="fillAddAmount(1000)" class="px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200">+1000</button>
+                                <button onclick="fillAddAmount(5000)" class="px-3 py-1 bg-gray-100 rounded text-sm hover:bg-gray-200">+5000</button>
+                            </div>
+                            <button onclick="handleAddMoney()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-xl shadow-lg shadow-green-200 transition-all mt-4">
+                                <i class="fas fa-plus-circle mr-2"></i> Add Money
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Virtual Card Settings -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
+                        <h3 class="font-bold text-lg mb-4">Card Settings</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-600"><i class="fas fa-wifi"></i></div>
+                                    <div>
+                                        <p class="font-medium text-sm">Contactless Payment</p>
+                                        <p class="text-xs text-gray-500">Tap to pay enabled</p>
+                                    </div>
+                                </div>
+                                <div class="w-12 h-6 bg-blue-600 rounded-full relative cursor-pointer"><div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div></div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center text-red-600"><i class="fas fa-globe"></i></div>
+                                    <div>
+                                        <p class="font-medium text-sm">International Usage</p>
+                                        <p class="text-xs text-gray-500">Disabled for security</p>
+                                    </div>
+                                </div>
+                                <div class="w-12 h-6 bg-gray-300 rounded-full relative cursor-pointer"><div class="absolute left-1 top-1 w-4 h-4 bg-white rounded-full"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: STATEMENTS -->
+            <section id="view-statements" class="view-section">
+                <!-- Print Header (Hidden on screen) -->
+                <div class="print-only-header mb-8 border-b-2 border-black pb-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h1 class="text-4xl font-bold">KKO Bank</h1>
+                            <p class="text-sm mt-1">12 Financial District, Tech City</p>
+                            <p class="text-sm">Support: help@kkobank.com</p>
+                        </div>
+                        <div class="text-right">
+                            <h2 class="text-xl uppercase font-bold tracking-widest">Account Statement</h2>
+                            <p class="text-sm mt-1">Date: <span id="print-date"></span></p>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-between bg-gray-100 p-4 rounded-none border border-gray-300">
+                        <div>
+                            <p class="text-xs uppercase text-gray-500">Account Holder</p>
+                            <p class="font-bold">John Doe</p>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase text-gray-500">Account Number</p>
+                            <p class="font-bold">9928 1102 8842</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs uppercase text-gray-500">Closing Balance</p>
+                            <p class="font-bold text-xl">KKO <span id="print-balance">0.00</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Screen Header -->
+                <div class="flex justify-between items-center mb-6 no-print">
+                    <h2 class="text-2xl font-bold text-gray-900">Statements</h2>
+                    <button onclick="window.print()" class="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition">
+                        <i class="fas fa-file-pdf"></i> Download PDF
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden print:shadow-none print:border-0">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-gray-500 uppercase bg-gray-50 border-b border-gray-100 print:bg-white print:border-black print:text-black">
+                            <tr>
+                                <th class="px-6 py-4 print:px-0">Date</th>
+                                <th class="px-6 py-4 print:px-0">Description</th>
+                                <th class="px-6 py-4 print:px-0">Reference</th>
+                                <th class="px-6 py-4 text-right print:px-0">Debit</th>
+                                <th class="px-6 py-4 text-right print:px-0">Credit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-tx-list">
+                            <!-- Populated JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="print-only-header mt-8 text-center text-xs text-gray-500">
+                    <p>This is a computer generated statement and does not require a signature. KKO Bank Reg 2024.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav id="mobile-nav" class="md:hidden fixed bottom-0 w-full bg-white border-t border-gray-200 flex justify-around p-3 z-30 pb-safe">
+        <button onclick="router('dashboard')" class="flex flex-col items-center text-blue-600">
+            <i class="fas fa-th-large text-xl mb-1"></i>
+            <span class="text-[10px] font-medium">Home</span>
+        </button>
+        <button onclick="router('transfer')" class="flex flex-col items-center text-gray-400 hover:text-blue-600">
+            <i class="fas fa-paper-plane text-xl mb-1"></i>
+            <span class="text-[10px] font-medium">Pay</span>
+        </button>
+        <button onclick="router('cards')" class="flex flex-col items-center text-gray-400 hover:text-blue-600">
+            <i class="fas fa-wallet text-xl mb-1"></i>
+            <span class="text-[10px] font-medium">Wallet</span>
+        </button>
+        <button onclick="router('statements')" class="flex flex-col items-center text-gray-400 hover:text-blue-600">
+            <i class="fas fa-file-invoice text-xl mb-1"></i>
+            <span class="text-[10px] font-medium">History</span>
+        </button>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 bg-gray-900 text-white px-6 py-3 rounded-lg shadow-xl transform translate-x-full transition-transform duration-300 z-[60] flex items-center gap-3">
+        <i id="toast-icon" class="fas fa-check-circle text-green-400"></i>
+        <span id="toast-message">Operation successful</span>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const INITIAL_BALANCE = 25000.00;
+        
+        let appState = {
+            balance: INITIAL_BALANCE,
+            transactions: [],
+            beneficiaries: [
+                { name: "Alice Smith", acc: "KKO-8821", color: "bg-purple-100 text-purple-600" },
+                { name: "Bob Jones", acc: "KKO-9932", color: "bg-orange-100 text-orange-600" },
+                { name: "Rent Corp", acc: "KKO-1100", color: "bg-teal-100 text-teal-600" }
+            ]
+        };
+
+        // --- Init & Persistence ---
+        function init() {
+            const saved = localStorage.getItem('kko_bank_data');
+            if (saved) {
+                appState = JSON.parse(saved);
+            } else {
+                // Seed initial history
+                addTransaction('Initial Deposit', 25000, 'credit', 'Opening Balance', 'System');
+            }
+            updateUI();
+            
+            // Set Print Date
+            document.getElementById('print-date').innerText = new Date().toLocaleDateString();
+        }
+
+        function saveState() {
+            localStorage.setItem('kko_bank_data', JSON.stringify(appState));
+            updateUI();
+        }
+
+        // --- Auth ---
+        function attemptLogin() {
+            const pin = document.getElementById('pin-input').value;
+            if (pin === '1234') {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                }, 500);
+            } else {
+                document.getElementById('login-error').classList.remove('hidden');
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-input').focus();
+            }
+        }
+
+        function logout() {
+            // Simple reload to reset view (Auth is session based in this mockup)
+            window.location.reload();
+        }
+
+        // --- Navigation ---
+        function router(viewName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target view
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            // Update Nav Styles (Mobile & Desktop)
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-50', 'text-blue-700');
+                btn.classList.add('text-gray-600');
+                if(btn.innerHTML.includes(viewName.charAt(0).toUpperCase() + viewName.slice(1))) { // Simple matching
+                   // This is lazy matching for demo, ideally use IDs
+                }
+            });
+        }
+
+        // --- Core Logic ---
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+        }
+
+        function addTransaction(desc, amount, type, category, ref) {
+            const tx = {
+                id: 'TX' + Math.floor(Math.random() * 1000000),
+                date: new Date().toISOString(),
+                desc,
+                amount,
+                type, // 'credit' or 'debit'
+                category,
+                ref
+            };
+            appState.transactions.unshift(tx); // Add to top
+            return tx;
+        }
+
+        function handleTransfer(e) {
+            e.preventDefault();
+            const acc = document.getElementById('tx-account').value;
+            const amount = parseFloat(document.getElementById('tx-amount').value);
+            const category = document.getElementById('tx-category').value;
+            const remarks = document.getElementById('tx-remarks').value || 'Transfer';
+
+            if (amount > appState.balance) {
+                showToast('Insufficient Funds!', 'error');
+                return;
+            }
+
+            if (amount <= 0) {
+                showToast('Invalid Amount', 'error');
+                return;
+            }
+
+            // Execute
+            appState.balance -= amount;
+            addTransaction(`Transfer to ${acc}`, amount, 'debit', category, remarks);
+            saveState();
+            
+            // Reset Form & Show Success
+            e.target.reset();
+            showToast(`Sent KKO ${amount} successfully!`, 'success');
+            router('dashboard'); // Go back to home
+        }
+
+        function handleAddMoney() {
+            const amount = parseFloat(document.getElementById('add-amount').value);
+            if (!amount || amount <= 0) {
+                showToast('Please enter a valid amount', 'error');
+                return;
+            }
+
+            appState.balance += amount;
+            addTransaction('Wallet Top-up', amount, 'credit', 'Deposit', 'Bank Transfer');
+            saveState();
+
+            document.getElementById('add-amount').value = '';
+            showToast(`Added KKO ${amount} to wallet`, 'success');
+            router('dashboard');
+        }
+
+        function fillAddAmount(val) {
+            document.getElementById('add-amount').value = val;
+        }
+
+        // --- UI Rendering ---
+
+        function updateUI() {
+            // Balance
+            const balanceStr = formatCurrency(appState.balance);
+            document.getElementById('display-balance').innerText = balanceStr;
+            document.getElementById('print-balance').innerText = balanceStr;
+
+            // Stats (Simple aggregation for current month)
+            const now = new Date();
+            let income = 0;
+            let expense = 0;
+            
+            appState.transactions.forEach(tx => {
+                const txDate = new Date(tx.date);
+                if (txDate.getMonth() === now.getMonth() && txDate.getFullYear() === now.getFullYear()) {
+                    if (tx.type === 'credit') income += tx.amount;
+                    else expense += tx.amount;
+                }
+            });
+
+            document.getElementById('stat-income').innerText = formatCurrency(income);
+            document.getElementById('stat-expense').innerText = formatCurrency(expense);
+
+            // Transaction Lists
+            renderTransactions();
+            renderBeneficiaries();
+        }
+
+        function renderTransactions() {
+            const dashboardList = document.getElementById('dashboard-tx-list');
+            const fullList = document.getElementById('full-tx-list');
+            
+            dashboardList.innerHTML = '';
+            fullList.innerHTML = '';
+
+            appState.transactions.forEach((tx, index) => {
+                const dateObj = new Date(tx.date);
+                const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                const fullDateStr = dateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute:'2-digit' });
+                
+                const isCredit = tx.type === 'credit';
+                const amountClass = isCredit ? 'text-green-600' : 'text-gray-900';
+                const sign = isCredit ? '+' : '-';
+                const icon = isCredit ? 'fa-arrow-down text-green-500 bg-green-100' : 'fa-arrow-up text-gray-500 bg-gray-100';
+
+                // Dashboard Row (First 5 only)
+                if (index < 5) {
+                    const row = `
+                        <tr class="hover:bg-gray-50 transition-colors border-b border-gray-50 last:border-0">
+                            <td class="px-6 py-4 font-medium text-gray-900 flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full ${icon} flex items-center justify-center text-xs">
+                                    <i class="fas ${isCredit ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                                </div>
+                                <div>
+                                    <div class="font-semibold">${tx.desc}</div>
+                                    <div class="text-xs text-gray-400 font-normal">${tx.category}</div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500">${dateStr}</td>
+                            <td class="px-6 py-4">
+                                <span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Completed</span>
+                            </td>
+                            <td class="px-6 py-4 text-right font-bold ${amountClass}">
+                                ${sign} ${formatCurrency(tx.amount)}
+                            </td>
+                        </tr>
+                    `;
+                    dashboardList.innerHTML += row;
+                }
+
+                // Full List Row (For Statements)
+                const debitAmt = !isCredit ? formatCurrency(tx.amount) : '-';
+                const creditAmt = isCredit ? formatCurrency(tx.amount) : '-';
+                
+                const fullRow = `
+                    <tr class="bg-white border-b hover:bg-gray-50 print:border-gray-200">
+                        <td class="px-6 py-4 print:px-0 font-mono text-xs text-gray-500">${fullDateStr}</td>
+                        <td class="px-6 py-4 print:px-0 font-medium text-gray-900">
+                            ${tx.desc}
+                            <div class="text-xs text-gray-400 print:hidden">${tx.category}</div>
+                        </td>
+                        <td class="px-6 py-4 print:px-0 text-gray-500 font-mono text-xs">${tx.id}</td>
+                        <td class="px-6 py-4 print:px-0 text-right text-gray-600">${debitAmt}</td>
+                        <td class="px-6 py-4 print:px-0 text-right text-gray-600">${creditAmt}</td>
+                    </tr>
+                `;
+                fullList.innerHTML += fullRow;
+            });
+        }
+
+        function renderBeneficiaries() {
+            const container = document.getElementById('beneficiary-list');
+            // Keep the add button
+            const addButton = container.lastElementChild; 
+            container.innerHTML = '';
+
+            appState.beneficiaries.forEach(ben => {
+                const initials = ben.name.split(' ').map(n => n[0]).join('').substring(0,2);
+                const el = document.createElement('div');
+                el.className = 'flex flex-col items-center gap-1 cursor-pointer group min-w-[64px]';
+                el.onclick = () => {
+                    document.getElementById('tx-account').value = ben.acc;
+                    document.getElementById('tx-amount').focus();
+                };
+                el.innerHTML = `
+                    <div class="w-16 h-16 rounded-full ${ben.color} flex items-center justify-center font-bold text-lg shadow-sm group-hover:scale-110 transition-transform">
+                        ${initials}
+                    </div>
+                    <span class="text-xs font-medium text-gray-600 truncate w-16 text-center">${ben.name.split(' ')[0]}</span>
+                `;
+                container.appendChild(el);
+            });
+            container.appendChild(addButton);
+        }
+
+        // --- Utilities ---
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const text = document.getElementById('toast-message');
+            
+            text.innerText = msg;
+            icon.className = type === 'success' ? 'fas fa-check-circle text-green-400' : 'fas fa-exclamation-circle text-red-400';
+            
+            toast.classList.remove('translate-x-full');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        function openAddBeneficiaryModal() {
+            // Simplified for this single-file demo
+            const name = prompt("Enter Beneficiary Name:");
+            if(!name) return;
+            const acc = prompt("Enter Account Number:");
+            if(!acc) return;
+            
+            appState.beneficiaries.push({
+                name, 
+                acc, 
+                color: "bg-blue-100 text-blue-600"
+            });
+            saveState();
+            showToast("Beneficiary Added");
+        }
+
+        // Start App
+        init();
+
+    </script>
+</body>
+</html>
