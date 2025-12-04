@@ -101,10 +101,9 @@
 </head>
 <body class="flex flex-col items-center justify-center p-4 min-h-screen">
   <button onclick="window.location.href='index.html'" 
-style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
-⬅ Back
-</button>
-
+    style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
+    ⬅ Back
+  </button>
 
     <!-- App Container -->
     <div class="w-full max-w-2xl relative">
@@ -144,6 +143,34 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
                     </div>
                     <h3 class="text-2xl font-bold text-white mb-2">Time Blitz</h3>
                     <p class="text-gray-400 text-sm">Fight the clock! 60 seconds to get the highest score possible.</p>
+                </div>
+            </button>
+
+            <!-- Kids Infinite Mode Card -->
+            <button onclick="startGame('kids_infinite')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-green-500/30">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fa-solid fa-child text-9xl text-green-500"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-green-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-green-300">
+                        <i class="fa-solid fa-puzzle-piece text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Kids Infinite</h3>
+                    <p class="text-gray-400 text-sm">Endless fun facts for kids. No timer, just learning.</p>
+                </div>
+            </button>
+
+            <!-- Kids Blitz Mode Card -->
+            <button onclick="startGame('kids_time')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-emerald-500/30">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fa-solid fa-stopwatch-20 text-9xl text-emerald-500"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-emerald-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-emerald-300">
+                        <i class="fa-solid fa-rocket text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Kids Blitz</h3>
+                    <p class="text-gray-400 text-sm">60 seconds of kid-friendly trivia action!</p>
                 </div>
             </button>
         </div>
@@ -245,12 +272,15 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
     <script>
         // --- State ---
         const state = {
-            mode: 'infinite', // 'infinite' or 'time_attack'
+            // modes: 'infinite', 'time_attack', 'kids_infinite', 'kids_time'
+            mode: 'infinite',
             score: 0,
             streak: 0,
             maxStreak: 0,
-            highScoreInfinite: localStorage.getItem('triviaHighScore_inf') || 0,
-            highScoreTime: localStorage.getItem('triviaHighScore_time') || 0,
+            highScoreInfinite: Number(localStorage.getItem('triviaHighScore_inf')) || 0,
+            highScoreTime: Number(localStorage.getItem('triviaHighScore_time')) || 0,
+            highScoreKidsInfinite: Number(localStorage.getItem('triviaHighScore_kids_inf')) || 0,
+            highScoreKidsTime: Number(localStorage.getItem('triviaHighScore_kids_time')) || 0,
             currentQuestion: null,
             isAnswering: false,
             timeLeft: 60,
@@ -296,15 +326,24 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             state.isAnswering = false;
             
             // Setup Timer
-            if (mode === 'time_attack') {
+            if (mode === 'time_attack' || mode === 'kids_time') {
                 state.timeLeft = 60;
                 els.timer.textContent = "60s";
-                els.highScore.textContent = state.highScoreTime;
             } else {
                 els.timer.textContent = "∞";
-                els.highScore.textContent = state.highScoreInfinite;
             }
-            
+
+            // Display correct high score for each mode
+            if (mode === 'infinite') {
+                els.highScore.textContent = state.highScoreInfinite;
+            } else if (mode === 'time_attack') {
+                els.highScore.textContent = state.highScoreTime;
+            } else if (mode === 'kids_infinite') {
+                els.highScore.textContent = state.highScoreKidsInfinite;
+            } else if (mode === 'kids_time') {
+                els.highScore.textContent = state.highScoreKidsTime;
+            }
+
             updateStats();
             
             // Switch Screens
@@ -315,8 +354,8 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             fetchQuestion();
             
             // Start Timer if needed
-            if (mode === 'time_attack') {
-                clearInterval(state.timerInterval);
+            clearInterval(state.timerInterval);
+            if (mode === 'time_attack' || mode === 'kids_time') {
                 state.timerInterval = setInterval(() => {
                     state.timeLeft--;
                     els.timer.textContent = state.timeLeft + "s";
@@ -342,10 +381,13 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             els.finalStreak.textContent = state.maxStreak;
             els.gameOverModal.classList.remove('hidden');
 
-            // Save Time Attack High Score
-            if (state.score > state.highScoreTime) {
+            // Save Time-attack style high scores
+            if (state.mode === 'time_attack' && state.score > state.highScoreTime) {
                 state.highScoreTime = state.score;
                 localStorage.setItem('triviaHighScore_time', state.highScoreTime);
+            } else if (state.mode === 'kids_time' && state.score > state.highScoreKidsTime) {
+                state.highScoreKidsTime = state.score;
+                localStorage.setItem('triviaHighScore_kids_time', state.highScoreKidsTime);
             }
         }
 
@@ -355,6 +397,13 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             setLoading(true);
             resetUI();
 
+            // Kids modes use The Trivia API
+            if (state.mode === 'kids_infinite' || state.mode === 'kids_time') {
+                await fetchKidsQuestion();
+                return;
+            }
+
+            // Original OpenTDB for normal modes
             try {
                 const res = await fetch('https://opentdb.com/api.php?amount=1&type=multiple');
                 const data = await res.json();
@@ -372,13 +421,53 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             }
         }
 
+        // Kids questions from TheTriviaAPI (easy, general knowledge / geography / science)
+        async function fetchKidsQuestion() {
+            try {
+                const res = await fetch(
+                    'https://the-trivia-api.com/v2/questions?categories=general_knowledge,geography,science&difficulties=easy&limit=1'
+                );
+                const data = await res.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    const raw = data[0];
+
+                    // Map to the same structure used by OpenTDB questions
+                    state.currentQuestion = {
+                        question: raw.question && raw.question.text ? raw.question.text : 'Question',
+                        correct_answer: raw.correctAnswer,
+                        incorrect_answers: raw.incorrectAnswers || [],
+                        category: formatCategory(raw.category || 'Kids Trivia'),
+                        difficulty: (raw.difficulty || 'easy').toLowerCase()
+                    };
+
+                    renderQuestion();
+                } else {
+                    console.warn("No kids questions received, retrying...");
+                    setTimeout(fetchQuestion, 1000);
+                }
+            } catch (error) {
+                console.error("Kids API Error", error);
+                els.questionText.textContent = "Network error. Retrying kids question...";
+                setTimeout(fetchQuestion, 2000);
+            }
+        }
+
+        function formatCategory(cat) {
+            return cat
+                .toString()
+                .replace(/_/g, ' ')
+                .replace(/\b\w/g, c => c.toUpperCase());
+        }
+
         function renderQuestion() {
             const q = state.currentQuestion;
+            if (!q) return;
             
-            // Decode HTML
+            // Decode HTML / show text
             els.questionText.innerHTML = q.question;
-            els.categoryBadge.textContent = q.category;
-            els.difficultyBadge.textContent = q.difficulty;
+            els.categoryBadge.textContent = q.category || 'General';
+            els.difficultyBadge.textContent = q.difficulty || 'easy';
             
             // Difficulty Colors
             const diffColors = {
@@ -386,7 +475,8 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
                 medium: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
                 hard: 'bg-red-500/20 text-red-300 border-red-500/30'
             };
-            els.difficultyBadge.className = `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffColors[q.difficulty] || diffColors.medium}`;
+            const diffClass = diffColors[q.difficulty] || diffColors.easy;
+            els.difficultyBadge.className = `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClass}`;
 
             // Shuffle Answers
             const allAnswers = [...q.incorrect_answers, q.correct_answer];
@@ -415,12 +505,10 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             if (!state.isAnswering) return;
             state.isAnswering = false;
 
-            // In Time Attack, we don't stop the timer while answering
-            // but we might want to auto-advance to keep the pace up?
-            // For now, let's keep the manual "Next" but maybe make it faster.
-
             const isCorrect = selectedAnswer === state.currentQuestion.correct_answer;
-            const correctBtn = Array.from(els.answersGrid.children).find(b => b.innerText.includes(state.currentQuestion.correct_answer));
+            const correctBtn = Array.from(els.answersGrid.children).find(
+                b => b.innerText.includes(state.currentQuestion.correct_answer)
+            );
 
             if (isCorrect) {
                 state.score += 10;
@@ -430,7 +518,8 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
                 
                 btnElement.classList.remove('bg-white/5', 'border-white/10');
                 btnElement.classList.add('correct-anim');
-                btnElement.querySelector('i').className = 'fa-solid fa-check-circle';
+                const icon = btnElement.querySelector('i');
+                if (icon) icon.className = 'fa-solid fa-check-circle';
                 
                 showFeedback(true);
             } else {
@@ -439,26 +528,28 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
 
                 btnElement.classList.remove('bg-white/5', 'border-white/10');
                 btnElement.classList.add('wrong-anim');
-                btnElement.querySelector('i').className = 'fa-solid fa-xmark-circle';
+                const icon = btnElement.querySelector('i');
+                if (icon) icon.className = 'fa-solid fa-xmark-circle';
 
                 if (correctBtn) {
                     correctBtn.classList.add('!bg-green-500/20', '!border-green-500', '!text-green-300');
-                    correctBtn.querySelector('i').className = 'fa-solid fa-check text-green-400';
+                    const correctIcon = correctBtn.querySelector('i');
+                    if (correctIcon) correctIcon.className = 'fa-solid fa-check text-green-400';
                 }
 
                 showFeedback(false);
             }
 
-            // Save Infinite High Score immediately
+            // Save Infinite High Scores immediately for both normal & kids infinite
             if (state.mode === 'infinite' && state.score > state.highScoreInfinite) {
                 state.highScoreInfinite = state.score;
                 localStorage.setItem('triviaHighScore_inf', state.highScoreInfinite);
                 els.highScore.textContent = state.highScoreInfinite;
+            } else if (state.mode === 'kids_infinite' && state.score > state.highScoreKidsInfinite) {
+                state.highScoreKidsInfinite = state.score;
+                localStorage.setItem('triviaHighScore_kids_inf', state.highScoreKidsInfinite);
+                els.highScore.textContent = state.highScoreKidsInfinite;
             }
-            
-            // In Time Attack, if user answers, we can auto-advance after a very short delay 
-            // to make it feel like a "fight" for time, OR keep the button.
-            // Let's keep the button to prevent user confusion, but focus it instantly.
         }
 
         function updateStats() {
@@ -499,7 +590,6 @@ style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;colo
             }
             return array;
         }
-
     </script>
 </body>
 
