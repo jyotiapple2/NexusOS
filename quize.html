@@ -173,6 +173,36 @@
                     <p class="text-gray-400 text-sm">60 seconds of kid-friendly trivia action!</p>
                 </div>
             </button>
+
+            <!-- Geo Battle Flags Mode Card -->
+            <button onclick="startGame('geo_flags')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-cyan-500/40">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-25 transition-opacity">
+                    <i class="fa-solid fa-earth-asia text-9xl text-cyan-400"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-cyan-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-cyan-300">
+                        <i class="fa-solid fa-flag text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Geo Battle (Flags)</h3>
+                    <p class="text-gray-400 text-sm">75s world flag challenge with capitals & regions. Fast & addictive.</p>
+                </div>
+            </button>
+
+            <!-- NEW: ATLAS BATTLE MODE CARD -->
+            <button onclick="startGame('atlas')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-amber-500/40">
+                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
+                    <i class="fa-solid fa-globe text-9xl text-amber-300"></i>
+                </div>
+                <div class="relative z-10">
+                    <div class="bg-amber-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-amber-300">
+                        <i class="fa-solid fa-route text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">Atlas Battle</h3>
+                    <p class="text-gray-400 text-sm">
+                        90s letter-chain duel. Say real countries, cities or capitals with the right starting letter.
+                    </p>
+                </div>
+            </button>
         </div>
 
         <!-- SCREEN 2: GAME UI (Hidden by default) -->
@@ -233,7 +263,7 @@
                 <div id="quiz-content" class="opacity-0 transition-opacity duration-500">
                     
                     <!-- Question Meta -->
-                    <div class="flex justify-between items-center mb-6">
+                    <div class="flex justify-between items-center mb-4 md:mb-6">
                         <span id="category-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate max-w-[150px]">
                             General
                         </span>
@@ -242,12 +272,15 @@
                         </span>
                     </div>
 
+                    <!-- Flag Container (Geo Battle mode) -->
+                    <div id="flag-container" class="flex justify-center mb-4 md:mb-6 hidden"></div>
+
                     <!-- Question Text -->
-                    <h2 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed mb-8 text-white">
+                    <h2 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed mb-6 md:mb-8 text-white">
                         Question placeholder...
                     </h2>
 
-                    <!-- Answers Grid -->
+                    <!-- Answers Grid (normal / kids / geo) -->
                     <div id="answers-grid" class="grid grid-cols-1 gap-4">
                         <!-- Buttons injected via JS -->
                     </div>
@@ -258,6 +291,40 @@
                         <button id="next-btn" onclick="fetchQuestion()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors shadow-lg flex items-center gap-2">
                             Next Question <i class="fa-solid fa-arrow-right"></i>
                         </button>
+                    </div>
+
+                    <!-- NEW: ATLAS MODE AREA -->
+                    <div id="atlas-area" class="mt-4 hidden">
+                        <div class="flex items-center justify-between mb-2">
+                            <span id="atlas-turn-label" class="text-xs font-semibold tracking-widest uppercase text-amber-300">
+                                Your Turn
+                            </span>
+                            <span id="atlas-rule-text" class="text-[11px] text-gray-400 text-right">
+                                Say any real country / city / capital.
+                            </span>
+                        </div>
+
+                        <div class="flex gap-2 mt-3">
+                            <input 
+                                id="atlas-input"
+                                type="text"
+                                placeholder="Type a country / city / capital..."
+                                class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-sm md:text-base text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-amber-400/70 focus:border-amber-300"
+                            />
+                            <button
+                                id="atlas-submit"
+                                class="px-4 py-3 rounded-2xl bg-amber-400/90 text-slate-900 font-bold text-sm md:text-base hover:bg-amber-300 transition-colors flex items-center gap-1 shadow-md"
+                            >
+                                Submit
+                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                            </button>
+                        </div>
+
+                        <p id="atlas-error" class="mt-2 text-sm text-red-400 hidden"></p>
+
+                        <div id="atlas-log" class="mt-4 space-y-1 max-h-40 overflow-y-auto text-xs md:text-sm">
+                            <!-- history entries -->
+                        </div>
                     </div>
                 </div>
 
@@ -272,7 +339,7 @@
     <script>
         // --- State ---
         const state = {
-            // modes: 'infinite', 'time_attack', 'kids_infinite', 'kids_time'
+            // modes: 'infinite', 'time_attack', 'kids_infinite', 'kids_time', 'geo_flags', 'atlas'
             mode: 'infinite',
             score: 0,
             streak: 0,
@@ -281,10 +348,17 @@
             highScoreTime: Number(localStorage.getItem('triviaHighScore_time')) || 0,
             highScoreKidsInfinite: Number(localStorage.getItem('triviaHighScore_kids_inf')) || 0,
             highScoreKidsTime: Number(localStorage.getItem('triviaHighScore_kids_time')) || 0,
+            highScoreGeoFlags: Number(localStorage.getItem('triviaHighScore_geo_flags')) || 0,
+            highScoreAtlas: Number(localStorage.getItem('triviaHighScore_atlas')) || 0,
             currentQuestion: null,
             isAnswering: false,
             timeLeft: 60,
-            timerInterval: null
+            timerInterval: null,
+            countries: [], // REST Countries cache for Geo Battle + Atlas
+            // Atlas-specific
+            atlasLastLetter: null,
+            atlasUsed: [],
+            atlasTurn: null // 'user' or 'machine'
         };
 
         // --- DOM Elements ---
@@ -306,8 +380,27 @@
             feedbackText: document.getElementById('feedback-text'),
             nextBtn: document.getElementById('next-btn'),
             finalScore: document.getElementById('final-score'),
-            finalStreak: document.getElementById('final-streak')
+            finalStreak: document.getElementById('final-streak'),
+            flagContainer: document.getElementById('flag-container'),
+            // Atlas
+            atlasArea: document.getElementById('atlas-area'),
+            atlasTurnLabel: document.getElementById('atlas-turn-label'),
+            atlasInput: document.getElementById('atlas-input'),
+            atlasSubmit: document.getElementById('atlas-submit'),
+            atlasRuleText: document.getElementById('atlas-rule-text'),
+            atlasLog: document.getElementById('atlas-log'),
+            atlasError: document.getElementById('atlas-error')
         };
+
+        // Attach listeners for Atlas
+        if (els.atlasSubmit && els.atlasInput) {
+            els.atlasSubmit.addEventListener('click', handleAtlasSubmit);
+            els.atlasInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    handleAtlasSubmit();
+                }
+            });
+        }
 
         // --- Navigation Functions ---
 
@@ -324,11 +417,21 @@
             state.streak = 0;
             state.maxStreak = 0;
             state.isAnswering = false;
-            
+            state.currentQuestion = null;
+            state.atlasLastLetter = null;
+            state.atlasUsed = [];
+            state.atlasTurn = null;
+
             // Setup Timer
-            if (mode === 'time_attack' || mode === 'kids_time') {
-                state.timeLeft = 60;
-                els.timer.textContent = "60s";
+            if (mode === 'time_attack' || mode === 'kids_time' || mode === 'geo_flags' || mode === 'atlas') {
+                if (mode === 'geo_flags') {
+                    state.timeLeft = 75;
+                } else if (mode === 'atlas') {
+                    state.timeLeft = 90; // 90s Atlas battle
+                } else {
+                    state.timeLeft = 60;
+                }
+                els.timer.textContent = state.timeLeft + "s";
             } else {
                 els.timer.textContent = "∞";
             }
@@ -342,6 +445,10 @@
                 els.highScore.textContent = state.highScoreKidsInfinite;
             } else if (mode === 'kids_time') {
                 els.highScore.textContent = state.highScoreKidsTime;
+            } else if (mode === 'geo_flags') {
+                els.highScore.textContent = state.highScoreGeoFlags;
+            } else if (mode === 'atlas') {
+                els.highScore.textContent = state.highScoreAtlas;
             }
 
             updateStats();
@@ -349,13 +456,27 @@
             // Switch Screens
             els.menuScreen.classList.add('hidden');
             els.gameScreen.classList.remove('hidden');
-            
-            // First Fetch
-            fetchQuestion();
+
+            // Reset common UI
+            els.answersGrid.classList.remove('hidden');
+            els.feedbackArea.classList.add('hidden');
+            els.flagContainer.classList.add('hidden');
+            els.flagContainer.innerHTML = '';
+            els.atlasArea.classList.add('hidden');
+            els.atlasLog.innerHTML = '';
+            els.atlasError.classList.add('hidden');
+
+            // First start depending on mode
+            if (mode === 'atlas') {
+                startAtlasMode();
+            } else {
+                fetchQuestion();
+            }
             
             // Start Timer if needed
             clearInterval(state.timerInterval);
-            if (mode === 'time_attack' || mode === 'kids_time') {
+            if (mode === 'time_attack' || mode === 'kids_time' || mode === 'geo_flags' || mode === 'atlas') {
+                els.timer.classList.remove('timer-danger');
                 state.timerInterval = setInterval(() => {
                     state.timeLeft--;
                     els.timer.textContent = state.timeLeft + "s";
@@ -381,25 +502,39 @@
             els.finalStreak.textContent = state.maxStreak;
             els.gameOverModal.classList.remove('hidden');
 
-            // Save Time-attack style high scores
+            // Save Time-style high scores
             if (state.mode === 'time_attack' && state.score > state.highScoreTime) {
                 state.highScoreTime = state.score;
                 localStorage.setItem('triviaHighScore_time', state.highScoreTime);
             } else if (state.mode === 'kids_time' && state.score > state.highScoreKidsTime) {
                 state.highScoreKidsTime = state.score;
                 localStorage.setItem('triviaHighScore_kids_time', state.highScoreKidsTime);
+            } else if (state.mode === 'geo_flags' && state.score > state.highScoreGeoFlags) {
+                state.highScoreGeoFlags = state.score;
+                localStorage.setItem('triviaHighScore_geo_flags', state.highScoreGeoFlags);
+            } else if (state.mode === 'atlas' && state.score > state.highScoreAtlas) {
+                state.highScoreAtlas = state.score;
+                localStorage.setItem('triviaHighScore_atlas', state.highScoreAtlas);
             }
         }
 
-        // --- Core Game Logic ---
+        // --- Core Game Logic (Normal / Kids / Geo) ---
 
         async function fetchQuestion() {
+            if (state.mode === 'atlas') return; // atlas uses its own flow
+
             setLoading(true);
             resetUI();
 
             // Kids modes use The Trivia API
             if (state.mode === 'kids_infinite' || state.mode === 'kids_time') {
                 await fetchKidsQuestion();
+                return;
+            }
+
+            // Geo Battle flags mode
+            if (state.mode === 'geo_flags') {
+                await fetchGeoFlagQuestion();
                 return;
             }
 
@@ -421,7 +556,7 @@
             }
         }
 
-        // Kids questions from TheTriviaAPI (easy, general knowledge / geography / science)
+        // Kids questions from TheTriviaAPI
         async function fetchKidsQuestion() {
             try {
                 const res = await fetch(
@@ -432,7 +567,6 @@
                 if (Array.isArray(data) && data.length > 0) {
                     const raw = data[0];
 
-                    // Map to the same structure used by OpenTDB questions
                     state.currentQuestion = {
                         question: raw.question && raw.question.text ? raw.question.text : 'Question',
                         correct_answer: raw.correctAnswer,
@@ -453,6 +587,71 @@
             }
         }
 
+        // --- REST Countries (Geo Battle + Atlas) ---
+        async function loadCountriesData() {
+            if (state.countries && state.countries.length > 0) return;
+
+            try {
+                const res = await fetch('https://restcountries.com/v3.1/all?fields=name,flags,capital,region,subregion,population');
+                const data = await res.json();
+
+                state.countries = data
+                    .map(c => {
+                        const name = c?.name?.common;
+                        const flag = c?.flags?.svg || c?.flags?.png;
+                        if (!name) return null;
+                        return {
+                            name,
+                            flag,
+                            capital: Array.isArray(c.capital) && c.capital.length > 0 ? c.capital[0] : 'N/A',
+                            region: c.region || 'Unknown',
+                            subregion: c.subregion || '',
+                            population: c.population || null
+                        };
+                    })
+                    .filter(Boolean);
+            } catch (err) {
+                console.error('Error loading countries:', err);
+                els.questionText.textContent = "Unable to load country data. Retrying...";
+                setTimeout(fetchQuestion, 2000);
+            }
+        }
+
+        // Geo Battle Flags mode
+        async function fetchGeoFlagQuestion() {
+            try {
+                await loadCountriesData();
+                if (!state.countries || state.countries.length < 4) {
+                    els.questionText.textContent = "Not enough country data loaded. Retrying...";
+                    setTimeout(fetchQuestion, 1500);
+                    return;
+                }
+
+                const pool = shuffleArray([...state.countries]);
+                const correct = pool[0];
+                const incorrect = pool.slice(1, 4);
+
+                state.currentQuestion = {
+                    question: 'Which country does this flag belong to?',
+                    correct_answer: correct.name,
+                    incorrect_answers: incorrect.map(c => c.name),
+                    category: 'World Flags',
+                    difficulty: 'geo',
+                    flag: correct.flag,
+                    capital: correct.capital,
+                    region: correct.region,
+                    subregion: correct.subregion,
+                    population: correct.population
+                };
+
+                renderQuestion();
+            } catch (error) {
+                console.error("Geo Flags API Error", error);
+                els.questionText.textContent = "Network error. Retrying flags...";
+                setTimeout(fetchQuestion, 2000);
+            }
+        }
+
         function formatCategory(cat) {
             return cat
                 .toString()
@@ -464,25 +663,47 @@
             const q = state.currentQuestion;
             if (!q) return;
             
-            // Decode HTML / show text
-            els.questionText.innerHTML = q.question;
-            els.categoryBadge.textContent = q.category || 'General';
-            els.difficultyBadge.textContent = q.difficulty || 'easy';
-            
-            // Difficulty Colors
-            const diffColors = {
-                easy: 'bg-green-500/20 text-green-300 border-green-500/30',
-                medium: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-                hard: 'bg-red-500/20 text-red-300 border-red-500/30'
-            };
-            const diffClass = diffColors[q.difficulty] || diffColors.easy;
-            els.difficultyBadge.className = `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClass}`;
+            // GEO FLAG MODE: special UI
+            if (state.mode === 'geo_flags') {
+                els.flagContainer.classList.remove('hidden');
+                els.flagContainer.innerHTML = `
+                    <img src="${q.flag}" alt="Country flag"
+                        class="w-40 h-28 md:w-52 md:h-36 object-contain rounded-xl border border-white/20 shadow-lg bg-slate-800/50" />
+                `;
 
-            // Shuffle Answers
+                els.questionText.textContent = q.question || 'Which country does this flag belong to?';
+                els.categoryBadge.textContent = 'World Flags';
+                els.difficultyBadge.textContent = 'Geo Battle';
+
+                const diffClassGeo = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+                els.difficultyBadge.className =
+                    `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClassGeo}`;
+            } else {
+                els.flagContainer.classList.add('hidden');
+                els.flagContainer.innerHTML = '';
+
+                els.questionText.innerHTML = q.question;
+                els.categoryBadge.textContent = q.category || 'General';
+                els.difficultyBadge.textContent = q.difficulty || 'easy';
+
+                const diffColors = {
+                    easy: 'bg-green-500/20 text-green-300 border-green-500/30',
+                    medium: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+                    hard: 'bg-red-500/20 text-red-300 border-red-500/30'
+                };
+                const diffClass = diffColors[q.difficulty] || diffColors.easy;
+                els.difficultyBadge.className =
+                    `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClass}`;
+            }
+
+            // MCQ Answers
             const allAnswers = [...q.incorrect_answers, q.correct_answer];
             const shuffledAnswers = shuffleArray(allAnswers);
 
             els.answersGrid.innerHTML = '';
+            els.answersGrid.classList.remove('hidden');
+            els.feedbackArea.classList.add('hidden');
+            els.atlasArea.classList.add('hidden');
             
             shuffledAnswers.forEach(answer => {
                 const btn = document.createElement('button');
@@ -502,7 +723,7 @@
         }
 
         function handleAnswer(selectedAnswer, btnElement) {
-            if (!state.isAnswering) return;
+            if (!state.isAnswering || state.mode === 'atlas') return;
             state.isAnswering = false;
 
             const isCorrect = selectedAnswer === state.currentQuestion.correct_answer;
@@ -540,7 +761,7 @@
                 showFeedback(false);
             }
 
-            // Save Infinite High Scores immediately for both normal & kids infinite
+            // Save Infinite High Scores immediately
             if (state.mode === 'infinite' && state.score > state.highScoreInfinite) {
                 state.highScoreInfinite = state.score;
                 localStorage.setItem('triviaHighScore_inf', state.highScoreInfinite);
@@ -561,10 +782,29 @@
 
         function showFeedback(isSuccess) {
             els.feedbackArea.classList.remove('hidden');
-            els.feedbackText.textContent = isSuccess ? "Correct! +10" : "Missed it!";
-            els.feedbackText.className = isSuccess ? "text-lg font-bold mb-3 text-green-400" : "text-lg font-bold mb-3 text-red-400";
+
+            if (state.mode === 'geo_flags') {
+                const q = state.currentQuestion;
+                const infoParts = [];
+                if (q.capital) infoParts.push(`Capital: ${q.capital}`);
+                if (q.region) infoParts.push(`Region: ${q.region}`);
+                if (q.subregion) infoParts.push(q.subregion);
+                const infoText = infoParts.join(' • ');
+
+                if (isSuccess) {
+                    els.feedbackText.textContent = `Correct! +10 | ${infoText}`;
+                    els.feedbackText.className = "text-lg font-bold mb-3 text-cyan-300";
+                } else {
+                    els.feedbackText.textContent = `Missed it! | ${infoText}`;
+                    els.feedbackText.className = "text-lg font-bold mb-3 text-red-300";
+                }
+            } else {
+                els.feedbackText.textContent = isSuccess ? "Correct! +10" : "Missed it!";
+                els.feedbackText.className = isSuccess
+                    ? "text-lg font-bold mb-3 text-green-400"
+                    : "text-lg font-bold mb-3 text-red-400";
+            }
             
-            // Auto-focus next button
             setTimeout(() => els.nextBtn.focus(), 50);
         }
 
@@ -590,7 +830,314 @@
             }
             return array;
         }
+
+        // --- ATLAS MODE LOGIC (country / city / capital) ---
+
+        async function startAtlasMode() {
+            setLoading(true);
+            resetUI();
+            els.answersGrid.classList.add('hidden');
+            els.feedbackArea.classList.add('hidden');
+            els.flagContainer.classList.add('hidden');
+            els.atlasArea.classList.remove('hidden');
+            els.atlasLog.innerHTML = '';
+            els.atlasError.classList.add('hidden');
+
+            state.atlasUsed = [];
+            state.atlasLastLetter = null;
+            state.atlasTurn = Math.random() < 0.5 ? 'user' : 'machine';
+
+            els.categoryBadge.textContent = 'Atlas Battle';
+            els.difficultyBadge.textContent = 'World Places';
+            els.difficultyBadge.className =
+                'px-3 py-1 text-xs font-bold rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40';
+
+            if (state.atlasTurn === 'user') {
+                els.questionText.textContent = 'You start! Type any real country, city or capital.';
+                els.atlasRuleText.textContent = 'First move: no letter restriction.';
+                els.atlasTurnLabel.textContent = 'Your Turn';
+                els.atlasInput.value = '';
+                setLoading(false);
+                state.isAnswering = true;
+                els.atlasInput.focus();
+            } else {
+                els.questionText.textContent = 'Machine starts the Atlas battle...';
+                els.atlasRuleText.textContent = 'Get ready. You must follow the last letter.';
+                els.atlasTurnLabel.textContent = 'Machine Thinking...';
+                await loadCountriesData();
+                await machineAtlasMove(true);
+                setLoading(false);
+            }
+        }
+
+        function getLastLetter(name) {
+            if (!name) return null;
+            const alpha = name.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            if (!alpha.length) return null;
+            return alpha[alpha.length - 1];
+        }
+
+        function appendAtlasLog(who, place, typeLabel = '') {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center gap-2';
+            const whoLabel = who === 'user' ? 'You' : 'Machine';
+            const whoColor = who === 'user' ? 'text-green-300' : 'text-cyan-300';
+
+            row.innerHTML = `
+                <span class="${whoColor} font-semibold min-w-[60px]">${whoLabel}</span>
+                <span class="text-gray-200 flex-1 truncate">${place}</span>
+                <span class="text-gray-400 text-[11px] capitalize">${typeLabel}</span>
+            `;
+
+            els.atlasLog.prepend(row);
+        }
+
+        function showAtlasError(msg) {
+            els.atlasError.textContent = msg;
+            els.atlasError.classList.remove('hidden');
+        }
+
+        function clearAtlasError() {
+            els.atlasError.classList.add('hidden');
+            els.atlasError.textContent = '';
+        }
+
+        async function handleAtlasSubmit() {
+            if (state.mode !== 'atlas') return;
+            if (!state.isAnswering) return;
+            if (state.atlasTurn !== 'user') return;
+
+            clearAtlasError();
+            let text = (els.atlasInput.value || '').trim();
+
+            if (!text) {
+                showAtlasError('Type a place name first.');
+                return;
+            }
+
+            const lower = text.toLowerCase();
+
+            // Letter rule (except very first move if machine didn't start)
+            if (state.atlasLastLetter) {
+                const firstLetter = lower[0];
+                if (firstLetter !== state.atlasLastLetter) {
+                    showAtlasError(`Wrong starting letter. It must start with "${state.atlasLastLetter.toUpperCase()}".`);
+                    return;
+                }
+            }
+
+            // Already used check
+            if (state.atlasUsed.includes(lower)) {
+                showAtlasError('This place was already used. Try a new one.');
+                return;
+            }
+
+            // Validate using APIs (country first, then cities)
+            setLoading(true);
+            state.isAnswering = false;
+
+            const validation = await validatePlaceName(text);
+
+            if (!validation) {
+                setLoading(false);
+                state.isAnswering = true;
+                showAtlasError('Could not verify this as a real country or city. Try another place.');
+                return;
+            }
+
+            // User successful move
+            const displayName = validation.display || text;
+            const typeLabel = validation.type || 'place';
+
+            state.atlasUsed.push(displayName.toLowerCase());
+            state.atlasLastLetter = getLastLetter(displayName);
+
+            appendAtlasLog('user', displayName, typeLabel);
+
+            // Score logic
+            state.score += 10;
+            state.streak += 1;
+            if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+            updateStats();
+
+            els.atlasTurnLabel.textContent = 'Machine Thinking...';
+            els.atlasRuleText.textContent = state.atlasLastLetter
+                ? `Now machine must answer starting with "${state.atlasLastLetter.toUpperCase()}".`
+                : 'Machine is thinking...';
+            els.questionText.textContent = `Nice! "${displayName}". Let's see what the machine plays next...`;
+
+            els.atlasInput.value = '';
+            setLoading(false);
+
+            // Machine's turn
+            state.atlasTurn = 'machine';
+            await machineAtlasMove(false);
+        }
+
+        async function validatePlaceName(name) {
+            const trimmed = name.trim();
+            const encoded = encodeURIComponent(trimmed);
+
+            // 1) Check as country (fullText first)
+            try {
+                const res = await fetch(`https://restcountries.com/v3.1/name/${encoded}?fullText=true`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        return {
+                            type: 'country',
+                            display: data[0].name?.common || trimmed
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('Country fullText check failed', e);
+            }
+
+            // 2) Check as partial country name
+            try {
+                const res = await fetch(`https://restcountries.com/v3.1/name/${encoded}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        // Try to find closest match
+                        const exact = data.find(
+                            c => c.name?.common?.toLowerCase() === trimmed.toLowerCase()
+                        );
+                        const match = exact || data[0];
+                        return {
+                            type: 'country',
+                            display: match.name?.common || trimmed
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('Country partial check failed', e);
+            }
+
+            // 3) Check as city using GeoDB
+            try {
+                const res = await fetch(
+                    `https://geodb-free-service.wirefreethought.com/v1/geo/cities?namePrefix=${encoded}&limit=5`
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.data) && data.data.length > 0) {
+                        const exactCity = data.data.find(
+                            c => c.name.toLowerCase() === trimmed.toLowerCase()
+                        );
+                        const city = exactCity || data.data[0];
+                        const display = `${city.name}, ${city.countryCode}`;
+                        return {
+                            type: 'city',
+                            display
+                        };
+                    }
+                }
+            } catch (e) {
+                console.warn('City check failed', e);
+            }
+
+            // (Optional: add state/province API here later)
+
+            return null;
+        }
+
+        async function machineAtlasMove(isFirstMove = false) {
+            await loadCountriesData();
+
+            let requiredLetter = state.atlasLastLetter;
+            let choice = null;
+            let typeLabel = 'country';
+
+            // Decide what kind of place machine tries to play
+            // 60% countries, 40% cities to give variety
+            const roll = Math.random();
+
+            if (isFirstMove || !requiredLetter) {
+                // First move: no restriction, easier: just pick a random country
+                const pool = state.countries;
+                choice = pool[Math.floor(Math.random() * pool.length)].name;
+                typeLabel = 'country';
+            } else {
+                if (roll < 0.6) {
+                    // Country
+                    let pool = state.countries.filter(
+                        c => c.name.toLowerCase().startsWith(requiredLetter) &&
+                             !state.atlasUsed.includes(c.name.toLowerCase())
+                    );
+                    if (pool.length === 0) {
+                        // fallback ignoring used
+                        pool = state.countries.filter(c =>
+                            c.name.toLowerCase().startsWith(requiredLetter)
+                        );
+                    }
+                    if (pool.length > 0) {
+                        choice = pool[Math.floor(Math.random() * pool.length)].name;
+                        typeLabel = 'country';
+                    }
+                } else {
+                    // City via GeoDB
+                    try {
+                        const res = await fetch(
+                            `https://geodb-free-service.wirefreethought.com/v1/geo/cities?namePrefix=${requiredLetter}&limit=10&sort=-population`
+                        );
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data && Array.isArray(data.data) && data.data.length > 0) {
+                                // filter out already used
+                                const candidates = data.data.filter(
+                                    c => !state.atlasUsed.includes(c.name.toLowerCase())
+                                );
+                                const cityObj = (candidates.length > 0 ? candidates : data.data)[0];
+                                choice = `${cityObj.name}, ${cityObj.countryCode}`;
+                                typeLabel = 'city';
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Machine city lookup failed', e);
+                    }
+                }
+
+                // Fallback to any country if city failed
+                if (!choice) {
+                    let pool = state.countries.filter(
+                        c => c.name.toLowerCase().startsWith(requiredLetter)
+                    );
+                    if (pool.length === 0) pool = state.countries;
+                    const pick = pool[Math.floor(Math.random() * pool.length)];
+                    choice = pick.name;
+                    typeLabel = 'country';
+                }
+            }
+
+            if (!choice) {
+                // Machine stuck -> user wins
+                state.atlasTurn = 'user';
+                els.questionText.textContent = 'Machine has no answer. You win this Atlas round!';
+                els.atlasTurnLabel.textContent = 'Victory!';
+                return;
+            }
+
+            const lowerChoice = choice.toLowerCase();
+            if (!state.atlasUsed.includes(lowerChoice)) {
+                state.atlasUsed.push(lowerChoice);
+            }
+
+            state.atlasLastLetter = getLastLetter(choice);
+
+            appendAtlasLog('machine', choice, typeLabel);
+
+            els.atlasTurnLabel.textContent = 'Your Turn';
+            els.questionText.textContent = `Machine: "${choice}". Your place must start with "${state.atlasLastLetter.toUpperCase()}".`;
+            els.atlasRuleText.textContent = `Allowed: real country, city or capital starting with "${state.atlasLastLetter.toUpperCase()}".`;
+
+            // Reset streak if machine "hits" after user miss? (we keep streak for user only)
+            state.atlasTurn = 'user';
+            state.isAnswering = true;
+            els.atlasInput.value = '';
+            els.atlasInput.focus();
+        }
     </script>
 </body>
-
 </html>
