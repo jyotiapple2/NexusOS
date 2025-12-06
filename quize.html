@@ -1,53 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuizMaster Infinity</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TriviaNexus + Atlas Infinite</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap"
+        rel="stylesheet"
+    />
 
     <style>
         body {
-            font-family: 'Outfit', sans-serif;
+            font-family: "Outfit", sans-serif;
             background-color: #0f172a;
-            /* Deep Space Gradient */
-            background-image: 
-                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
-                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-image: radial-gradient(
+                    at 0% 0%,
+                    rgba(50, 0, 80, 0.4) 0,
+                    transparent 40%
+                ),
+                radial-gradient(
+                    at 80% 0%,
+                    rgba(0, 80, 255, 0.25) 0,
+                    transparent 50%
+                ),
+                radial-gradient(
+                    at 50% 80%,
+                    rgba(255, 0, 80, 0.25) 0,
+                    transparent 40%
+                );
             min-height: 100vh;
             color: white;
         }
 
-        /* Glassmorphism Card */
         .glass-card {
             background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
         }
 
         .glass-btn {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            transition: all 0.3s ease;
-        }
-        .glass-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: all 0.25s ease;
         }
 
-        /* Loading Spinner */
+        .glass-btn:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
+        }
+
         .loader {
-            border: 4px solid rgba(255, 255, 255, 0.1);
+            border: 4px solid rgba(255, 255, 255, 0.08);
             border-left-color: #a855f7;
             border-radius: 50%;
             width: 40px;
@@ -56,35 +74,60 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to {
+                transform: rotate(360deg);
+            }
         }
 
-        /* Animations */
         .correct-anim {
-            animation: pulse-green 0.5s;
-            background: linear-gradient(90deg, #22c55e 0%, #16a34a 100%) !important;
-            border-color: #4ade80 !important;
-            color: white !important;
-        }
-        
-        .wrong-anim {
-            animation: shake 0.4s;
-            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%) !important;
-            border-color: #f87171 !important;
-            color: white !important;
+            animation: pulse-green 0.45s;
         }
 
         @keyframes pulse-green {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+                background: #16a34a;
+            }
+            100% {
+                transform: scale(1);
+            }
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
+        .wrong-anim {
+            animation: shake-red 0.45s;
+        }
+
+        @keyframes shake-red {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-5px);
+                background: #dc2626;
+            }
+            75% {
+                transform: translateX(5px);
+                background: #ef4444;
+            }
+        }
+
+        .fade-in {
+            animation: fade-in 0.35s ease-out;
+        }
+
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .timer-danger {
@@ -93,219 +136,450 @@
         }
 
         @keyframes pulse-red {
-            0% { opacity: 1; }
-            50% { opacity: 0.5; }
-            100% { opacity: 1; }
+            0% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.4;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        #loader.opacity-0 {
+            opacity: 0;
+            pointer-events: none;
         }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 min-h-screen">
-  <button onclick="window.location.href='index.html'" 
-    style="position:fixed;top:20px;left:20px;padding:10px 18px;background:white;color:black;border-radius:10px;z-index:999;">
-    ⬅ Back
-  </button>
 
-    <!-- App Container -->
+<body class="p-4 flex flex-col items-center justify-center min-h-screen">
+    <!-- SOUND EFFECTS -->
+    <audio
+        id="snd-correct"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3"
+    ></audio>
+    <audio
+        id="snd-wrong"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-game-show-wrong-answer-buzz-950.mp3"
+    ></audio>
+    <audio
+        id="snd-machine"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-unlock-new-item-game-notification-254.mp3"
+    ></audio>
+
     <div class="w-full max-w-2xl relative">
-        
         <!-- Header -->
         <header class="mb-8 text-center">
-            <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-2 cursor-pointer" onclick="goToMenu()">
+            <h1
+                class="text-4xl md:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-600 mb-2 cursor-pointer"
+                onclick="goToMenu()"
+            >
                 Trivia<span class="text-white">Nexus</span>
             </h1>
-            <p class="text-gray-400 text-sm tracking-widest uppercase">Select Your Battle</p>
+            <p class="text-gray-400 text-sm tracking-widest uppercase">
+                Select Your Battle
+            </p>
         </header>
 
-        <!-- SCREEN 1: MENU (Mode Selection) -->
-        <div id="menu-screen" class="grid grid-cols-1 md:grid-cols-2 gap-6 fade-in">
-            <!-- Infinite Mode Card -->
-            <button onclick="startGame('infinite')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+        <!-- MENU SCREEN -->
+        <div
+            id="menu-screen"
+            class="grid grid-cols-1 md:grid-cols-2 gap-6 fade-in"
+        >
+            <!-- Infinite Run -->
+            <button
+                onclick="startGame('infinite')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"
+                >
                     <i class="fa-solid fa-infinity text-9xl"></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-blue-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-blue-300">
+                    <div
+                        class="bg-blue-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-blue-300"
+                    >
                         <i class="fa-solid fa-layer-group text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Infinite Run</h3>
-                    <p class="text-gray-400 text-sm">Relax and learn. No timers, just endless trivia knowledge.</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Infinite Run
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        Relax and learn. No timers, just endless trivia
+                        knowledge.
+                    </p>
                 </div>
             </button>
 
-            <!-- Time Attack Mode Card -->
-            <button onclick="startGame('time_attack')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-pink-500/30">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <i class="fa-solid fa-stopwatch text-9xl text-pink-500"></i>
+            <!-- Time Blitz -->
+            <button
+                onclick="startGame('time_attack')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-pink-500/30"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-stopwatch text-9xl text-pink-500"
+                    ></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-pink-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-pink-300">
+                    <div
+                        class="bg-pink-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-pink-300"
+                    >
                         <i class="fa-solid fa-bolt text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Time Blitz</h3>
-                    <p class="text-gray-400 text-sm">Fight the clock! 60 seconds to get the highest score possible.</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Time Blitz
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        Fight the clock! 60 seconds to get the highest score
+                        possible.
+                    </p>
                 </div>
             </button>
 
-            <!-- Kids Infinite Mode Card -->
-            <button onclick="startGame('kids_infinite')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-green-500/30">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <i class="fa-solid fa-child text-9xl text-green-500"></i>
+            <!-- Kids Infinite -->
+            <button
+                onclick="startGame('kids_infinite')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-green-500/30"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-child text-9xl text-green-500"
+                    ></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-green-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-green-300">
+                    <div
+                        class="bg-green-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-green-300"
+                    >
                         <i class="fa-solid fa-puzzle-piece text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Kids Infinite</h3>
-                    <p class="text-gray-400 text-sm">Endless fun facts for kids. No timer, just learning.</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Kids Infinite
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        Endless fun facts for kids. No timer, just learning.
+                    </p>
                 </div>
             </button>
 
-            <!-- Kids Blitz Mode Card -->
-            <button onclick="startGame('kids_time')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-emerald-500/30">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                    <i class="fa-solid fa-stopwatch-20 text-9xl text-emerald-500"></i>
+            <!-- Kids Blitz -->
+            <button
+                onclick="startGame('kids_time')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-emerald-500/30"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-stopwatch-20 text-9xl text-emerald-500"
+                    ></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-emerald-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-emerald-300">
+                    <div
+                        class="bg-emerald-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-emerald-300"
+                    >
                         <i class="fa-solid fa-rocket text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Kids Blitz</h3>
-                    <p class="text-gray-400 text-sm">60 seconds of kid-friendly trivia action!</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Kids Blitz
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        60 seconds of kid-friendly trivia action!
+                    </p>
                 </div>
             </button>
 
-            <!-- Geo Battle Flags Mode Card -->
-            <button onclick="startGame('geo_flags')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-cyan-500/40">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-25 transition-opacity">
-                    <i class="fa-solid fa-earth-asia text-9xl text-cyan-400"></i>
+            <!-- Geo Battle Flags -->
+            <button
+                onclick="startGame('geo_flags')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-cyan-500/40"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-25 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-earth-asia text-9xl text-cyan-400"
+                    ></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-cyan-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-cyan-300">
+                    <div
+                        class="bg-cyan-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-cyan-300"
+                    >
                         <i class="fa-solid fa-flag text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Geo Battle (Flags)</h3>
-                    <p class="text-gray-400 text-sm">75s world flag challenge with capitals & regions. Fast & addictive.</p>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Geo Battle (Flags)
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        75s world flag challenge with capitals & regions. Fast &
+                        addictive.
+                    </p>
                 </div>
             </button>
 
-            <!-- NEW: ATLAS BATTLE MODE CARD -->
-            <button onclick="startGame('atlas')" class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-amber-500/40">
-                <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity">
-                    <i class="fa-solid fa-globe text-9xl text-amber-300"></i>
+            <!-- Atlas Timed -->
+            <button
+                onclick="startGame('atlas')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-amber-500/40"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-globe text-9xl text-amber-300"
+                    ></i>
                 </div>
                 <div class="relative z-10">
-                    <div class="bg-amber-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-amber-300">
+                    <div
+                        class="bg-amber-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-amber-300"
+                    >
                         <i class="fa-solid fa-route text-xl"></i>
                     </div>
-                    <h3 class="text-2xl font-bold text-white mb-2">Atlas Battle</h3>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Atlas Battle (90s)
+                    </h3>
                     <p class="text-gray-400 text-sm">
-                        90s letter-chain duel. Say real countries, cities or capitals with the right starting letter.
+                        90s letter-chain duel with places. Beat the clock.
+                    </p>
+                </div>
+            </button>
+
+            <!-- NEW: Atlas Infinite (NO TIME LIMIT) -->
+            <button
+                onclick="startGame('atlas_infinite')"
+                class="glass-btn rounded-3xl p-8 text-left group relative overflow-hidden border-indigo-500/40"
+            >
+                <div
+                    class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-30 transition-opacity"
+                >
+                    <i
+                        class="fa-solid fa-infinity text-9xl text-indigo-300"
+                    ></i>
+                </div>
+                <div class="relative z-10">
+                    <div
+                        class="bg-indigo-500/20 w-12 h-12 rounded-xl flex items-center justify-center mb-4 text-indigo-300"
+                    >
+                        <i class="fa-solid fa-globe text-xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-2">
+                        Atlas Infinite
+                    </h3>
+                    <p class="text-gray-400 text-sm">
+                        Endless Atlas challenge. No timer, no limits – just pure
+                        brain battle.
                     </p>
                 </div>
             </button>
         </div>
 
-        <!-- SCREEN 2: GAME UI (Hidden by default) -->
+        <!-- GAME SCREEN -->
         <div id="game-screen" class="hidden">
-            <!-- Stats Dashboard -->
+            <!-- Stats -->
             <div class="grid grid-cols-4 gap-2 md:gap-4 mb-6">
                 <div class="glass-card rounded-2xl p-3 text-center">
-                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Score</div>
-                    <div id="score" class="text-xl md:text-2xl font-bold text-green-400">0</div>
+                    <div
+                        class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1"
+                    >
+                        Score
+                    </div>
+                    <div
+                        id="score"
+                        class="text-xl md:text-2xl font-bold text-green-400"
+                    >
+                        0
+                    </div>
                 </div>
                 <div class="glass-card rounded-2xl p-3 text-center">
-                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Streak</div>
-                    <div id="streak" class="text-xl md:text-2xl font-bold text-purple-400">0</div>
+                    <div
+                        class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1"
+                    >
+                        Streak
+                    </div>
+                    <div
+                        id="streak"
+                        class="text-xl md:text-2xl font-bold text-purple-400"
+                    >
+                        0
+                    </div>
                 </div>
                 <div class="glass-card rounded-2xl p-3 text-center">
-                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">High Score</div>
-                    <div id="high-score" class="text-xl md:text-2xl font-bold text-yellow-400">0</div>
+                    <div
+                        class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1"
+                    >
+                        High Score
+                    </div>
+                    <div
+                        id="high-score"
+                        class="text-xl md:text-2xl font-bold text-yellow-400"
+                    >
+                        0
+                    </div>
                 </div>
-                <!-- Timer Display -->
-                <div class="glass-card rounded-2xl p-3 text-center border-pink-500/30">
-                    <div class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1">Time</div>
-                    <div id="timer" class="text-xl md:text-2xl font-bold text-white">∞</div>
+                <div
+                    class="glass-card rounded-2xl p-3 text-center border-pink-500/30"
+                >
+                    <div
+                        class="text-gray-400 text-[10px] md:text-xs font-bold uppercase tracking-wider mb-1"
+                    >
+                        Time
+                    </div>
+                    <div
+                        id="timer"
+                        class="text-xl md:text-2xl font-bold text-white"
+                    >
+                        ∞
+                    </div>
                 </div>
             </div>
 
-            <!-- Main Question Card -->
-            <main class="glass-card rounded-3xl p-6 md:p-8 relative min-h-[400px] flex flex-col justify-center">
-                
-                <!-- Loading Overlay -->
-                <div id="loader" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-30 transition-opacity duration-300">
+            <!-- Main Card -->
+            <main
+                class="glass-card rounded-3xl p-6 md:p-8 relative min-h-[400px] flex flex-col justify-center"
+            >
+                <!-- Loader -->
+                <div
+                    id="loader"
+                    class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-30 transition-opacity duration-300"
+                >
                     <div class="loader mb-4"></div>
-                    <p class="text-purple-300 font-medium animate-pulse">Summoning Question...</p>
+                    <p class="text-purple-300 font-medium animate-pulse">
+                        Summoning Question...
+                    </p>
                 </div>
 
-                <!-- Game Over Overlay -->
-                <div id="game-over-modal" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-40 text-center p-6">
-                    <i class="fa-solid fa-trophy text-6xl text-yellow-400 mb-4 animate-bounce"></i>
-                    <h2 class="text-3xl font-bold text-white mb-2">Time's Up!</h2>
-                    <p class="text-gray-400 mb-6">You fought bravely.</p>
-                    
+                <!-- Game Over Modal -->
+                <div
+                    id="game-over-modal"
+                    class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 rounded-3xl z-40 text-center p-6"
+                >
+                    <i
+                        class="fa-solid fa-trophy text-6xl text-yellow-400 mb-4 animate-bounce"
+                    ></i>
+                    <h2 class="text-3xl font-bold text-white mb-2">
+                        Time's Up!
+                    </h2>
+                    <p class="text-gray-400 mb-6">
+                        You fought bravely.
+                    </p>
+
                     <div class="bg-white/10 rounded-xl p-4 w-full max-w-xs mb-6">
                         <div class="flex justify-between mb-2">
                             <span>Final Score</span>
-                            <span id="final-score" class="font-bold text-green-400">0</span>
+                            <span
+                                id="final-score"
+                                class="font-bold text-green-400"
+                                >0</span
+                            >
                         </div>
                         <div class="flex justify-between">
                             <span>Best Streak</span>
-                            <span id="final-streak" class="font-bold text-purple-400">0</span>
+                            <span
+                                id="final-streak"
+                                class="font-bold text-purple-400"
+                                >0</span
+                            >
                         </div>
                     </div>
 
-                    <button onclick="goToMenu()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors">
+                    <button
+                        onclick="goToMenu()"
+                        class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors"
+                    >
                         Back to Menu
                     </button>
                 </div>
 
-                <!-- Content Area -->
-                <div id="quiz-content" class="opacity-0 transition-opacity duration-500">
-                    
-                    <!-- Question Meta -->
-                    <div class="flex justify-between items-center mb-4 md:mb-6">
-                        <span id="category-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate max-w-[150px]">
+                <!-- Quiz Content -->
+                <div
+                    id="quiz-content"
+                    class="opacity-0 transition-opacity duration-500"
+                >
+                    <!-- Meta -->
+                    <div
+                        class="flex justify-between items-center mb-4 md:mb-6"
+                    >
+                        <span
+                            id="category-badge"
+                            class="px-3 py-1 text-xs font-bold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 truncate max-w-[150px]"
+                        >
                             General
                         </span>
-                        <span id="difficulty-badge" class="px-3 py-1 text-xs font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 capitalize">
+                        <span
+                            id="difficulty-badge"
+                            class="px-3 py-1 text-xs font-bold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 capitalize"
+                        >
                             Easy
                         </span>
                     </div>
 
-                    <!-- Flag Container (Geo Battle mode) -->
-                    <div id="flag-container" class="flex justify-center mb-4 md:mb-6 hidden"></div>
+                    <!-- Flag -->
+                    <div
+                        id="flag-container"
+                        class="flex justify-center mb-4 md:mb-6 hidden"
+                    ></div>
 
-                    <!-- Question Text -->
-                    <h2 id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed mb-6 md:mb-8 text-white">
+                    <!-- Question -->
+                    <h2
+                        id="question-text"
+                        class="text-xl md:text-2xl font-semibold leading-relaxed mb-6 md:mb-8 text-white"
+                    >
                         Question placeholder...
                     </h2>
 
-                    <!-- Answers Grid (normal / kids / geo) -->
-                    <div id="answers-grid" class="grid grid-cols-1 gap-4">
-                        <!-- Buttons injected via JS -->
-                    </div>
+                    <!-- Answers -->
+                    <div
+                        id="answers-grid"
+                        class="grid grid-cols-1 gap-4"
+                    ></div>
 
-                    <!-- Feedback Area (Next Button) -->
-                    <div id="feedback-area" class="mt-8 hidden flex flex-col items-center">
-                        <p id="feedback-text" class="text-lg font-bold mb-3"></p>
-                        <button id="next-btn" onclick="fetchQuestion()" class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors shadow-lg flex items-center gap-2">
-                            Next Question <i class="fa-solid fa-arrow-right"></i>
+                    <!-- Feedback -->
+                    <div
+                        id="feedback-area"
+                        class="mt-8 hidden flex flex-col items-center"
+                    >
+                        <p
+                            id="feedback-text"
+                            class="text-lg font-bold mb-3"
+                        ></p>
+                        <button
+                            id="next-btn"
+                            onclick="fetchQuestion()"
+                            class="px-8 py-3 bg-white text-slate-900 font-bold rounded-full hover:bg-purple-500 hover:text-white transition-colors shadow-lg flex items-center gap-2"
+                        >
+                            Next Question
+                            <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
 
-                    <!-- NEW: ATLAS MODE AREA -->
+                    <!-- ATLAS AREA -->
                     <div id="atlas-area" class="mt-4 hidden">
-                        <div class="flex items-center justify-between mb-2">
-                            <span id="atlas-turn-label" class="text-xs font-semibold tracking-widest uppercase text-amber-300">
+                        <div
+                            class="flex items-center justify-between mb-2"
+                        >
+                            <span
+                                id="atlas-turn-label"
+                                class="text-xs font-semibold tracking-widest uppercase text-amber-300"
+                            >
                                 Your Turn
                             </span>
-                            <span id="atlas-rule-text" class="text-[11px] text-gray-400 text-right">
+                            <span
+                                id="atlas-rule-text"
+                                class="text-[11px] text-gray-400 text-right"
+                            >
                                 Say any real country / city / capital.
                             </span>
                         </div>
 
                         <div class="flex gap-2 mt-3">
-                            <input 
+                            <input
                                 id="atlas-input"
                                 type="text"
                                 placeholder="Type a country / city / capital..."
@@ -316,99 +590,123 @@
                                 class="px-4 py-3 rounded-2xl bg-amber-400/90 text-slate-900 font-bold text-sm md:text-base hover:bg-amber-300 transition-colors flex items-center gap-1 shadow-md"
                             >
                                 Submit
-                                <i class="fa-solid fa-paper-plane text-xs"></i>
+                                <i
+                                    class="fa-solid fa-paper-plane text-xs"
+                                ></i>
                             </button>
                         </div>
 
-                        <p id="atlas-error" class="mt-2 text-sm text-red-400 hidden"></p>
+                        <p
+                            id="atlas-error"
+                            class="mt-2 text-sm text-red-400 hidden"
+                        ></p>
 
-                        <div id="atlas-log" class="mt-4 space-y-1 max-h-40 overflow-y-auto text-xs md:text-sm">
-                            <!-- history entries -->
-                        </div>
+                        <div
+                            id="atlas-log"
+                            class="mt-4 space-y-1 max-h-40 overflow-y-auto text-xs md:text-sm"
+                        ></div>
                     </div>
                 </div>
-
             </main>
-            
-            <button onclick="goToMenu()" class="mt-8 text-gray-500 hover:text-white transition-colors text-sm flex items-center justify-center w-full gap-2">
+
+            <button
+                onclick="goToMenu()"
+                class="mt-8 text-gray-500 hover:text-white transition-colors text-sm flex items-center justify-center w-full gap-2"
+            >
                 <i class="fa-solid fa-arrow-left"></i> Exit to Menu
             </button>
         </div>
     </div>
 
     <script>
-        // --- State ---
+        // ---------- STATE ----------
         const state = {
-            // modes: 'infinite', 'time_attack', 'kids_infinite', 'kids_time', 'geo_flags', 'atlas'
-            mode: 'infinite',
+            mode: "infinite",
             score: 0,
             streak: 0,
             maxStreak: 0,
-            highScoreInfinite: Number(localStorage.getItem('triviaHighScore_inf')) || 0,
-            highScoreTime: Number(localStorage.getItem('triviaHighScore_time')) || 0,
-            highScoreKidsInfinite: Number(localStorage.getItem('triviaHighScore_kids_inf')) || 0,
-            highScoreKidsTime: Number(localStorage.getItem('triviaHighScore_kids_time')) || 0,
-            highScoreGeoFlags: Number(localStorage.getItem('triviaHighScore_geo_flags')) || 0,
-            highScoreAtlas: Number(localStorage.getItem('triviaHighScore_atlas')) || 0,
+            highScoreInfinite:
+                Number(localStorage.getItem("triviaHighScore_inf")) || 0,
+            highScoreTime:
+                Number(localStorage.getItem("triviaHighScore_time")) || 0,
+            highScoreKidsInfinite:
+                Number(localStorage.getItem("triviaHighScore_kids_inf")) || 0,
+            highScoreKidsTime:
+                Number(localStorage.getItem("triviaHighScore_kids_time")) || 0,
+            highScoreGeoFlags:
+                Number(localStorage.getItem("triviaHighScore_geo_flags")) || 0,
+            highScoreAtlas:
+                Number(localStorage.getItem("triviaHighScore_atlas")) || 0,
             currentQuestion: null,
             isAnswering: false,
             timeLeft: 60,
             timerInterval: null,
-            countries: [], // REST Countries cache for Geo Battle + Atlas
-            // Atlas-specific
+            countries: [],
             atlasLastLetter: null,
             atlasUsed: [],
-            atlasTurn: null // 'user' or 'machine'
+            atlasTurn: null,
         };
 
-        // --- DOM Elements ---
+        // ---------- DOM ----------
         const els = {
-            menuScreen: document.getElementById('menu-screen'),
-            gameScreen: document.getElementById('game-screen'),
-            score: document.getElementById('score'),
-            streak: document.getElementById('streak'),
-            highScore: document.getElementById('high-score'),
-            timer: document.getElementById('timer'),
-            loader: document.getElementById('loader'),
-            gameOverModal: document.getElementById('game-over-modal'),
-            quizContent: document.getElementById('quiz-content'),
-            questionText: document.getElementById('question-text'),
-            categoryBadge: document.getElementById('category-badge'),
-            difficultyBadge: document.getElementById('difficulty-badge'),
-            answersGrid: document.getElementById('answers-grid'),
-            feedbackArea: document.getElementById('feedback-area'),
-            feedbackText: document.getElementById('feedback-text'),
-            nextBtn: document.getElementById('next-btn'),
-            finalScore: document.getElementById('final-score'),
-            finalStreak: document.getElementById('final-streak'),
-            flagContainer: document.getElementById('flag-container'),
-            // Atlas
-            atlasArea: document.getElementById('atlas-area'),
-            atlasTurnLabel: document.getElementById('atlas-turn-label'),
-            atlasInput: document.getElementById('atlas-input'),
-            atlasSubmit: document.getElementById('atlas-submit'),
-            atlasRuleText: document.getElementById('atlas-rule-text'),
-            atlasLog: document.getElementById('atlas-log'),
-            atlasError: document.getElementById('atlas-error')
+            menuScreen: document.getElementById("menu-screen"),
+            gameScreen: document.getElementById("game-screen"),
+            score: document.getElementById("score"),
+            streak: document.getElementById("streak"),
+            highScore: document.getElementById("high-score"),
+            timer: document.getElementById("timer"),
+            loader: document.getElementById("loader"),
+            gameOverModal: document.getElementById("game-over-modal"),
+            quizContent: document.getElementById("quiz-content"),
+            questionText: document.getElementById("question-text"),
+            categoryBadge: document.getElementById("category-badge"),
+            difficultyBadge: document.getElementById("difficulty-badge"),
+            answersGrid: document.getElementById("answers-grid"),
+            feedbackArea: document.getElementById("feedback-area"),
+            feedbackText: document.getElementById("feedback-text"),
+            nextBtn: document.getElementById("next-btn"),
+            finalScore: document.getElementById("final-score"),
+            finalStreak: document.getElementById("final-streak"),
+            flagContainer: document.getElementById("flag-container"),
+            atlasArea: document.getElementById("atlas-area"),
+            atlasTurnLabel: document.getElementById("atlas-turn-label"),
+            atlasInput: document.getElementById("atlas-input"),
+            atlasSubmit: document.getElementById("atlas-submit"),
+            atlasRuleText: document.getElementById("atlas-rule-text"),
+            atlasLog: document.getElementById("atlas-log"),
+            atlasError: document.getElementById("atlas-error"),
         };
 
-        // Attach listeners for Atlas
+        // Sounds
+        const sndCorrect = document.getElementById("snd-correct");
+        const sndWrong = document.getElementById("snd-wrong");
+        const sndMachine = document.getElementById("snd-machine");
+
+        function playSound(audioEl) {
+            if (!audioEl) return;
+            audioEl.currentTime = 0;
+            audioEl.play().catch(() => {});
+        }
+
+        // Normalize place string
+        function normalizePlace(name) {
+            return (name || "").toLowerCase().replace(/[^a-z]/g, "");
+        }
+
+        // Atlas listeners
         if (els.atlasSubmit && els.atlasInput) {
-            els.atlasSubmit.addEventListener('click', handleAtlasSubmit);
-            els.atlasInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    handleAtlasSubmit();
-                }
+            els.atlasSubmit.addEventListener("click", handleAtlasSubmit);
+            els.atlasInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") handleAtlasSubmit();
             });
         }
 
-        // --- Navigation Functions ---
-
+        // ---------- NAVIGATION ----------
         function goToMenu() {
             clearInterval(state.timerInterval);
-            els.gameScreen.classList.add('hidden');
-            els.menuScreen.classList.remove('hidden');
-            els.gameOverModal.classList.add('hidden');
+            els.gameScreen.classList.add("hidden");
+            els.menuScreen.classList.remove("hidden");
+            els.gameOverModal.classList.add("hidden");
         }
 
         function startGame(mode) {
@@ -422,77 +720,84 @@
             state.atlasUsed = [];
             state.atlasTurn = null;
 
-            // Setup Timer
-            if (mode === 'time_attack' || mode === 'kids_time' || mode === 'geo_flags' || mode === 'atlas') {
-                if (mode === 'geo_flags') {
+            clearInterval(state.timerInterval);
+            els.timer.classList.remove("timer-danger");
+
+            // Timer setup
+            if (
+                mode === "time_attack" ||
+                mode === "kids_time" ||
+                mode === "geo_flags" ||
+                mode === "atlas"
+            ) {
+                if (mode === "atlas") {
+                    state.timeLeft = 90;
+                } else if (mode === "geo_flags") {
                     state.timeLeft = 75;
-                } else if (mode === 'atlas') {
-                    state.timeLeft = 90; // 90s Atlas battle
                 } else {
                     state.timeLeft = 60;
                 }
                 els.timer.textContent = state.timeLeft + "s";
             } else {
+                // includes atlas_infinite + all infinite modes
                 els.timer.textContent = "∞";
             }
 
-            // Display correct high score for each mode
-            if (mode === 'infinite') {
+            // High score display
+            if (mode === "infinite") {
                 els.highScore.textContent = state.highScoreInfinite;
-            } else if (mode === 'time_attack') {
+            } else if (mode === "time_attack") {
                 els.highScore.textContent = state.highScoreTime;
-            } else if (mode === 'kids_infinite') {
+            } else if (mode === "kids_infinite") {
                 els.highScore.textContent = state.highScoreKidsInfinite;
-            } else if (mode === 'kids_time') {
+            } else if (mode === "kids_time") {
                 els.highScore.textContent = state.highScoreKidsTime;
-            } else if (mode === 'geo_flags') {
+            } else if (mode === "geo_flags") {
                 els.highScore.textContent = state.highScoreGeoFlags;
-            } else if (mode === 'atlas') {
+            } else if (mode === "atlas" || mode === "atlas_infinite") {
                 els.highScore.textContent = state.highScoreAtlas;
             }
 
             updateStats();
-            
-            // Switch Screens
-            els.menuScreen.classList.add('hidden');
-            els.gameScreen.classList.remove('hidden');
+
+            // Switch screens
+            els.menuScreen.classList.add("hidden");
+            els.gameScreen.classList.remove("hidden");
 
             // Reset common UI
-            els.answersGrid.classList.remove('hidden');
-            els.feedbackArea.classList.add('hidden');
-            els.flagContainer.classList.add('hidden');
-            els.flagContainer.innerHTML = '';
-            els.atlasArea.classList.add('hidden');
-            els.atlasLog.innerHTML = '';
-            els.atlasError.classList.add('hidden');
+            els.answersGrid.classList.remove("hidden");
+            els.feedbackArea.classList.add("hidden");
+            els.flagContainer.classList.add("hidden");
+            els.flagContainer.innerHTML = "";
+            els.atlasArea.classList.add("hidden");
+            els.atlasLog.innerHTML = "";
+            els.atlasError.classList.add("hidden");
 
-            // First start depending on mode
-            if (mode === 'atlas') {
+            // Start proper mode
+            if (mode === "atlas" || mode === "atlas_infinite") {
                 startAtlasMode();
             } else {
                 fetchQuestion();
             }
-            
-            // Start Timer if needed
-            clearInterval(state.timerInterval);
-            if (mode === 'time_attack' || mode === 'kids_time' || mode === 'geo_flags' || mode === 'atlas') {
-                els.timer.classList.remove('timer-danger');
+
+            // Start timer only for timed modes
+            if (
+                mode === "time_attack" ||
+                mode === "kids_time" ||
+                mode === "geo_flags" ||
+                mode === "atlas"
+            ) {
                 state.timerInterval = setInterval(() => {
                     state.timeLeft--;
                     els.timer.textContent = state.timeLeft + "s";
-                    
-                    if (state.timeLeft <= 10) {
-                        els.timer.classList.add('timer-danger');
-                    } else {
-                        els.timer.classList.remove('timer-danger');
-                    }
 
+                    if (state.timeLeft <= 10) {
+                        els.timer.classList.add("timer-danger");
+                    }
                     if (state.timeLeft <= 0) {
                         endGame();
                     }
                 }, 1000);
-            } else {
-                els.timer.classList.remove('timer-danger');
             }
         }
 
@@ -500,49 +805,66 @@
             clearInterval(state.timerInterval);
             els.finalScore.textContent = state.score;
             els.finalStreak.textContent = state.maxStreak;
-            els.gameOverModal.classList.remove('hidden');
+            els.gameOverModal.classList.remove("hidden");
 
-            // Save Time-style high scores
-            if (state.mode === 'time_attack' && state.score > state.highScoreTime) {
+            if (state.mode === "time_attack" && state.score > state.highScoreTime) {
                 state.highScoreTime = state.score;
-                localStorage.setItem('triviaHighScore_time', state.highScoreTime);
-            } else if (state.mode === 'kids_time' && state.score > state.highScoreKidsTime) {
+                localStorage.setItem(
+                    "triviaHighScore_time",
+                    state.highScoreTime
+                );
+            } else if (
+                state.mode === "kids_time" &&
+                state.score > state.highScoreKidsTime
+            ) {
                 state.highScoreKidsTime = state.score;
-                localStorage.setItem('triviaHighScore_kids_time', state.highScoreKidsTime);
-            } else if (state.mode === 'geo_flags' && state.score > state.highScoreGeoFlags) {
+                localStorage.setItem(
+                    "triviaHighScore_kids_time",
+                    state.highScoreKidsTime
+                );
+            } else if (
+                state.mode === "geo_flags" &&
+                state.score > state.highScoreGeoFlags
+            ) {
                 state.highScoreGeoFlags = state.score;
-                localStorage.setItem('triviaHighScore_geo_flags', state.highScoreGeoFlags);
-            } else if (state.mode === 'atlas' && state.score > state.highScoreAtlas) {
+                localStorage.setItem(
+                    "triviaHighScore_geo_flags",
+                    state.highScoreGeoFlags
+                );
+            } else if (state.mode === "atlas" && state.score > state.highScoreAtlas) {
                 state.highScoreAtlas = state.score;
-                localStorage.setItem('triviaHighScore_atlas', state.highScoreAtlas);
+                localStorage.setItem(
+                    "triviaHighScore_atlas",
+                    state.highScoreAtlas
+                );
             }
         }
 
-        // --- Core Game Logic (Normal / Kids / Geo) ---
-
+        // ---------- QUESTION FETCHING ----------
         async function fetchQuestion() {
-            if (state.mode === 'atlas') return; // atlas uses its own flow
+            if (state.mode === "atlas" || state.mode === "atlas_infinite") return;
 
             setLoading(true);
             resetUI();
 
-            // Kids modes use The Trivia API
-            if (state.mode === 'kids_infinite' || state.mode === 'kids_time') {
+            if (
+                state.mode === "kids_infinite" ||
+                state.mode === "kids_time"
+            ) {
                 await fetchKidsQuestion();
                 return;
             }
 
-            // Geo Battle flags mode
-            if (state.mode === 'geo_flags') {
+            if (state.mode === "geo_flags") {
                 await fetchGeoFlagQuestion();
                 return;
             }
 
-            // Original OpenTDB for normal modes
             try {
-                const res = await fetch('https://opentdb.com/api.php?amount=1&type=multiple');
+                const res = await fetch(
+                    "https://opentdb.com/api.php?amount=1&type=multiple"
+                );
                 const data = await res.json();
-
                 if (data.results && data.results.length > 0) {
                     state.currentQuestion = data.results[0];
                     renderQuestion();
@@ -556,73 +878,80 @@
             }
         }
 
-        // Kids questions from TheTriviaAPI
         async function fetchKidsQuestion() {
             try {
                 const res = await fetch(
-                    'https://the-trivia-api.com/v2/questions?categories=general_knowledge,geography,science&difficulties=easy&limit=1'
+                    "https://the-trivia-api.com/v2/questions?categories=general_knowledge,geography,science&difficulties=easy&limit=1"
                 );
                 const data = await res.json();
 
                 if (Array.isArray(data) && data.length > 0) {
                     const raw = data[0];
-
                     state.currentQuestion = {
-                        question: raw.question && raw.question.text ? raw.question.text : 'Question',
+                        question:
+                            raw.question && raw.question.text
+                                ? raw.question.text
+                                : "Question",
                         correct_answer: raw.correctAnswer,
                         incorrect_answers: raw.incorrectAnswers || [],
-                        category: formatCategory(raw.category || 'Kids Trivia'),
-                        difficulty: (raw.difficulty || 'easy').toLowerCase()
+                        category: formatCategory(raw.category || "Kids Trivia"),
+                        difficulty: (raw.difficulty || "easy").toLowerCase(),
                     };
-
                     renderQuestion();
                 } else {
-                    console.warn("No kids questions received, retrying...");
+                    console.warn("No kids questions, retrying...");
                     setTimeout(fetchQuestion, 1000);
                 }
             } catch (error) {
                 console.error("Kids API Error", error);
-                els.questionText.textContent = "Network error. Retrying kids question...";
+                els.questionText.textContent =
+                    "Network error. Retrying kids question...";
                 setTimeout(fetchQuestion, 2000);
             }
         }
 
-        // --- REST Countries (Geo Battle + Atlas) ---
         async function loadCountriesData() {
             if (state.countries && state.countries.length > 0) return;
 
             try {
-                const res = await fetch('https://restcountries.com/v3.1/all?fields=name,flags,capital,region,subregion,population');
+                const res = await fetch(
+                    "https://restcountries.com/v3.1/all?fields=name,flags,capital,region,subregion,population"
+                );
                 const data = await res.json();
 
-                state.countries = data
-                    .map(c => {
+                state.countries = (data || [])
+                    .map((c) => {
                         const name = c?.name?.common;
                         const flag = c?.flags?.svg || c?.flags?.png;
                         if (!name) return null;
                         return {
                             name,
                             flag,
-                            capital: Array.isArray(c.capital) && c.capital.length > 0 ? c.capital[0] : 'N/A',
-                            region: c.region || 'Unknown',
-                            subregion: c.subregion || '',
-                            population: c.population || null
+                            capital:
+                                Array.isArray(c.capital) &&
+                                c.capital.length > 0
+                                    ? c.capital[0]
+                                    : "N/A",
+                            region: c.region || "Unknown",
+                            subregion: c.subregion || "",
+                            population: c.population || null,
                         };
                     })
                     .filter(Boolean);
             } catch (err) {
-                console.error('Error loading countries:', err);
-                els.questionText.textContent = "Unable to load country data. Retrying...";
+                console.error("Error loading countries:", err);
+                els.questionText.textContent =
+                    "Unable to load country data. Retrying...";
                 setTimeout(fetchQuestion, 2000);
             }
         }
 
-        // Geo Battle Flags mode
         async function fetchGeoFlagQuestion() {
             try {
                 await loadCountriesData();
                 if (!state.countries || state.countries.length < 4) {
-                    els.questionText.textContent = "Not enough country data loaded. Retrying...";
+                    els.questionText.textContent =
+                        "Not enough country data. Retrying...";
                     setTimeout(fetchQuestion, 1500);
                     return;
                 }
@@ -632,88 +961,86 @@
                 const incorrect = pool.slice(1, 4);
 
                 state.currentQuestion = {
-                    question: 'Which country does this flag belong to?',
+                    question: "Which country does this flag belong to?",
                     correct_answer: correct.name,
-                    incorrect_answers: incorrect.map(c => c.name),
-                    category: 'World Flags',
-                    difficulty: 'geo',
+                    incorrect_answers: incorrect.map((c) => c.name),
+                    category: "World Flags",
+                    difficulty: "geo",
                     flag: correct.flag,
                     capital: correct.capital,
                     region: correct.region,
                     subregion: correct.subregion,
-                    population: correct.population
+                    population: correct.population,
                 };
 
                 renderQuestion();
             } catch (error) {
                 console.error("Geo Flags API Error", error);
-                els.questionText.textContent = "Network error. Retrying flags...";
+                els.questionText.textContent =
+                    "Network error. Retrying flags...";
                 setTimeout(fetchQuestion, 2000);
             }
         }
 
         function formatCategory(cat) {
-            return cat
-                .toString()
-                .replace(/_/g, ' ')
-                .replace(/\b\w/g, c => c.toUpperCase());
+            return cat.toString().replace(/_/g, " ").replace(/\b\w/g, (c) =>
+                c.toUpperCase()
+            );
         }
 
         function renderQuestion() {
             const q = state.currentQuestion;
             if (!q) return;
-            
-            // GEO FLAG MODE: special UI
-            if (state.mode === 'geo_flags') {
-                els.flagContainer.classList.remove('hidden');
+
+            if (state.mode === "geo_flags") {
+                els.flagContainer.classList.remove("hidden");
                 els.flagContainer.innerHTML = `
-                    <img src="${q.flag}" alt="Country flag"
-                        class="w-40 h-28 md:w-52 md:h-36 object-contain rounded-xl border border-white/20 shadow-lg bg-slate-800/50" />
-                `;
-
-                els.questionText.textContent = q.question || 'Which country does this flag belong to?';
-                els.categoryBadge.textContent = 'World Flags';
-                els.difficultyBadge.textContent = 'Geo Battle';
-
-                const diffClassGeo = 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40';
+          <img src="${q.flag}" alt="Country flag"
+               class="w-40 h-28 md:w-52 md:h-36 object-contain rounded-xl border border-white/20 shadow-lg bg-slate-800/50" />
+        `;
+                els.questionText.textContent =
+                    q.question || "Which country does this flag belong to?";
+                els.categoryBadge.textContent = "World Flags";
+                els.difficultyBadge.textContent = "Geo Battle";
                 els.difficultyBadge.className =
-                    `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClassGeo}`;
+                    "px-3 py-1 text-xs font-bold rounded-full border capitalize bg-cyan-500/20 text-cyan-300 border-cyan-500/40";
             } else {
-                els.flagContainer.classList.add('hidden');
-                els.flagContainer.innerHTML = '';
+                els.flagContainer.classList.add("hidden");
+                els.flagContainer.innerHTML = "";
 
                 els.questionText.innerHTML = q.question;
-                els.categoryBadge.textContent = q.category || 'General';
-                els.difficultyBadge.textContent = q.difficulty || 'easy';
+                els.categoryBadge.textContent = q.category || "General";
+                els.difficultyBadge.textContent = q.difficulty || "easy";
 
                 const diffColors = {
-                    easy: 'bg-green-500/20 text-green-300 border-green-500/30',
-                    medium: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
-                    hard: 'bg-red-500/20 text-red-300 border-red-500/30'
+                    easy: "bg-green-500/20 text-green-300 border-green-500/30",
+                    medium:
+                        "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+                    hard: "bg-red-500/20 text-red-300 border-red-500/30",
                 };
                 const diffClass = diffColors[q.difficulty] || diffColors.easy;
-                els.difficultyBadge.className =
-                    `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClass}`;
+                els.difficultyBadge.className = `px-3 py-1 text-xs font-bold rounded-full border capitalize ${diffClass}`;
             }
 
-            // MCQ Answers
             const allAnswers = [...q.incorrect_answers, q.correct_answer];
             const shuffledAnswers = shuffleArray(allAnswers);
 
-            els.answersGrid.innerHTML = '';
-            els.answersGrid.classList.remove('hidden');
-            els.feedbackArea.classList.add('hidden');
-            els.atlasArea.classList.add('hidden');
-            
-            shuffledAnswers.forEach(answer => {
-                const btn = document.createElement('button');
-                btn.className = 'answer-btn w-full p-4 text-left rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/30 text-gray-200 font-medium text-lg shadow-sm group';
+            els.answersGrid.innerHTML = "";
+            els.answersGrid.classList.remove("hidden");
+            els.feedbackArea.classList.add("hidden");
+            els.atlasArea.classList.add("hidden");
+
+            shuffledAnswers.forEach((answer) => {
+                const btn = document.createElement("button");
+                btn.className =
+                    "answer-btn w-full p-4 text-left rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 hover:border-white/30 text-gray-200 font-medium text-lg shadow-sm group";
+                btn.dataset.answer = answer;
                 btn.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span>${answer}</span>
-                        <i class="fa-regular fa-circle text-gray-500 group-hover:text-purple-400 transition-colors"></i>
-                    </div>
-                `;
+          <div class="flex items-center justify-between">
+            <span>${answer}</span>
+            <i class="fa-regular fa-circle text-gray-500 group-hover:text-purple-400 transition-colors"></i>
+          </div>
+        `;
                 btn.onclick = () => handleAnswer(answer, btn);
                 els.answersGrid.appendChild(btn);
             });
@@ -723,52 +1050,69 @@
         }
 
         function handleAnswer(selectedAnswer, btnElement) {
-            if (!state.isAnswering || state.mode === 'atlas') return;
+            if (!state.isAnswering || state.mode === "atlas" || state.mode === "atlas_infinite")
+                return;
             state.isAnswering = false;
 
-            const isCorrect = selectedAnswer === state.currentQuestion.correct_answer;
+            const correct = state.currentQuestion.correct_answer;
+            const isCorrect = selectedAnswer === correct;
+
             const correctBtn = Array.from(els.answersGrid.children).find(
-                b => b.innerText.includes(state.currentQuestion.correct_answer)
+                (b) => b.dataset.answer === correct
             );
 
             if (isCorrect) {
                 state.score += 10;
                 state.streak += 1;
-                if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+                if (state.streak > state.maxStreak)
+                    state.maxStreak = state.streak;
                 updateStats();
-                
-                btnElement.classList.remove('bg-white/5', 'border-white/10');
-                btnElement.classList.add('correct-anim');
-                const icon = btnElement.querySelector('i');
-                if (icon) icon.className = 'fa-solid fa-check-circle';
-                
+
+                btnElement.classList.remove("bg-white/5", "border-white/10");
+                btnElement.classList.add("correct-anim");
+                const icon = btnElement.querySelector("i");
+                if (icon) icon.className = "fa-solid fa-check-circle";
+
+                playSound(sndCorrect);
                 showFeedback(true);
             } else {
                 state.streak = 0;
                 updateStats();
 
-                btnElement.classList.remove('bg-white/5', 'border-white/10');
-                btnElement.classList.add('wrong-anim');
-                const icon = btnElement.querySelector('i');
-                if (icon) icon.className = 'fa-solid fa-xmark-circle';
+                btnElement.classList.remove("bg-white/5", "border-white/10");
+                btnElement.classList.add("wrong-anim");
+                const icon = btnElement.querySelector("i");
+                if (icon) icon.className = "fa-solid fa-xmark-circle";
 
                 if (correctBtn) {
-                    correctBtn.classList.add('!bg-green-500/20', '!border-green-500', '!text-green-300');
-                    const correctIcon = correctBtn.querySelector('i');
-                    if (correctIcon) correctIcon.className = 'fa-solid fa-check text-green-400';
+                    correctBtn.style.background = "rgba(34,197,94,0.2)";
+                    correctBtn.style.borderColor = "#22c55e";
+                    correctBtn.style.color = "#bbf7d0";
+                    const correctIcon = correctBtn.querySelector("i");
+                    if (correctIcon)
+                        correctIcon.className = "fa-solid fa-check text-green-400";
                 }
 
+                playSound(sndWrong);
                 showFeedback(false);
             }
 
-            // Save Infinite High Scores immediately
-            if (state.mode === 'infinite' && state.score > state.highScoreInfinite) {
+            if (state.mode === "infinite" && state.score > state.highScoreInfinite) {
                 state.highScoreInfinite = state.score;
-                localStorage.setItem('triviaHighScore_inf', state.highScoreInfinite);
+                localStorage.setItem(
+                    "triviaHighScore_inf",
+                    state.highScoreInfinite
+                );
                 els.highScore.textContent = state.highScoreInfinite;
-            } else if (state.mode === 'kids_infinite' && state.score > state.highScoreKidsInfinite) {
+            } else if (
+                state.mode === "kids_infinite" &&
+                state.score > state.highScoreKidsInfinite
+            ) {
                 state.highScoreKidsInfinite = state.score;
-                localStorage.setItem('triviaHighScore_kids_inf', state.highScoreKidsInfinite);
+                localStorage.setItem(
+                    "triviaHighScore_kids_inf",
+                    state.highScoreKidsInfinite
+                );
                 els.highScore.textContent = state.highScoreKidsInfinite;
             }
         }
@@ -776,50 +1120,54 @@
         function updateStats() {
             els.score.textContent = state.score;
             els.streak.textContent = state.streak;
-            els.score.classList.add('scale-125');
-            setTimeout(() => els.score.classList.remove('scale-125'), 200);
+            els.score.classList.add("scale-125");
+            setTimeout(() => els.score.classList.remove("scale-125"), 200);
         }
 
         function showFeedback(isSuccess) {
-            els.feedbackArea.classList.remove('hidden');
+            els.feedbackArea.classList.remove("hidden");
 
-            if (state.mode === 'geo_flags') {
+            if (state.mode === "geo_flags") {
                 const q = state.currentQuestion;
                 const infoParts = [];
                 if (q.capital) infoParts.push(`Capital: ${q.capital}`);
                 if (q.region) infoParts.push(`Region: ${q.region}`);
                 if (q.subregion) infoParts.push(q.subregion);
-                const infoText = infoParts.join(' • ');
+                const infoText = infoParts.join(" • ");
 
                 if (isSuccess) {
                     els.feedbackText.textContent = `Correct! +10 | ${infoText}`;
-                    els.feedbackText.className = "text-lg font-bold mb-3 text-cyan-300";
+                    els.feedbackText.className =
+                        "text-lg font-bold mb-3 text-cyan-300";
                 } else {
                     els.feedbackText.textContent = `Missed it! | ${infoText}`;
-                    els.feedbackText.className = "text-lg font-bold mb-3 text-red-300";
+                    els.feedbackText.className =
+                        "text-lg font-bold mb-3 text-red-300";
                 }
             } else {
-                els.feedbackText.textContent = isSuccess ? "Correct! +10" : "Missed it!";
+                els.feedbackText.textContent = isSuccess
+                    ? "Correct! +10"
+                    : "Missed it!";
                 els.feedbackText.className = isSuccess
                     ? "text-lg font-bold mb-3 text-green-400"
                     : "text-lg font-bold mb-3 text-red-400";
             }
-            
+
             setTimeout(() => els.nextBtn.focus(), 50);
         }
 
         function resetUI() {
-            els.feedbackArea.classList.add('hidden');
-            els.answersGrid.innerHTML = ''; 
+            els.feedbackArea.classList.add("hidden");
+            els.answersGrid.innerHTML = "";
         }
 
         function setLoading(isLoading) {
             if (isLoading) {
-                els.loader.classList.remove('opacity-0', 'pointer-events-none');
-                els.quizContent.classList.add('opacity-0');
+                els.loader.classList.remove("opacity-0");
+                els.quizContent.classList.add("opacity-0");
             } else {
-                els.loader.classList.add('opacity-0', 'pointer-events-none');
-                els.quizContent.classList.remove('opacity-0');
+                els.loader.classList.add("opacity-0");
+                els.quizContent.classList.remove("opacity-0");
             }
         }
 
@@ -831,39 +1179,42 @@
             return array;
         }
 
-        // --- ATLAS MODE LOGIC (country / city / capital) ---
-
+        // ---------- ATLAS MODE ----------
         async function startAtlasMode() {
             setLoading(true);
             resetUI();
-            els.answersGrid.classList.add('hidden');
-            els.feedbackArea.classList.add('hidden');
-            els.flagContainer.classList.add('hidden');
-            els.atlasArea.classList.remove('hidden');
-            els.atlasLog.innerHTML = '';
-            els.atlasError.classList.add('hidden');
+            els.answersGrid.classList.add("hidden");
+            els.feedbackArea.classList.add("hidden");
+            els.flagContainer.classList.add("hidden");
+            els.atlasArea.classList.remove("hidden");
+            els.atlasLog.innerHTML = "";
+            els.atlasError.classList.add("hidden");
 
             state.atlasUsed = [];
             state.atlasLastLetter = null;
-            state.atlasTurn = Math.random() < 0.5 ? 'user' : 'machine';
+            state.atlasTurn = Math.random() < 0.5 ? "user" : "machine";
 
-            els.categoryBadge.textContent = 'Atlas Battle';
-            els.difficultyBadge.textContent = 'World Places';
+            els.categoryBadge.textContent = "Atlas Battle";
+            els.difficultyBadge.textContent = "World Places";
             els.difficultyBadge.className =
-                'px-3 py-1 text-xs font-bold rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40';
+                "px-3 py-1 text-xs font-bold rounded-full border bg-amber-500/20 text-amber-300 border-amber-500/40";
 
-            if (state.atlasTurn === 'user') {
-                els.questionText.textContent = 'You start! Type any real country, city or capital.';
-                els.atlasRuleText.textContent = 'First move: no letter restriction.';
-                els.atlasTurnLabel.textContent = 'Your Turn';
-                els.atlasInput.value = '';
+            if (state.atlasTurn === "user") {
+                els.questionText.textContent =
+                    "You start! Type any real country, city or capital.";
+                els.atlasRuleText.textContent =
+                    "First move: no letter restriction.";
+                els.atlasTurnLabel.textContent = "Your Turn";
+                els.atlasInput.value = "";
                 setLoading(false);
                 state.isAnswering = true;
                 els.atlasInput.focus();
             } else {
-                els.questionText.textContent = 'Machine starts the Atlas battle...';
-                els.atlasRuleText.textContent = 'Get ready. You must follow the last letter.';
-                els.atlasTurnLabel.textContent = 'Machine Thinking...';
+                els.questionText.textContent =
+                    "Machine starts the Atlas battle...";
+                els.atlasRuleText.textContent =
+                    "Get ready. You must follow the last letter.";
+                els.atlasTurnLabel.textContent = "Machine Thinking...";
                 await loadCountriesData();
                 await machineAtlasMove(true);
                 setLoading(false);
@@ -872,67 +1223,69 @@
 
         function getLastLetter(name) {
             if (!name) return null;
-            const alpha = name.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            const alpha = name.replace(/[^a-zA-Z]/g, "").toLowerCase();
             if (!alpha.length) return null;
             return alpha[alpha.length - 1];
         }
 
-        function appendAtlasLog(who, place, typeLabel = '') {
-            const row = document.createElement('div');
-            row.className = 'flex justify-between items-center gap-2';
-            const whoLabel = who === 'user' ? 'You' : 'Machine';
-            const whoColor = who === 'user' ? 'text-green-300' : 'text-cyan-300';
+        function appendAtlasLog(who, place, typeLabel = "") {
+            const row = document.createElement("div");
+            row.className = "flex justify-between items-center gap-2";
+            const whoLabel = who === "user" ? "You" : "Machine";
+            const whoColor =
+                who === "user" ? "text-green-300" : "text-cyan-300";
 
             row.innerHTML = `
-                <span class="${whoColor} font-semibold min-w-[60px]">${whoLabel}</span>
-                <span class="text-gray-200 flex-1 truncate">${place}</span>
-                <span class="text-gray-400 text-[11px] capitalize">${typeLabel}</span>
-            `;
+        <span class="${whoColor} font-semibold min-w-[60px]">${whoLabel}</span>
+        <span class="text-gray-200 flex-1 truncate">${place}</span>
+        <span class="text-gray-400 text-[11px] capitalize">${typeLabel}</span>
+      `;
 
             els.atlasLog.prepend(row);
         }
 
         function showAtlasError(msg) {
             els.atlasError.textContent = msg;
-            els.atlasError.classList.remove('hidden');
+            els.atlasError.classList.remove("hidden");
         }
 
         function clearAtlasError() {
-            els.atlasError.classList.add('hidden');
-            els.atlasError.textContent = '';
+            els.atlasError.classList.add("hidden");
+            els.atlasError.textContent = "";
         }
 
         async function handleAtlasSubmit() {
-            if (state.mode !== 'atlas') return;
+            if (
+                state.mode !== "atlas" &&
+                state.mode !== "atlas_infinite"
+            )
+                return;
             if (!state.isAnswering) return;
-            if (state.atlasTurn !== 'user') return;
+            if (state.atlasTurn !== "user") return;
 
             clearAtlasError();
-            let text = (els.atlasInput.value || '').trim();
-
+            let text = (els.atlasInput.value || "").trim();
             if (!text) {
-                showAtlasError('Type a place name first.');
+                showAtlasError("Type a place name first.");
                 return;
             }
 
             const lower = text.toLowerCase();
+            const firstChar = lower.replace(/[^a-z]/g, "")[0];
 
-            // Letter rule (except very first move if machine didn't start)
-            if (state.atlasLastLetter) {
-                const firstLetter = lower[0];
-                if (firstLetter !== state.atlasLastLetter) {
-                    showAtlasError(`Wrong starting letter. It must start with "${state.atlasLastLetter.toUpperCase()}".`);
-                    return;
-                }
-            }
-
-            // Already used check
-            if (state.atlasUsed.includes(lower)) {
-                showAtlasError('This place was already used. Try a new one.');
+            if (state.atlasLastLetter && firstChar !== state.atlasLastLetter) {
+                showAtlasError(
+                    `Wrong starting letter. It must start with "${state.atlasLastLetter.toUpperCase()}".`
+                );
                 return;
             }
 
-            // Validate using APIs (country first, then cities)
+            const inputNorm = normalizePlace(text);
+            if (inputNorm && state.atlasUsed.includes(inputNorm)) {
+                showAtlasError("This place was already used. Try a new one.");
+                return;
+            }
+
             setLoading(true);
             state.isAnswering = false;
 
@@ -941,36 +1294,50 @@
             if (!validation) {
                 setLoading(false);
                 state.isAnswering = true;
-                showAtlasError('Could not verify this as a real country or city. Try another place.');
+                showAtlasError(
+                    "Could not verify this as a real country or city. Try another place."
+                );
                 return;
             }
 
-            // User successful move
             const displayName = validation.display || text;
-            const typeLabel = validation.type || 'place';
+            const typeLabel = validation.type || "place";
 
-            state.atlasUsed.push(displayName.toLowerCase());
+            const norm = normalizePlace(displayName);
+            if (norm && !state.atlasUsed.includes(norm)) {
+                state.atlasUsed.push(norm);
+            }
+
             state.atlasLastLetter = getLastLetter(displayName);
 
-            appendAtlasLog('user', displayName, typeLabel);
+            appendAtlasLog("user", displayName, typeLabel);
 
-            // Score logic
             state.score += 10;
             state.streak += 1;
             if (state.streak > state.maxStreak) state.maxStreak = state.streak;
             updateStats();
+            playSound(sndCorrect);
 
-            els.atlasTurnLabel.textContent = 'Machine Thinking...';
+            // Update atlas high score (timed + infinite)
+            if (state.score > state.highScoreAtlas) {
+                state.highScoreAtlas = state.score;
+                localStorage.setItem(
+                    "triviaHighScore_atlas",
+                    state.highScoreAtlas
+                );
+                els.highScore.textContent = state.highScoreAtlas;
+            }
+
+            els.atlasTurnLabel.textContent = "Machine Thinking...";
             els.atlasRuleText.textContent = state.atlasLastLetter
                 ? `Now machine must answer starting with "${state.atlasLastLetter.toUpperCase()}".`
-                : 'Machine is thinking...';
+                : "Machine is thinking...";
             els.questionText.textContent = `Nice! "${displayName}". Let's see what the machine plays next...`;
+            els.atlasInput.value = "";
 
-            els.atlasInput.value = '';
             setLoading(false);
 
-            // Machine's turn
-            state.atlasTurn = 'machine';
+            state.atlasTurn = "machine";
             await machineAtlasMove(false);
         }
 
@@ -978,44 +1345,49 @@
             const trimmed = name.trim();
             const encoded = encodeURIComponent(trimmed);
 
-            // 1) Check as country (fullText first)
+            // 1) Country full text
             try {
-                const res = await fetch(`https://restcountries.com/v3.1/name/${encoded}?fullText=true`);
+                const res = await fetch(
+                    `https://restcountries.com/v3.1/name/${encoded}?fullText=true`
+                );
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {
                         return {
-                            type: 'country',
-                            display: data[0].name?.common || trimmed
+                            type: "country",
+                            display: data[0].name?.common || trimmed,
                         };
                     }
                 }
             } catch (e) {
-                console.warn('Country fullText check failed', e);
+                console.warn("Country fullText check failed", e);
             }
 
-            // 2) Check as partial country name
+            // 2) Country partial
             try {
-                const res = await fetch(`https://restcountries.com/v3.1/name/${encoded}`);
+                const res = await fetch(
+                    `https://restcountries.com/v3.1/name/${encoded}`
+                );
                 if (res.ok) {
                     const data = await res.json();
                     if (Array.isArray(data) && data.length > 0) {
-                        // Try to find closest match
                         const exact = data.find(
-                            c => c.name?.common?.toLowerCase() === trimmed.toLowerCase()
+                            (c) =>
+                                c.name?.common?.toLowerCase() ===
+                                trimmed.toLowerCase()
                         );
                         const match = exact || data[0];
                         return {
-                            type: 'country',
-                            display: match.name?.common || trimmed
+                            type: "country",
+                            display: match.name?.common || trimmed,
                         };
                     }
                 }
             } catch (e) {
-                console.warn('Country partial check failed', e);
+                console.warn("Country partial check failed", e);
             }
 
-            // 3) Check as city using GeoDB
+            // 3) City (GeoDB)
             try {
                 const res = await fetch(
                     `https://geodb-free-service.wirefreethought.com/v1/geo/cities?namePrefix=${encoded}&limit=5`
@@ -1024,21 +1396,19 @@
                     const data = await res.json();
                     if (data && Array.isArray(data.data) && data.data.length > 0) {
                         const exactCity = data.data.find(
-                            c => c.name.toLowerCase() === trimmed.toLowerCase()
+                            (c) => c.name.toLowerCase() === trimmed.toLowerCase()
                         );
                         const city = exactCity || data.data[0];
                         const display = `${city.name}, ${city.countryCode}`;
                         return {
-                            type: 'city',
-                            display
+                            type: "city",
+                            display,
                         };
                     }
                 }
             } catch (e) {
-                console.warn('City check failed', e);
+                console.warn("City check failed", e);
             }
-
-            // (Optional: add state/province API here later)
 
             return null;
         }
@@ -1048,94 +1418,113 @@
 
             let requiredLetter = state.atlasLastLetter;
             let choice = null;
-            let typeLabel = 'country';
+            let typeLabel = "";
 
-            // Decide what kind of place machine tries to play
-            // 60% countries, 40% cities to give variety
-            const roll = Math.random();
+            const countries = state.countries || [];
+            const pickRandom = (arr) =>
+                arr[Math.floor(Math.random() * arr.length)];
 
+            // First move (no letter rule)
             if (isFirstMove || !requiredLetter) {
-                // First move: no restriction, easier: just pick a random country
-                const pool = state.countries;
-                choice = pool[Math.floor(Math.random() * pool.length)].name;
-                typeLabel = 'country';
-            } else {
-                if (roll < 0.6) {
-                    // Country
-                    let pool = state.countries.filter(
-                        c => c.name.toLowerCase().startsWith(requiredLetter) &&
-                             !state.atlasUsed.includes(c.name.toLowerCase())
-                    );
-                    if (pool.length === 0) {
-                        // fallback ignoring used
-                        pool = state.countries.filter(c =>
-                            c.name.toLowerCase().startsWith(requiredLetter)
-                        );
-                    }
-                    if (pool.length > 0) {
-                        choice = pool[Math.floor(Math.random() * pool.length)].name;
-                        typeLabel = 'country';
-                    }
-                } else {
-                    // City via GeoDB
-                    try {
-                        const res = await fetch(
-                            `https://geodb-free-service.wirefreethought.com/v1/geo/cities?namePrefix=${requiredLetter}&limit=10&sort=-population`
-                        );
-                        if (res.ok) {
-                            const data = await res.json();
-                            if (data && Array.isArray(data.data) && data.data.length > 0) {
-                                // filter out already used
-                                const candidates = data.data.filter(
-                                    c => !state.atlasUsed.includes(c.name.toLowerCase())
-                                );
-                                const cityObj = (candidates.length > 0 ? candidates : data.data)[0];
-                                choice = `${cityObj.name}, ${cityObj.countryCode}`;
-                                typeLabel = 'city';
-                            }
-                        }
-                    } catch (e) {
-                        console.warn('Machine city lookup failed', e);
-                    }
-                }
+                const available = countries.filter(
+                    (c) =>
+                        !state.atlasUsed.includes(
+                            normalizePlace(c.name)
+                        )
+                );
+                const pool = available.length ? available : countries;
+                const pick = pickRandom(pool);
+                choice = pick.name;
+                typeLabel = "country";
 
-                // Fallback to any country if city failed
-                if (!choice) {
-                    let pool = state.countries.filter(
-                        c => c.name.toLowerCase().startsWith(requiredLetter)
+                const norm = normalizePlace(choice);
+                if (norm && !state.atlasUsed.includes(norm)) {
+                    state.atlasUsed.push(norm);
+                }
+                state.atlasLastLetter = getLastLetter(choice);
+
+                appendAtlasLog("machine", choice, typeLabel);
+                playSound(sndMachine);
+
+                els.atlasTurnLabel.textContent = "Your Turn";
+                els.questionText.textContent = `Machine: "${choice}". Your answer must start with "${state.atlasLastLetter.toUpperCase()}".`;
+                els.atlasRuleText.textContent = `Allowed: any real country, city or capital starting with "${state.atlasLastLetter.toUpperCase()}".`;
+
+                state.atlasTurn = "user";
+                state.isAnswering = true;
+                els.atlasInput.focus();
+                return;
+            }
+
+            // Normal move
+            const letter = requiredLetter;
+
+            // A) Try countries
+            let candidates = countries.filter((c) => {
+                const n = normalizePlace(c.name);
+                return n.startsWith(letter) && !state.atlasUsed.includes(n);
+            });
+
+            if (candidates.length > 0) {
+                const pick = pickRandom(candidates);
+                choice = pick.name;
+                typeLabel = "country";
+            } else {
+                // B) Try cities from GeoDB
+                try {
+                    const res = await fetch(
+                        `https://geodb-free-service.wirefreethought.com/v1/geo/cities?namePrefix=${letter}&limit=20&sort=-population`
                     );
-                    if (pool.length === 0) pool = state.countries;
-                    const pick = pool[Math.floor(Math.random() * pool.length)];
-                    choice = pick.name;
-                    typeLabel = 'country';
+                    if (res.ok) {
+                        const data = await res.json();
+                        const list = Array.isArray(data.data) ? data.data : [];
+                        const filtered = list.filter((c) => {
+                            const normCity = normalizePlace(c.name);
+                            return (
+                                normCity.startsWith(letter) &&
+                                !state.atlasUsed.includes(normCity)
+                            );
+                        });
+                        const cityObj =
+                            filtered.length > 0 ? pickRandom(filtered) : null;
+                        if (cityObj) {
+                            choice = `${cityObj.name}, ${cityObj.countryCode}`;
+                            typeLabel = "city";
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Machine city lookup failed", e);
                 }
             }
 
             if (!choice) {
-                // Machine stuck -> user wins
-                state.atlasTurn = 'user';
-                els.questionText.textContent = 'Machine has no answer. You win this Atlas round!';
-                els.atlasTurnLabel.textContent = 'Victory!';
+                // Machine loses
+                els.atlasTurnLabel.textContent = "Victory!";
+                els.questionText.textContent = `Machine has no valid place starting with "${letter.toUpperCase()}". You win this Atlas round!`;
+                els.atlasRuleText.textContent =
+                    "Restart Atlas from the menu to play again.";
+                state.atlasTurn = "user";
+                state.isAnswering = false;
                 return;
             }
 
-            const lowerChoice = choice.toLowerCase();
-            if (!state.atlasUsed.includes(lowerChoice)) {
-                state.atlasUsed.push(lowerChoice);
+            const normChoice = normalizePlace(choice);
+            if (normChoice && !state.atlasUsed.includes(normChoice)) {
+                state.atlasUsed.push(normChoice);
             }
 
             state.atlasLastLetter = getLastLetter(choice);
 
-            appendAtlasLog('machine', choice, typeLabel);
+            appendAtlasLog("machine", choice, typeLabel);
+            playSound(sndMachine);
 
-            els.atlasTurnLabel.textContent = 'Your Turn';
+            els.atlasTurnLabel.textContent = "Your Turn";
             els.questionText.textContent = `Machine: "${choice}". Your place must start with "${state.atlasLastLetter.toUpperCase()}".`;
             els.atlasRuleText.textContent = `Allowed: real country, city or capital starting with "${state.atlasLastLetter.toUpperCase()}".`;
 
-            // Reset streak if machine "hits" after user miss? (we keep streak for user only)
-            state.atlasTurn = 'user';
+            state.atlasTurn = "user";
             state.isAnswering = true;
-            els.atlasInput.value = '';
+            els.atlasInput.value = "";
             els.atlasInput.focus();
         }
     </script>
