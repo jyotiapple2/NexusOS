@@ -1,313 +1,601 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Universe Search – Wikipedia & News Explorer</title>
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <title>Universe Search – Wikipedia & News Explorer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-<!-- TailwindCSS -->
-<script src="https://cdn.tailwindcss.com"></script>
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-<style>
-/* Fade Animation */
-@keyframes fadeSlide {
-  0% { opacity: 0; transform: translateY(25px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-.animate-title { animation: fadeSlide .8s ease-out forwards; }
+  <style>
+    /* Fade Animation */
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(25px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-title { animation: fadeSlide .8s ease-out forwards; }
 
-/* Smooth Hover */
-.hover-scale {
-  transition: transform .22s ease, box-shadow .22s ease;
-}
-.hover-scale:hover {
-  transform: scale(1.04);
-  box-shadow: 0 10px 32px rgba(0,0,0,0.35);
-}
+    /* Smooth Hover */
+    .hover-scale {
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+    .hover-scale:hover {
+      transform: scale(1.04);
+      box-shadow: 0 10px 32px rgba(0,0,0,0.35);
+    }
 
-/* Glassmorphism */
-.glass {
-  background: rgba(255,255,255,0.06);
-  backdrop-filter: blur(14px);
-}
+    /* Glassmorphism */
+    .glass {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(18px);
+    }
 
-/* Glow Button */
-.glow-btn {
-  transition: all .3s ease;
-  box-shadow: 0 0 0px rgba(99,102,241,0.5);
-}
-.glow-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 14px rgba(99,102,241,0.9), 0 0 28px rgba(99,102,241,0.4);
-}
+    /* Glow Button */
+    .glow-btn {
+      transition: all .3s ease;
+      box-shadow: 0 0 0px rgba(129,140,248,0.4);
+    }
+    .glow-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 18px rgba(129,140,248,0.9),
+                  0 0 32px rgba(129,140,248,0.4);
+    }
 
-/* Custom Select */
-.custom-select {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='12' viewBox='0 0 20 20' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M5.516 7.548a.75.75 0 011.06-.032L10 10.71l3.424-3.194a.75.75 0 111.028 1.092l-4 3.75a.75.75 0 01-1.028 0l-4-3.75a.75.75 0 01-.032-1.06z'></path></svg>");
-  background-repeat: no-repeat;
-  background-position: right 1rem center;
-  background-size: 12px;
-  padding-right: 2.5rem;
-  z-index: 30;
-}
+    /* Custom Select */
+    .custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='12' viewBox='0 0 20 20' width='12' xmlns='http://www.w3.org/2000/svg'><path d='M5.516 7.548a.75.75 0 011.06-.032L10 10.71l3.424-3.194a.75.75 0 111.028 1.092l-4 3.75a.75.75 0 01-1.028 0l-4-3.75a.75.75 0 01-.032-1.06z'></path></svg>");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 12px;
+      padding-right: 2.5rem;
+      z-index: 30;
+    }
+    .custom-select option {
+      background: #020617;
+      color: white;
+    }
 
-/* Dropdown options */
-.custom-select option {
-  background: #0f172a;
-  color: white;
-}
-
-/* Mobile Fixes */
-@media(max-width: 640px) {
-  .sidebar {
-    padding: 1.2rem !important;
-  }
-}
-</style>
+    @media(max-width: 640px) {
+      .sidebar { padding: 1.2rem !important; }
+    }
+  </style>
 </head>
 
 <body class="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100 min-h-screen flex flex-col">
-<!-- HEADER -->
-<header class="border-b border-white/5 bg-black/20 backdrop-blur-xl sticky top-0 z-50">
-  <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
 
-    <div class="flex items-center gap-3">
-      <div class="h-10 w-10 rounded-2xl bg-indigo-600 shadow-lg shadow-indigo-500/40 
-                  flex items-center justify-center text-xl font-bold">
-        U
+  <!-- HEADER -->
+  <header class="border-b border-white/5 bg-black/25 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-2xl bg-indigo-500 shadow-lg shadow-indigo-500/40 flex items-center justify-center text-xl font-bold">
+          U
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight animate-title">Universe Search</h1>
+          <p class="text-xs text-slate-400">Wikipedia + Wikinews · + HN + arXiv</p>
+        </div>
       </div>
+      <span class="hidden sm:inline text-[11px] text-slate-400">
+        100% Frontend · Fast · Responsive
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-6xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[270px,1fr] gap-6">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar glass rounded-3xl p-6 space-y-6 shadow-xl hover-scale overflow-visible">
+      <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider opacity-90">
+        Filters
+      </h2>
+
       <div>
-        <h1 class="text-xl font-semibold tracking-tight animate-title">Universe Search</h1>
-        <p class="text-xs text-slate-400">Wikipedia + Wikinews · No Login · Pure JS</p>
+        <label class="block text-xs text-slate-400 mb-1">Source</label>
+        <select id="sourceSelect"
+                class="custom-select w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none">
+          <option value="all">All Sources</option>
+          <option value="wiki">Wikipedia</option>
+          <option value="news">Wikinews</option>
+          <option value="hn">Hacker News</option>
+        </select>
       </div>
-    </div>
 
-    <span class="hidden sm:inline text-[11px] text-slate-400">
-      100% Frontend · Fast · Responsive
-    </span>
-  </div>
-</header>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Language</label>
+        <select id="languageSelect"
+                class="custom-select w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none">
+          <option value="en">English</option>
+          <option value="es">Spanish</option>
+          <option value="de">German</option>
+          <option value="fr">French</option>
+          <option value="hi">Hindi</option>
+        </select>
+      </div>
 
-<!-- MAIN -->
-<main class="flex-1 max-w-6xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-[270px,1fr] gap-6">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Results per source</label>
+        <input id="limitInput" type="number" min="1" max="50" value="10"
+               class="w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none" />
+      </div>
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar glass rounded-3xl p-6 space-y-6 shadow-xl hover-scale overflow-visible">
+      <hr class="border-white/10" />
 
-    <h2 class="text-sm font-semibold text-slate-200 uppercase tracking-wider opacity-90">
-      Filters
-    </h2>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Saved Only</span>
+        <label class="inline-flex items-center cursor-pointer">
+          <input id="savedOnly" type="checkbox" class="sr-only peer" />
+          <div class="w-10 h-5 bg-slate-600 peer-checked:bg-emerald-500 rounded-full relative">
+            <div class="absolute h-4 w-4 bg-white rounded-full top-0.5 left-0.5 transition-transform peer-checked:translate-x-5"></div>
+          </div>
+        </label>
+      </div>
+    </aside>
 
-    <div class="relative">
-  <label class="block text-xs text-slate-400 mb-1">Source</label>
+    <!-- RIGHT -->
+    <section class="flex flex-col gap-5">
 
-  <select id="sourceSelect"
-    class="custom-select w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none">
-    <option value="all">All (Wikipedia + Wikinews)</option>
-  </select>
-</div>
-    <div class="relative">
-      <label class="block text-xs text-slate-400 mb-1">Language</label>
-      <select id="languageSelect"
-        class="custom-select w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none">
-        <option value="en">English</option>
-      </select>
-    </div>
-
-    <div>
-      <label class="block text-xs text-slate-400 mb-1">Results per source</label>
-      <input id="limitInput" type="number" min="1" max="50" value="10"
-        class="w-full glass border border-white/10 rounded-xl px-3 py-2 text-sm outline-none" />
-    </div>
-
-    <hr class="border-white/10" />
-
-    <div class="flex items-center justify-between text-xs">
-      <span class="text-slate-400">Saved Only</span>
-
-      <label class="inline-flex items-center cursor-pointer">
-        <input id="savedOnly" type="checkbox" class="sr-only peer" />
-        <div class="w-10 h-5 bg-slate-600 peer-checked:bg-emerald-500 rounded-full relative">
-          <div class="absolute h-4 w-4 bg-white rounded-full top-0.5 left-0.5 transition-transform peer-checked:translate-x-5"></div>
-        </div>
-      </label>
-    </div>
-
-  </aside>
-
-  <!-- RIGHT -->
-  <section class="flex flex-col gap-5">
-
-    <!-- SEARCH BAR -->
-    <form id="searchForm" class="glass rounded-3xl p-6 shadow-xl hover-scale space-y-3">
-
-      <div class="flex flex-col sm:flex-row gap-3">
-        <div class="flex-1 relative">
-          <input id="searchInput" type="text"
-            placeholder="Search anything: Bitcoin, AI, India, WW2..."
-            class="w-full glass border border-white/10 rounded-xl pl-10 pr-3 py-3 text-sm outline-none" />
-          <span class="absolute left-3 top-3 text-slate-500 text-base">🔍</span>
+      <!-- SEARCH BAR -->
+      <form id="searchForm" class="glass rounded-3xl p-6 shadow-xl hover-scale space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="flex-1 relative">
+            <input id="searchInput" type="text"
+                   placeholder="Search anything: Bitcoin, AI, India, WW2..."
+                   class="w-full glass border border-indigo-200/40 rounded-2xl pl-10 pr-3 py-3 text-sm outline-none bg-slate-950/40" />
+            <span class="absolute left-4 top-3.5 text-slate-400 text-base">🔍</span>
+          </div>
+          <button type="submit"
+                  class="glow-btn bg-indigo-500 px-8 py-3 rounded-2xl text-sm font-medium shadow-indigo-500/40">
+            Search ⚡
+          </button>
         </div>
 
-        <button type="submit"
-          class="glow-btn bg-indigo-600 px-6 py-3 rounded-xl text-sm font-medium shadow-indigo-500/30">
-          Search ⚡
-        </button>
+        <!-- QUICK TAGS -->
+        <div class="flex flex-wrap gap-2 text-[11px] text-slate-200">
+          <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">Bitcoin</span>
+          <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">Artificial Intelligence</span>
+          <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">India</span>
+          <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">World War 2</span>
+        </div>
+      </form>
+
+      <!-- STATUS + BUTTON -->
+      <div class="text-xs text-slate-400 flex items-center justify-between px-1">
+        <span id="statusText">Ready to search...</span>
+        <div class="flex items-center gap-2">
+          <button id="detailsBtn"
+                  class="glass px-3 py-1 rounded-full border border-white/10 text-[11px] hover-scale">
+            Show Full Details + Best Ranked
+          </button>
+          <span id="countText"></span>
+        </div>
       </div>
 
-      <!-- QUICK TAGS -->
-      <div class="flex flex-wrap gap-2 text-[11px] text-slate-200">
-        <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">Bitcoin</span>
-        <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">Artificial Intelligence</span>
-        <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">India</span>
-        <span class="px-3 py-1 rounded-full glass border border-white/10 cursor-pointer quick-chip hover-scale">World War 2</span>
-      </div>
-    </form>
+      <!-- RESULTS -->
+      <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
 
-    <!-- STATUS -->
-    <div class="text-xs text-slate-400 flex items-center justify-between px-1">
-      <span id="statusText">Ready to search...</span>
-      <span id="countText"></span>
-    </div>
+  <footer class="text-center text-[10px] text-slate-500 py-4 opacity-70">
+    Universe Search · Wikipedia + Wikinews + HN + arXiv
+  </footer>
 
-    <!-- RESULTS -->
-    <div id="resultsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    </div>
+  <!-- SCRIPT -->
+  <script>
+    /* ===========================
+       DOM SHORTCUTS
+       =========================== */
+    const statusText = document.getElementById("statusText");
+    const countText = document.getElementById("countText");
+    const resultsContainer = document.getElementById("resultsContainer");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const sourceSelect = document.getElementById("sourceSelect");
+    const languageSelect = document.getElementById("languageSelect");
+    const limitInput = document.getElementById("limitInput");
+    const savedOnlyCheckbox = document.getElementById("savedOnly");
+    const detailsBtn = document.getElementById("detailsBtn");
 
-  </section>
-</main>
+    /* ===========================
+       STORAGE
+       =========================== */
+    const STORAGE_KEY = "universe-search-saved";
+    let lastResults = []; // keep last search results in memory
 
-<footer class="text-center text-[10px] text-slate-500 py-4 opacity-70">
-  Universe Search · Wikipedia + Wikinews · Fully Responsive
-</footer>
+    function loadSaved() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveSaved(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+    function isSaved(result, list) {
+      return list.some(x => x.url === result.url);
+    }
+    function toggleSave(result) {
+      const saved = loadSaved();
+      const idx = saved.findIndex(x => x.url === result.url);
+      if (idx >= 0) saved.splice(idx, 1);
+      else saved.push(result);
+      saveSaved(saved);
+    }
 
-<!-- SCRIPT -->
-<script>
-const STORAGE_KEY = "universe-search-saved";
+    /* ===========================
+       UI HELPERS
+       =========================== */
+    function clearResults() {
+      resultsContainer.innerHTML = "";
+    }
 
-function loadSaved(){ try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]}catch{return[]} }
-function saveSaved(l){ localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); }
-function isSaved(r,l){ return l.some(x=>x.url===r.url); }
-function toggleSave(r){
-  const s=loadSaved(); const i=s.findIndex(x=>x.url===r.url);
-  if(i>=0) s.splice(i,1); else s.push(r); saveSaved(s);
-}
+    function createCard(result, saved) {
+      const card = document.createElement("div");
+      card.className = "glass rounded-3xl p-5 shadow-xl hover-scale flex flex-col";
 
-const statusText=document.getElementById("statusText");
-const countText=document.getElementById("countText");
-const resultsContainer=document.getElementById("resultsContainer");
+      const top = document.createElement("div");
+      top.className = "flex items-start justify-between";
 
-function setStatus(t){ statusText.textContent=t; }
-function setCount(t){ countText.textContent=t; }
-function clearResults(){ resultsContainer.innerHTML=""; }
+      const tag = document.createElement("span");
+      tag.className =
+        (result.source === "Wikinews"
+          ? "bg-orange-600/30 text-orange-200"
+          : result.source === "Hacker News"
+          ? "bg-amber-600/30 text-amber-200"
+          : result.source === "arXiv"
+          ? "bg-emerald-600/30 text-emerald-200"
+          : "bg-indigo-600/30 text-indigo-200") +
+        " px-3 py-1 rounded-full text-[10px] uppercase tracking-wider";
+      tag.textContent = result.source;
 
-function createCard(r,saved){
-  const card=document.createElement("div");
-  card.className="glass rounded-3xl p-5 shadow-xl hover-scale flex flex-col";
+      const saveBtn = document.createElement("button");
+      saveBtn.className =
+        "glass px-3 py-1 rounded-full border border-white/10 text-xs hover-scale";
+      saveBtn.innerHTML = saved ? "⭐ Saved" : "☆ Save";
+      saveBtn.onclick = () => {
+        toggleSave(result);
+        const nowSaved = saveBtn.innerHTML.includes("☆");
+        saveBtn.innerHTML = nowSaved ? "⭐ Saved" : "☆ Save";
+      };
 
-  const top=document.createElement("div");
-  top.className="flex items-start justify-between";
+      top.append(tag, saveBtn);
 
-  const tag=document.createElement("span");
-  tag.className=(r.source==="Wikinews"
-    ?"bg-orange-600/30 text-orange-200"
-    :"bg-indigo-600/30 text-indigo-200")
-    +" px-3 py-1 rounded-full text-[10px] uppercase tracking-wider";
-  tag.textContent=r.source;
+      const title = document.createElement("a");
+      title.href = result.url;
+      title.target = "_blank";
+      title.className = "font-semibold text-sm mt-3 hover:text-indigo-300";
+      title.textContent = result.title;
 
-  const b=document.createElement("button");
-  b.className="glass px-3 py-1 rounded-full border border-white/10 text-xs hover-scale";
-  b.innerHTML=saved?"⭐ Saved":"☆ Save";
-  b.onclick=()=>{ toggleSave(r); b.innerHTML=b.innerHTML.includes("Saved")?"☆ Save":"⭐ Saved"; }
+      const snippet = document.createElement("p");
+      snippet.className = "text-xs text-slate-300 mt-2";
+      snippet.innerHTML = result.snippet;
 
-  top.append(tag,b);
+      const link = document.createElement("p");
+      link.className = "text-[10px] text-slate-500 mt-1 truncate";
+      link.textContent = result.url;
 
-  const title=document.createElement("a");
-  title.href=r.url; title.target="_blank";
-  title.className="font-semibold text-sm mt-3 hover:text-indigo-300";
-  title.textContent=r.title;
+      card.append(top, title, snippet, link);
+      return card;
+    }
 
-  const snip=document.createElement("p");
-  snip.className="text-xs text-slate-300 mt-2";
-  snip.innerHTML=r.snippet;
+    function renderCompact(results) {
+      clearResults();
+      const saved = loadSaved();
+      results.forEach(r => {
+        resultsContainer.append(createCard(r, isSaved(r, saved)));
+      });
+    }
 
-  const url=document.createElement("p");
-  url.className="text-[10px] text-slate-500 mt-1 truncate";
-  url.textContent=r.url;
+    /* ===========================
+       SEARCH APIs
+       =========================== */
+    async function wikiSearch({ q, limit, lang, project }) {
+      try {
+        const url = new URL(`https://${lang}.${project}.org/w/api.php`);
+        url.searchParams.set("action", "query");
+        url.searchParams.set("list", "search");
+        url.searchParams.set("format", "json");
+        url.searchParams.set("origin", "*");
+        url.searchParams.set("srsearch", q);
+        url.searchParams.set("srlimit", limit);
 
-  card.append(top,title,snip,url);
-  return card;
-}
+        const res = await fetch(url);
+        const data = await res.json();
+        const list = data.query?.search || [];
+        return list.map(x => ({
+          title: x.title,
+          snippet: (x.snippet || "No preview") + "...",
+          url: `https://${lang}.${project}.org/wiki/` + x.title.replace(/ /g, "_"),
+          source: project === "wikinews" ? "Wikinews" : "Wikipedia",
+          timestamp: x.timestamp || null
+        }));
+      } catch {
+        return [];
+      }
+    }
 
-async function wikiSearch({q,limit,lang,project}){
-  const u=new URL(`https://${lang}.${project}.org/w/api.php`);
-  u.searchParams.set("action","query");
-  u.searchParams.set("list","search");
-  u.searchParams.set("format","json");
-  u.searchParams.set("origin","*");
-  u.searchParams.set("srsearch",q);
-  u.searchParams.set("srlimit",limit);
+    async function hnSearch({ q, limit }) {
+      try {
+        const url = `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(
+          q
+        )}&hitsPerPage=${limit}&tags=story`;
+        const res = await fetch(url);
+        const data = await res.json();
+        return (data.hits || []).map(h => ({
+          title: h.title || "Hacker News Story",
+          snippet: h.title || "Hacker News story",
+          url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+          source: "Hacker News",
+          timestamp: h.created_at || null
+        }));
+      } catch {
+        return [];
+      }
+    }
 
-  const r=await fetch(u); const d=await r.json();
+    async function arxivSearch({ q, limit }) {
+      try {
+        const url = `https://export.arxiv.org/api/query?search_query=all:${encodeURIComponent(
+          q
+        )}&start=0&max_results=${limit}`;
+        const res = await fetch(url);
+        const text = await res.text();
+        const xml = new DOMParser().parseFromString(text, "application/xml");
+        const entries = Array.from(xml.getElementsByTagName("entry"));
+        return entries.map(e => {
+          const title =
+            e.getElementsByTagName("title")[0]?.textContent.trim() ||
+            "arXiv paper";
+          const summary =
+            e.getElementsByTagName("summary")[0]?.textContent.trim() ||
+            "Research paper from arXiv";
+          const link =
+            e.getElementsByTagName("id")[0]?.textContent.trim() || "#";
+          const published =
+            e.getElementsByTagName("published")[0]?.textContent || null;
 
-  return d.query.search.map(x=>({
-    title:x.title,
-    snippet:x.snippet+"...",
-    url:`https://${lang}.${project}.org/wiki/`+x.title.replace(/ /g,"_"),
-    source:(project==="wikinews"?"Wikinews":"Wikipedia"),
-    timestamp:x.timestamp
-  }));
-}
+          return {
+            title,
+            snippet: summary.slice(0, 400) + "...",
+            url: link,
+            source: "arXiv",
+            timestamp: published
+          };
+        });
+      } catch {
+        return [];
+      }
+    }
 
-async function runSearch(){
-  const q=document.getElementById("searchInput").value.trim();
-  const source=document.getElementById("sourceSelect").value;
-  const lang=document.getElementById("languageSelect").value;
-  const limit=parseInt(document.getElementById("limitInput").value)||10;
-  const savedOnly=document.getElementById("savedOnly").checked;
+    /* ===========================
+       RANKING HELPERS
+       =========================== */
+    function sortLatest(results) {
+      return results.slice().sort((a, b) => {
+        const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+        const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+        return tb - ta; // newest first
+      });
+    }
 
-  if(!q && !savedOnly){ setStatus("Type something to search."); return; }
+    function bestRanked(results) {
+      return results
+        .map(r => {
+          let score = 0;
 
-  if(savedOnly){
-    let saved=loadSaved();
-    if(q) saved=saved.filter(r=>r.title.toLowerCase().includes(q.toLowerCase()));
-    render(saved); return;
-  }
+          // Freshness
+          if (r.timestamp) {
+            const ageMs = Date.now() - new Date(r.timestamp).getTime();
+            const ageDays = ageMs / (1000 * 60 * 60 * 24);
+            score -= ageDays / 2; // newer => higher score
+          }
 
-  setStatus("Searching...");
-  clearResults();
+          // Content richness
+          const len = (r.fullText || r.snippet || "").length;
+          score += Math.min(len / 500, 10);
 
-  const tasks=[];
-  if(source==="all"||source==="wiki") tasks.push(wikiSearch({q,limit,lang,project:"wikipedia"}));
-  if(source==="all"||source==="news") tasks.push(wikiSearch({q,limit,lang,project:"wikinews"}));
+          // Source weight
+          if (r.source === "arXiv") score += 8;
+          else if (r.source === "Wikipedia") score += 5;
+          else if (r.source === "Hacker News") score += 3;
+          else if (r.source === "Wikinews") score += 1;
 
-  const results=(await Promise.all(tasks)).flat();
-  render(results);
-}
+          return { ...r, score };
+        })
+        .sort((a, b) => b.score - a.score);
+    }
 
-function render(r){
-  clearResults();
-  const saved=loadSaved();
-  r.forEach(x=>resultsContainer.append(createCard(x,isSaved(x,saved))));
-  setStatus("Done.");
-  setCount(r.length+" results");
-}
+    /* ===========================
+       EXPAND DETAILS & FULL RENDER
+       =========================== */
+    async function expandDetailsForAll(results) {
+      statusText.textContent = "Fetching full details for all articles...";
+      const lang = languageSelect.value;
 
-document.getElementById("searchForm").onsubmit=e=>{e.preventDefault();runSearch();}
-document.getElementById("savedOnly").onchange=runSearch;
-document.querySelectorAll(".quick-chip").forEach(x=>{
-  x.onclick=()=>{ document.getElementById("searchInput").value=x.innerText.trim(); }
-});
-</script>
+      const expanded = await Promise.all(
+        results.map(async r => {
+          let fullText = r.snippet;
+          let ts = r.timestamp;
 
+          if (r.source === "Wikipedia") {
+            try {
+              const title = r.title.replace(/ /g, "_");
+              const url = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(
+                title
+              )}`;
+              const res = await fetch(url);
+              const data = await res.json();
+              fullText = data.extract || fullText;
+              ts = data.timestamp || ts;
+            } catch {}
+          } else if (r.source === "Hacker News") {
+            // keep snippet – HN text is often HTML, so we skip extra fetch
+            fullText = r.snippet;
+          } else if (r.source === "arXiv") {
+            fullText = r.snippet;
+          }
+
+          return { ...r, fullText, timestamp: ts };
+        })
+      );
+
+      return expanded;
+    }
+
+    function renderFull(results) {
+      clearResults();
+      const saved = loadSaved();
+
+      results.forEach(r => {
+        const card = document.createElement("div");
+        card.className =
+          "glass rounded-3xl p-5 shadow-xl hover-scale flex flex-col";
+
+        const tag = document.createElement("span");
+        tag.className =
+          (r.source === "Wikinews"
+            ? "bg-orange-600/30 text-orange-200"
+            : r.source === "Hacker News"
+            ? "bg-amber-600/30 text-amber-200"
+            : r.source === "arXiv"
+            ? "bg-emerald-600/30 text-emerald-200"
+            : "bg-indigo-600/30 text-indigo-200") +
+          " px-3 py-1 rounded-full text-[10px] uppercase tracking-wider";
+        tag.textContent = r.source;
+
+        const saveBtn = document.createElement("button");
+        saveBtn.className =
+          "glass px-3 py-1 rounded-full border border-white/10 text-xs hover-scale";
+        saveBtn.innerHTML = isSaved(r, saved) ? "⭐ Saved" : "☆ Save";
+        saveBtn.onclick = () => {
+          toggleSave(r);
+          const nowSaved = saveBtn.innerHTML.includes("☆");
+          saveBtn.innerHTML = nowSaved ? "⭐ Saved" : "☆ Save";
+        };
+
+        const top = document.createElement("div");
+        top.className = "flex items-start justify-between";
+        top.append(tag, saveBtn);
+
+        const title = document.createElement("a");
+        title.href = r.url;
+        title.target = "_blank";
+        title.className = "font-semibold text-sm mt-3 hover:text-indigo-300";
+        title.textContent = r.title;
+
+        const full = document.createElement("p");
+        full.className = "text-xs text-slate-300 mt-2";
+        full.textContent = r.fullText || r.snippet;
+
+        const date = document.createElement("p");
+        date.className = "text-[10px] text-slate-500 mt-1";
+        date.textContent = r.timestamp ? "Published: " + r.timestamp : "";
+
+        const link = document.createElement("p");
+        link.className = "text-[10px] text-slate-500 mt-1 truncate";
+        link.textContent = r.url;
+
+        card.append(top, title, full, date, link);
+        resultsContainer.append(card);
+      });
+
+      statusText.textContent = "Full details loaded & ranked.";
+      countText.textContent = results.length + " results";
+    }
+
+    /* ===========================
+       MAIN SEARCH
+       =========================== */
+    async function runSearch() {
+      const q = searchInput.value.trim();
+      const lang = languageSelect.value;
+      const limit = parseInt(limitInput.value) || 10;
+      const source = sourceSelect.value;
+      const savedOnly = savedOnlyCheckbox.checked;
+
+      if (!q && !savedOnly) {
+        statusText.textContent = "Type something to search.";
+        return;
+      }
+
+      if (savedOnly) {
+        let saved = loadSaved();
+        if (q) {
+          const lower = q.toLowerCase();
+          saved = saved.filter(r =>
+            r.title.toLowerCase().includes(lower)
+          );
+        }
+        lastResults = saved;
+        renderCompact(saved);
+        statusText.textContent = "Showing saved articles.";
+        countText.textContent = saved.length + " saved";
+        return;
+      }
+
+      statusText.textContent = "Searching...";
+      clearResults();
+
+      const tasks = [];
+      if (source === "all" || source === "wiki")
+        tasks.push(wikiSearch({ q, limit, lang, project: "wikipedia" }));
+      if (source === "all" || source === "news")
+        tasks.push(wikiSearch({ q, limit, lang, project: "wikinews" }));
+      if (source === "all" || source === "hn")
+        tasks.push(hnSearch({ q, limit }));
+      if (source === "all" || source === "arxiv")
+        tasks.push(arxivSearch({ q, limit }));
+
+      if (tasks.length === 0) {
+        statusText.textContent = "No source selected.";
+        return;
+      }
+
+      try {
+        const resultLists = await Promise.all(tasks);
+        const flat = resultLists.flat();
+        const ranked = sortLatest(flat);
+        lastResults = ranked;
+        renderCompact(ranked);
+        statusText.textContent = "Done.";
+        countText.textContent = ranked.length + " results";
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "Error while searching. See console.";
+      }
+    }
+
+    /* ===========================
+       EVENTS
+       =========================== */
+    searchForm.onsubmit = e => {
+      e.preventDefault();
+      runSearch();
+    };
+
+    document.querySelectorAll(".quick-chip").forEach(chip => {
+      chip.onclick = () => {
+        searchInput.value = chip.innerText.trim();
+        runSearch();
+      };
+    });
+
+    savedOnlyCheckbox.onchange = () => {
+      runSearch();
+    };
+
+    detailsBtn.onclick = async () => {
+      if (!lastResults.length) {
+        alert("Search first before showing full details.");
+        return;
+      }
+      const expanded = await expandDetailsForAll(lastResults);
+      const ranked = bestRanked(expanded);
+      lastResults = ranked;
+      renderFull(ranked);
+    };
+  </script>
 </body>
 </html>
-
-
-
-
-
-
