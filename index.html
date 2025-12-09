@@ -6,203 +6,286 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Tailwind Animation Config -->
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          animation: {
-            fadeUp: "fadeUp 0.8s ease-out forwards",
-            floatSlow: "floatSlow 4s ease-in-out infinite",
-            glowPulse: "glowPulse 3s ease-in-out infinite",
-          },
-          keyframes: {
-            fadeUp: {
-              "0%": { opacity: 0, transform: "translateY(20px)" },
-              "100%": { opacity: 1, transform: "translateY(0)" },
-            },
-            floatSlow: {
-              "0%,100%": { transform: "translateY(0)" },
-              "50%": { transform: "translateY(-6px)" },
-            },
-            glowPulse: {
-              "0%,100%": { filter: "drop-shadow(0px 0px 0px rgba(255,255,255,0))" },
-              "50%": { filter: "drop-shadow(0px 0px 12px rgba(255,255,255,0.25))" },
-            }
-          }
-        }
-      }
-    }
-  </script>
-
   <style>
     body {
       background: radial-gradient(circle at top, #1d4ed8 0, #020617 45%);
       color: #e5e7eb;
-      font-family: "Inter", sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
       min-height: 100vh;
+      opacity: 0;
+      animation: pageFade 0.7s ease-out forwards;
     }
+
     .glass-card {
       background: radial-gradient(circle at top left, rgba(148,163,253,0.16), transparent 55%),
-                  rgba(15,23,42,0.85);
+                  rgba(15,23,42,0.9);
       border-radius: 26px;
-      border: 1px solid rgba(148,163,253,0.16);
-      box-shadow: 0 28px 80px rgba(15,23,42,0.75);
-      backdrop-filter: blur(12px);
-      transition: all 0.35s ease;
+      border: 1px solid rgba(148,163,253,0.18);
+      box-shadow: 0 28px 80px rgba(15,23,42,0.85);
+      backdrop-filter: blur(14px);
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+      transform-style: preserve-3d;
     }
+
     .glass-card:hover {
-      transform: translateY(-8px) scale(1.015);
-      border-color: rgba(180,200,255,0.55);
-      box-shadow: 0 40px 100px rgba(90,125,255,0.45);
+      box-shadow: 0 36px 110px rgba(76,106,255,0.55);
+      border-color: rgba(180,200,255,0.7);
     }
+
     .app-icon {
       width: 64px;
       height: 64px;
       border-radius: 22px;
+      box-shadow: 0 14px 40px rgba(15,23,42,0.9);
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: floatSlow 4s infinite ease-in-out, glowPulse 3s infinite;
-      box-shadow: 0 14px 40px rgba(15,23,42,0.95);
+      animation: float 3s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
+    }
+
+    /* Fade-up for cards (staggered via JS delay) */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.7s ease-out forwards;
+    }
+
+    /* KEYFRAMES */
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes glowPulse {
+      0%,100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+      50% { filter: drop-shadow(0 0 12px rgba(255,255,255,0.25)); }
+    }
+
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pageFade {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Small helper for smooth header fade */
+    .hero-fade {
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out forwards;
+      animation-delay: 0.05s;
     }
   </style>
 </head>
 
 <body class="flex items-center justify-center">
 
-<div class="w-full max-w-6xl px-4 md:px-8 py-10 md:py-16">
+  <div class="w-full max-w-6xl px-4 md:px-8 py-10 md:py-16">
 
-  <!-- HEADER -->
-  <header class="text-center mb-12 md:mb-16 animate-fadeUp">
-    <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight
-               bg-gradient-to-r from-sky-400 via-indigo-400 to-pink-500
-               bg-clip-text text-transparent mb-3">
-      All-In-One Super Dashboard
-    </h1>
-    <p class="text-slate-300 text-sm md:text-base">
-      Your entire digital world — in one powerful place.
-    </p>
-  </header>
+    <!-- HERO -->
+    <header class="text-center mb-12 md:mb-16 hero-fade">
+      <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight
+                 bg-gradient-to-r from-sky-400 via-indigo-400 to-pink-500
+                 bg-clip-text text-transparent mb-3">
+        All-In-One Super Dashboard
+      </h1>
+      <p class="text-slate-300 text-sm md:text-base">
+        Your entire digital world — in one powerful place.
+      </p>
+    </header>
 
-  <!-- FREE BADGE -->
-  <div class="flex justify-center mb-10 animate-fadeUp">
-    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold
-                bg-emerald-500/10 text-emerald-300 border border-emerald-400/40">
-      <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-      Free Access · All Apps Unlocked
+    <!-- FREE ACCESS PILL -->
+    <div class="flex justify-center mb-10 hero-fade" style="animation-delay:0.12s;">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold
+                  bg-emerald-500/10 text-emerald-300 border border-emerald-400/40">
+        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+        Free Access · All Apps Unlocked
+      </div>
     </div>
+
+    <!-- APP CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8 mb-12">
+
+      <!-- Compounder Pro -->
+      <button
+        type="button"
+        onclick="openApp('Wealth-Race-Cagr-Calculator.html')"
+        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        data-delay="0.08s"
+      >
+        <div class="flex items-center gap-4 mb-6">
+          <div class="app-icon bg-gradient-to-br from-sky-400 via-cyan-400 to-blue-500">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
+              <path fill="currentColor"
+                d="M4 19h16v2H3a1 1 0 0 1-1-1V5h2v14Zm3.5-2.5 3.9-4.68 2.7 3.24 4.2-5.26 1.6 1.28L14.2 18l-2.7-3.24-3.9 4.68L7.5 16.5Z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-sky-300/80 mb-1">Wealth Engine</p>
+            <h2 class="text-xl md:text-2xl font-bold text-white">Compounder Pro</h2>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          Ultra-fast wealth simulator with futuristic CAGR charts and live projections.
+        </p>
+      </button>
+
+      <!-- KKO Global Bank -->
+      <button
+        type="button"
+        onclick="openApp('KKOBank.html')"
+        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        data-delay="0.15s"
+      >
+        <div class="flex items-center gap-4 mb-6">
+          <div class="app-icon bg-gradient-to-br from-blue-500 via-indigo-500 to-sky-500">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
+              <path fill="currentColor"
+                d="M12 2 4 6v2h16V6L12 2Zm7 6.5-7 3.5-7-3.5V20a1 1 0 0 0 .6.92l6.4 2.8 6.4-2.8a1 1 0 0 0 .6-.92V8.5Z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/80 mb-1">Banking Vault</p>
+            <h2 class="text-xl md:text-2xl font-bold text-white">KKO Global Bank</h2>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          Your secure digital banking, wallet & statement generator in one clean interface.
+        </p>
+      </button>
+
+      <!-- Trivia Nexus -->
+      <button
+        type="button"
+        onclick="openApp('quize.html')"
+        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        data-delay="0.22s"
+      >
+        <div class="flex items-center gap-4 mb-6">
+          <div class="app-icon bg-gradient-to-br from-pink-500 via-fuchsia-500 to-violet-500">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
+              <path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-pink-200/80 mb-1">Quiz Arena</p>
+            <h2 class="text-xl md:text-2xl font-bold text-white">Trivia Nexus</h2>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          World-class quiz game with Time-Attack & Infinite modes to train your brain.
+        </p>
+      </button>
+
+      <!-- VoxStream Voice Studio -->
+      <button
+        type="button"
+        onclick="openApp('voice.html')"
+        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        data-delay="0.29s"
+      >
+        <div class="flex items-center gap-4 mb-6">
+          <div class="app-icon bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-500">
+            <svg viewBox="0 0 24 24" class="w-8 h-8 text-white">
+              <path fill="currentColor"
+                d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 6v3a7 7 0 0 1-14 0V9H3v3a9 9 0 0 0 18 0V9h-2Z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-teal-300/80 mb-1">Voice Engine</p>
+            <h2 class="text-xl md:text-2xl font-bold text-white">VoxStream Voice Studio</h2>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          AI text-to-speech & multi-language voice generator with real-time visualizer.
+        </p>
+      </button>
+
+      <!-- Universe Search -->
+      <button
+        type="button"
+        onclick="openApp('Universe-Search.html')"
+        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        data-delay="0.36s"
+      >
+        <div class="flex items-center gap-4 mb-6">
+          <div class="app-icon bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
+            <span class="text-white text-2xl font-bold">U</span>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-200/80 mb-1">Knowledge Engine</p>
+            <h2 class="text-xl md:text-2xl font-bold text-white">Universe Search</h2>
+          </div>
+        </div>
+        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+          Search Wikipedia + Wikinews together · Ultra-fast · Multi-language.
+        </p>
+      </button>
+
+    </section>
   </div>
 
-  <!-- APP GRID -->
-  <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8 mb-12">
+  <script>
+    function openApp(path) {
+      window.location.href = path;
+    }
 
-    <!-- CARD TEMPLATE (all cards follow same structure) -->
+    // 3D tilt + staggered fade; disabled on touch/coarse pointer or reduced motion
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.glass-card');
+      const prefersReducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const hasFinePointer =
+        window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
-    <!-- Compounder Pro -->
-    <button onclick="openApp('Wealth-Race-Cagr-Calculator.html')"
-      class="glass-card p-6 md:p-7 text-left focus:outline-none group animate-fadeUp">
-      <div class="flex items-center gap-4 mb-6">
-        <div class="app-icon bg-gradient-to-br from-sky-400 via-cyan-400 to-blue-500">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24">
-            <path fill="currentColor"
-              d="M4 19h16v2H3a1 1 0 0 1-1-1V5h2v14Zm3.5-2.5 3.9-4.68 2.7 3.24 4.2-5.26 1.6 1.28L14.2 18l-2.7-3.24-3.9 4.68L7.5 16.5Z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.18em] text-sky-300/80">Wealth Engine</p>
-          <h2 class="text-xl md:text-2xl font-bold text-white">Compounder Pro</h2>
-        </div>
-      </div>
-      <p class="text-slate-300 text-sm leading-relaxed">
-        Ultra-fast wealth simulator with futuristic CAGR charts and live projections.
-      </p>
-    </button>
+      cards.forEach(card => {
+        // Fade-up animation with custom delay
+        if (!prefersReducedMotion && card.classList.contains('fade-up')) {
+          const delay = card.getAttribute('data-delay') || '0s';
+          card.style.animationDelay = delay;
+        } else {
+          card.classList.remove('fade-up');
+        }
 
-    <!-- KKO Global Bank -->
-    <button onclick="openApp('KKOBank.html')"
-      class="glass-card p-6 md:p-7 text-left focus:outline-none group animate-fadeUp">
-      <div class="flex items-center gap-4 mb-6">
-        <div class="app-icon bg-gradient-to-br from-blue-500 via-indigo-500 to-sky-500">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24">
-            <path fill="currentColor"
-              d="M12 2 4 6v2h16V6L12 2Zm7 6.5-7 3.5-7-3.5V20a1 1 0 0 0 .6.92l6.4 2.8 6.4-2.8a1 1 0 0 0 .6-.92V8.5Z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/80">Banking Vault</p>
-          <h2 class="text-xl md:text-2xl font-bold text-white">KKO Global Bank</h2>
-        </div>
-      </div>
-      <p class="text-slate-300 text-sm leading-relaxed">
-        Your secure digital banking, wallet & statement generator in one clean interface.
-      </p>
-    </button>
+        // 3D tilt only for fine pointers (mouse/trackpad), not mobile
+        if (hasFinePointer && !prefersReducedMotion) {
+          card.addEventListener('mousemove', handleTilt);
+          card.addEventListener('mouseleave', resetTilt);
+        }
+      });
 
-    <!-- Trivia Nexus -->
-    <button onclick="openApp('quize.html')"
-      class="glass-card p-6 md:p-7 text-left focus:outline-none group animate-fadeUp">
-      <div class="flex items-center gap-4 mb-6">
-        <div class="app-icon bg-gradient-to-br from-pink-500 via-fuchsia-500 to-violet-500">
-          <svg class="w-7 h-7 text-white" viewBox="0 0 24 24">
-            <path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.18em] text-pink-200/80">Quiz Arena</p>
-          <h2 class="text-xl md:text-2xl font-bold text-white">Trivia Nexus</h2>
-        </div>
-      </div>
-      <p class="text-slate-300 text-sm leading-relaxed">
-        World-class quiz game with Time-Attack & Infinite modes to train your brain.
-      </p>
-    </button>
+      function handleTilt(e) {
+        const card = e.currentTarget;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-    <!-- VoxStream Voice Studio -->
-    <button onclick="openApp('voice.html')"
-      class="glass-card p-6 md:p-7 text-left focus:outline-none group animate-fadeUp">
-      <div class="flex items-center gap-4 mb-6">
-        <div class="app-icon bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-500">
-          <svg class="w-8 h-8 text-white" viewBox="0 0 24 24">
-            <path fill="currentColor"
-              d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 6v3a7 7 0 0 1-14 0V9H3v3a9 9 0 0 0 18 0V9h-2Z"/>
-          </svg>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.18em] text-teal-300/80">Voice Engine</p>
-          <h2 class="text-xl md:text-2xl font-bold text-white">VoxStream Voice Studio</h2>
-        </div>
-      </div>
-      <p class="text-slate-300 text-sm leading-relaxed">
-        AI text-to-speech & multi-language voice generator with real-time visualizer.
-      </p>
-    </button>
+        const rotateMax = 5; // degrees
+        const rotateY = ((x - centerX) / centerX) * rotateMax;
+        const rotateX = ((centerY - y) / centerY) * rotateMax;
 
-    <!-- Universe Search (Now Same Card Size as Others) -->
-    <button onclick="openApp('Universe-Search.html')"
-      class="glass-card p-6 md:p-7 text-left focus:outline-none group animate-fadeUp">
-      <div class="flex items-center gap-4 mb-6">
-        <div class="app-icon bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
-          <span class="text-white text-2xl font-bold">U</span>
-        </div>
-        <div>
-          <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-200/80">Knowledge Engine</p>
-          <h2 class="text-xl md:text-2xl font-bold text-white">Universe Search</h2>
-        </div>
-      </div>
-      <p class="text-slate-300 text-sm leading-relaxed">
-        Search Wikipedia + Wikinews together · Ultra-fast · Multi-language.
-      </p>
-    </button>
+        card.style.transform =
+          `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px) scale(1.02)`;
+      }
 
-  </section>
-</div>
-
-<script>
-  function openApp(path) {
-    window.location.href = path;
-  }
-</script>
+      function resetTilt(e) {
+        const card = e.currentTarget;
+        card.style.transform =
+          'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+      }
+    });
+  </script>
 
 </body>
 </html>
