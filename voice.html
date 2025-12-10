@@ -1,754 +1,1266 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VoxStream | AI Text to Speech & Translation</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoxStream | AI Text to Speech & PDF Reader</title>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            900: '#134e4a',
-                            950: '#042f2e',
-                        },
-                        dark: {
-                            800: '#1e1e2e',
-                            900: '#11111b',
-                        }
-                    },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                    }
-                }
-            }
-        }
-    </script>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-    <style>
-        body {
-            background-color: #0f172a;
-            background-image: 
-                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
-                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
-                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
-            background-attachment: fixed;
-            color: #e2e8f0;
-        }
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
+  <!-- Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-        /* Range Slider Styling */
-        input[type=range] {
-            -webkit-appearance: none; 
-            background: transparent; 
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 16px;
-            width: 16px;
-            border-radius: 50%;
-            background: #2dd4bf;
-            cursor: pointer;
-            margin-top: -6px; 
-            box-shadow: 0 0 10px rgba(45, 212, 191, 0.5);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 4px;
-            cursor: pointer;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-        }
+  <!-- PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        
-        .mode-btn.active {
-            background-color: rgba(45, 212, 191, 0.2);
-            border-color: rgba(45, 212, 191, 0.5);
-            color: #2dd4bf;
-        }
-    </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+          },
+          colors: {
+            brand: {
+              500: "#14b8a6",
+              600: "#0d9488",
+            },
+          },
+          animation: {
+            "gradient-move": "gradient-move 12s ease infinite",
+            "float-slow": "float-slow 6s ease-in-out infinite",
+          },
+          keyframes: {
+            "gradient-move": {
+              "0%, 100%": { backgroundPosition: "0% 50%" },
+              "50%": { backgroundPosition: "100% 50%" },
+            },
+            "float-slow": {
+              "0%, 100%": { transform: "translateY(0px)" },
+              "50%": { transform: "translateY(-6px)" },
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background: radial-gradient(circle at 0% 0%, #0f172a 0, transparent 55%),
+        radial-gradient(circle at 50% 0%, #1d3557 0, transparent 55%),
+        radial-gradient(circle at 100% 0%, #4c1d95 0, transparent 55%),
+        #020617;
+      background-attachment: fixed;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.15), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.15), transparent 55%),
+        rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .glass-soft {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .mode-btn.active {
+      border-color: rgba(45, 212, 191, 0.9);
+      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.2), transparent 50%),
+        rgba(15, 23, 42, 0.9);
+      color: #5eead4;
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.6);
+      border-radius: 999px;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+      cursor: pointer;
+      margin-top: -6px;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), rgba(148, 163, 184, 0.05));
+    }
+
+    /* Visualizer canvas fix */
+    #visualizer {
+      display: block;
+    }
+
+    .chip-active {
+      border-color: rgba(34, 211, 238, 0.9) !important;
+      color: #a5f3fc !important;
+      background-color: rgba(15, 23, 42, 0.95) !important;
+      box-shadow: 0 0 15px rgba(34, 211, 238, 0.5);
+    }
+  </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden text-sm md:text-base">
+<body class="font-sans text-sm md:text-base flex flex-col min-h-screen">
 
-    <!-- Navbar -->
-    <nav class="h-16 border-b border-white/10 flex items-center justify-between px-6 bg-dark-900/50 backdrop-blur-md z-50">
-        <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-400 to-blue-600 flex items-center justify-center text-white font-bold">
-                <i class="ph ph-waves text-xl"></i>
-            </div>
-            <span class="font-bold text-xl tracking-tight text-white">VoxStream</span>
-            <span class="text-xs bg-white/10 text-white/60 px-2 py-0.5 rounded-full border border-white/5 uppercase tracking-wider ml-2">Pro</span>
-        </div>
-        <div class="flex items-center gap-4">
-            <button onclick="clearHistory()" class="hidden md:flex items-center gap-2 text-white/60 hover:text-white transition-colors text-xs font-medium uppercase tracking-wider">
-                <i class="ph ph-trash"></i> Clear History
-            </button>
-            <div class="h-8 w-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 border-2 border-white/10 shadow-lg"></div>
-        </div>
-    </nav>
-
-    <!-- Main Layout -->
-    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
-        
-        <!-- Left Panel: Input & Controls -->
-        <div class="flex-1 flex flex-col p-4 lg:p-6 gap-4 lg:gap-6 overflow-y-auto">
-            
-            <!-- Text Input Area -->
-            <div class="glass-panel rounded-2xl p-1 flex-1 flex flex-col min-h-[300px] shadow-2xl relative group">
-                <div class="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onclick="copyText()" class="p-2 bg-black/50 hover:bg-black/80 rounded-lg text-white/80 hover:text-white backdrop-blur-sm transition-all" title="Copy Text">
-                        <i class="ph ph-copy"></i>
-                    </button>
-                </div>
-                <textarea 
-                    id="textInput" 
-                    class="w-full h-full bg-transparent border-none focus:ring-0 text-white/90 p-6 text-lg lg:text-xl resize-none placeholder-white/20 font-light leading-relaxed"
-                    placeholder="Type or paste your English script here. Select a 'Target Language' to translate and speak the text."></textarea>
-                
-                <div class="h-12 border-t border-white/5 flex items-center justify-between px-4 bg-white/5 rounded-b-xl">
-                    <div class="text-xs text-white/40 flex items-center gap-2">
-                        <i class="ph ph-text-t"></i> <span id="charCount">0 characters</span>
-                    </div>
-                    <button onclick="clearText()" class="text-xs text-white/40 hover:text-red-400 transition-colors">Clear</button>
-                </div>
-            </div>
-
-            <!-- Settings Panel -->
-            <div class="glass-panel rounded-2xl p-6 shadow-xl space-y-6">
-                
-                <!-- Modes Selector -->
-                <div class="space-y-3">
-                    <label class="text-xs font-semibold text-teal-400 uppercase tracking-wider">Voice Style (Modes)</label>
-                    <div class="grid grid-cols-3 md:grid-cols-6 gap-2" id="modeContainer">
-                        <!-- Buttons injected via JS -->
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-7 gap-6 items-end border-t border-white/5 pt-6">
-                    
-                    <!-- Language Selector -->
-                    <div class="col-span-2 flex flex-col gap-2">
-                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider">Target Language</label>
-                        <div class="relative">
-                            <select id="targetLanguage" class="w-full bg-black/30 border border-white/10 rounded-lg py-2.5 px-3 text-white focus:outline-none focus:border-teal-500/50 appearance-none truncate">
-                                <option value="en-US">English (Default)</option>
-                                <option value="hi-IN">Hindi</option>
-                                <option value="ja-JP">Japanese</option>
-                                <option value="es-ES">Spanish</option>
-                                <option value="fr-FR">French</option>
-                            </select>
-                            <i class="ph ph-translate absolute right-3 top-3 text-white/50 pointer-events-none"></i>
-                        </div>
-                    </div>
-                    
-                    <!-- Voice Selector -->
-                    <div class="col-span-3 lg:col-span-2 flex flex-col gap-2">
-                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider">Voice Model</label>
-                        <div class="relative">
-                            <select id="voiceSelect" class="w-full bg-black/30 border border-white/10 rounded-lg py-2.5 px-3 text-white focus:outline-none focus:border-teal-500/50 appearance-none truncate">
-                                <option>Loading voices...</option>
-                            </select>
-                            <i class="ph ph-caret-down absolute right-3 top-3 text-white/50 pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <!-- Volume Slider -->
-                    <div class="flex flex-col gap-2">
-                        <div class="flex justify-between">
-                            <label class="text-xs font-semibold text-white/60 uppercase tracking-wider">Volume</label>
-                            <span id="volumeValue" class="text-xs font-mono text-teal-300">1.0</span>
-                        </div>
-                        <input type="range" id="volume" min="0" max="1" value="1" step="0.1" class="w-full">
-                    </div>
-
-                    <!-- Speed Slider -->
-                    <div class="flex flex-col gap-2">
-                        <div class="flex justify-between">
-                            <label class="text-xs font-semibold text-white/60 uppercase tracking-wider">Speed</label>
-                            <span id="rateValue" class="text-xs font-mono text-teal-300">1.0x</span>
-                        </div>
-                        <input type="range" id="rate" min="0.5" max="2" value="1" step="0.05" class="w-full">
-                    </div>
-
-                    <!-- Pitch Slider -->
-                    <div class="flex flex-col gap-2">
-                        <div class="flex justify-between">
-                            <label class="text-xs font-semibold text-white/60 uppercase tracking-wider">Pitch</label>
-                            <span id="pitchValue" class="text-xs font-mono text-teal-300">1.0</span>
-                        </div>
-                        <input type="range" id="pitch" min="0.5" max="2" value="1" step="0.05" class="w-full">
-                    </div>
-                    
-                    <!-- Actions -->
-                    <div class="flex items-center gap-3">
-                        <button id="playBtn" class="flex-1 bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white font-semibold py-2.5 px-4 rounded-lg shadow-lg shadow-teal-500/20 transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
-                            <i class="ph ph-play-circle text-xl"></i>
-                            <span>Speak</span>
-                        </button>
-                        <button id="stopBtn" class="bg-white/10 hover:bg-red-500/20 hover:text-red-400 text-white border border-white/10 rounded-lg p-2.5 transition-all" title="Stop">
-                            <i class="ph ph-stop-circle text-xl"></i>
-                        </button>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-
-        <!-- Right Panel: Visualization & History -->
-        <div class="w-full lg:w-96 bg-black/20 border-l border-white/5 flex flex-col">
-            
-            <!-- Visualizer -->
-            <div class="h-48 bg-gradient-to-b from-black/40 to-transparent relative flex flex-col items-center justify-center p-6 border-b border-white/5">
-                <div class="text-xs font-semibold text-white/30 uppercase tracking-wider absolute top-4 left-4">Audio Output</div>
-                
-                <!-- Canvas for Frequency Visualization -->
-                <canvas id="visualizer" class="w-full h-full rounded-lg opacity-50"></canvas>
-                
-                <!-- Status Indicator -->
-                <div id="statusBadge" class="absolute bottom-4 flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/5 backdrop-blur-md">
-                    <div class="w-2 h-2 rounded-full bg-white/20" id="statusDot"></div>
-                    <span class="text-xs text-white/60" id="statusText">Ready</span>
-                </div>
-            </div>
-
-            <!-- History Section -->
-            <div class="flex-1 flex flex-col overflow-hidden">
-                <div class="p-4 border-b border-white/5 bg-white/5">
-                    <h3 class="text-sm font-semibold text-white/80">Generation History</h3>
-                </div>
-                <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3">
-                    <!-- History items will be injected here -->
-                    <div class="text-center mt-10 text-white/20 text-xs">No history yet.</div>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-6 right-6 bg-white text-slate-900 px-6 py-3 rounded-lg shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 font-medium flex items-center gap-3">
-        <i class="ph ph-check-circle text-green-600 text-xl"></i>
-        <span id="toastMsg">Action successful</span>
+  <!-- Navbar -->
+  <nav class="glass-soft h-16 border-b border-slate-700/60 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 animate-float-slow">
+        <i class="ph ph-waves text-xl"></i>
+      </div>
+      <div class="flex flex-col leading-tight">
+        <span class="font-semibold text-base sm:text-lg tracking-tight text-slate-50">VoxStream</span>
+        <span class="text-[10px] text-slate-400 uppercase tracking-[0.16em]">AI Voice • PDF Narrator</span>
+      </div>
+      <span class="ml-2 text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 uppercase tracking-widest">Pro</span>
     </div>
 
-    <script>
-        // Core Speech Synthesis Variables
-        const synth = window.speechSynthesis;
-        let voices = [];
-        let animationId;
-        let currentMode = 'Standard';
-        
-        // DOM Elements
-        const textInput = document.getElementById('textInput');
-        const voiceSelect = document.getElementById('voiceSelect');
-        const targetLanguage = document.getElementById('targetLanguage');
-        const rateInput = document.getElementById('rate');
-        const pitchInput = document.getElementById('pitch');
-        const volumeInput = document.getElementById('volume');
-        const rateValue = document.getElementById('rateValue');
-        const pitchValue = document.getElementById('pitchValue');
-        const volumeValue = document.getElementById('volumeValue');
-        const playBtn = document.getElementById('playBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const charCount = document.getElementById('charCount');
-        const historyList = document.getElementById('historyList');
-        const modeContainer = document.getElementById('modeContainer');
-        const canvas = document.getElementById('visualizer');
-        const ctx = canvas.getContext('2d');
-        
-        // Canvas Setup
-        canvas.width = canvas.parentElement.offsetWidth;
-        canvas.height = canvas.parentElement.offsetHeight;
+    <div class="flex items-center gap-3">
+      <button onclick="clearHistory()" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-300/80 hover:text-white transition">
+        <i class="ph ph-clock-counter-clockwise text-sm"></i>
+        Clear History
+      </button>
+      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 via-pink-500 to-amber-400 border border-white/20 shadow-inner shadow-black/40"></div>
+    </div>
+  </nav>
 
-        // --- Voice Modes Configuration (Updated to include volume) ---
-        const MODES = {
-            'Standard': { pitch: 1.0, rate: 1.0, volume: 1.0, icon: 'ph-user' },
-            'Professional': { pitch: 0.9, rate: 0.95, volume: 1.0, icon: 'ph-briefcase' }, // Slightly deeper, measured pace
-            'Storyteller': { pitch: 1.1, rate: 0.8, volume: 0.9, icon: 'ph-book-open' }, // Higher pitch, slower, slightly lower volume for intimacy
-            'Energetic': { pitch: 1.2, rate: 1.15, volume: 1.0, icon: 'ph-lightning' }, // Fast and high
-            'Calm': { pitch: 0.85, rate: 0.8, volume: 0.8, icon: 'ph-coffee' }, // Deep and slow, lower volume for calmness
-            'Robot': { pitch: 0.6, rate: 0.9, volume: 1.0, icon: 'ph-robot' } // Very deep/flat
-        };
-        
-        // --- Mock Translation Data ---
-        // Since we cannot call external APIs, this simulates translation for demonstration purposes.
-        const TRANSLATION_MAPPING = {
-            // English input: "Hello, this is a powerful demonstration of the text to speech engine."
-            'hi-IN': 'नमस्ते, यह टेक्स्ट टू स्पीच इंजन का एक शक्तिशाली प्रदर्शन है।',
-            'ja-JP': 'こんにちは、これはテキスト読み上げエンジンの強力なデモンストレーションです。',
-            'es-ES': 'Hola, esta es una poderosa demostración del motor de texto a voz.',
-            'fr-FR': 'Bonjour, ceci est une puissante démonstration du moteur de synthèse vocale.',
-            'en-US': 'Hello, this is a powerful demonstration of the text to speech engine.',
-            // Fallback for languages not listed above
-            'default': 'Translation unavailable for this language in demo mode.',
-        };
+  <!-- Main -->
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+    <!-- Left: Text & Controls -->
+    <section class="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 gap-4 lg:gap-6 overflow-y-auto pb-24 lg:pb-8">
 
+      <!-- Text Input + PDF Upload -->
+      <div class="glass rounded-2xl p-3 sm:p-4 lg:p-5 flex flex-col min-h-[260px] shadow-2xl relative overflow-hidden">
+        <!-- Gradient accent -->
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(56,189,248,0.12),transparent_55%),radial-gradient(circle_at_100%_0%,rgba(129,140,248,0.16),transparent_55%)] opacity-70 mix-blend-screen"></div>
 
-        // --- Functions ---
-        
-        // Mock translation function
-        function translateText(text, targetLang) {
-            const normalizedText = text.toLowerCase().trim();
-            // Simple check to use a predefined string if the input text matches the placeholder text
-            if (normalizedText.includes('text to speech engine') || normalizedText.includes('type or paste')) {
-                return TRANSLATION_MAPPING[targetLang] || TRANSLATION_MAPPING['default'];
-            }
-            // For any other text, we can't provide a real translation, so we use the original text.
-            return text;
+        <!-- Top bar -->
+        <div class="relative flex items-center justify-between gap-2 mb-3 sm:mb-4">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-900/70 border border-slate-600/60 text-[10px] sm:text-xs text-slate-300">
+              <i class="ph ph-text-aa text-xs text-cyan-300"></i>
+              Script Editor
+            </span>
+            <span class="flex items-center gap-1 text-[10px] text-slate-400">
+              <i class="ph ph-magic-wand"></i> Paste, type or import from PDF
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- PDF Upload -->
+            <input type="file" id="pdfInput" accept="application/pdf" class="hidden" />
+            <button id="pdfBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-500/70 text-[10px] sm:text-xs text-slate-200 hover:bg-slate-800 hover:border-cyan-400/80 hover:text-cyan-200 transition-all shadow-sm">
+              <i class="ph ph-file-pdf text-sm text-rose-300"></i>
+              <span class="hidden sm:inline">Import PDF</span>
+              <span class="sm:hidden">PDF</span>
+            </button>
+
+            <!-- Copy -->
+            <button onclick="copyText()" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-950/60 border border-slate-600/60 text-slate-300 hover:bg-slate-900 hover:text-white transition-all">
+              <i class="ph ph-copy-simple text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea -->
+        <div class="relative flex-1 min-h-[150px] sm:min-h-[200px]">
+          <textarea
+            id="textInput"
+            class="relative z-10 w-full h-full bg-transparent border border-slate-700/60 focus:border-cyan-400/70 rounded-xl px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-10 text-[13px] sm:text-sm lg:text-base text-slate-100 resize-none focus:outline-none placeholder:text-slate-500/80 leading-relaxed shadow-inner shadow-black/60 transition-all"
+            placeholder="Type or paste your English script here, or use the PDF button to import content. Then choose a target language voice, adjust tone, and tap Speak."
+          ></textarea>
+
+          <!-- Bottom info bar -->
+          <div class="absolute inset-x-2 bottom-2 flex items-center justify-between text-[10px] sm:text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1">
+              <i class="ph ph-text-t text-xs"></i>
+              <span id="charCount">0 characters</span>
+            </span>
+            <button onclick="clearText()" class="text-rose-300/80 hover:text-rose-200 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="glass-soft rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl border border-slate-700/70 space-y-5 sm:space-y-6">
+
+        <!-- Modes -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] sm:text-xs font-semibold text-cyan-300 uppercase tracking-[0.2em]">Voice Modes</label>
+            <span class="text-[10px] text-slate-400 flex items-center gap-1">
+              <i class="ph ph-info text-xs"></i>
+              Tap to auto-tune pitch & speed
+            </span>
+          </div>
+          <div id="modeContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Main Controls Grid -->
+        <div class="border-t border-slate-700/70 pt-4 sm:pt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7 gap-4 sm:gap-5 items-end">
+
+          <!-- Target Language -->
+          <div class="col-span-1 sm:col-span-2 flex flex-col gap-1.5">
+            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Target Language</label>
+            <div class="relative">
+              <select
+                id="targetLanguage"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2.5 px-3 pr-8 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80 appearance-none"
+              >
+                <option value="en-US">English (Default)</option>
+                <option value="hi-IN">Hindi</option>
+                <option value="ja-JP">Japanese</option>
+                <option value="es-ES">Spanish</option>
+                <option value="fr-FR">French</option>
+              </select>
+              <i class="ph ph-translate absolute right-2.5 top-2.5 text-slate-400/80 text-base pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Voice -->
+          <div class="col-span-1 sm:col-span-2 md:col-span-2 flex flex-col gap-1.5">
+            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Voice Model</label>
+            <div class="relative">
+              <select
+                id="voiceSelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2.5 px-3 pr-8 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80 appearance-none"
+              >
+                <option>Loading voices...</option>
+              </select>
+              <i class="ph ph-caret-down absolute right-2.5 top-2.5 text-slate-400/80 text-base pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Volume -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Volume</label>
+              <span id="volumeValue" class="text-[11px] text-cyan-300 font-mono">1.0</span>
+            </div>
+            <input id="volume" type="range" min="0" max="1" value="1" step="0.1" />
+          </div>
+
+          <!-- Speed -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Speed</label>
+              <span id="rateValue" class="text-[11px] text-cyan-300 font-mono">1.0x</span>
+            </div>
+            <input id="rate" type="range" min="0.5" max="2" value="1" step="0.05" />
+          </div>
+
+          <!-- Pitch -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Pitch</label>
+              <span id="pitchValue" class="text-[11px] text-cyan-300 font-mono">1.0</span>
+            </div>
+            <input id="pitch" type="range" min="0.5" max="2" value="1" step="0.05" />
+          </div>
+
+          <!-- Speak / Stop -->
+          <div class="col-span-1 sm:col-span-2 md:col-span-1 flex items-center gap-2">
+            <button
+              id="playBtn"
+              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-sky-500 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 shadow-lg shadow-emerald-500/40 hover:shadow-cyan-400/50 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+            >
+              <i class="ph ph-play-circle text-lg sm:text-xl"></i>
+              <span>Speak</span>
+            </button>
+            <button
+              id="stopBtn"
+              class="inline-flex items-center justify-center rounded-xl bg-slate-950/70 border border-slate-600/80 text-slate-200 hover:bg-rose-600/20 hover:text-rose-200 hover:border-rose-400/70 p-2.5 text-lg transition-all"
+              title="Stop"
+            >
+              <i class="ph ph-stop-circle"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Advanced Voice Lab -->
+        <div class="mt-4 sm:mt-5 border-t border-slate-700/70 pt-4 sm:pt-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-col">
+              <span class="text-[10px] sm:text-xs font-semibold text-cyan-300 uppercase tracking-[0.2em]">
+                Advanced Voice Lab
+              </span>
+              <span class="text-[10px] text-slate-400">
+                Fine-tune emotion, pauses, character dialogue and space.
+              </span>
+            </div>
+            <button
+              id="advancedResetBtn"
+              class="text-[10px] text-slate-400 hover:text-slate-100 border border-slate-600/70 hover:border-cyan-400/70 rounded-full px-2.5 py-1 flex items-center gap-1 transition-all"
+            >
+              <i class="ph ph-arrow-counter-clockwise text-xs"></i> Reset
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <!-- Emphasis -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Emphasis / Emotion</label>
+              <select
+                id="emphasisSelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
+              >
+                <option value="normal">Normal</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="extreme">Extreme</option>
+              </select>
+            </div>
+
+            <!-- Pauses -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Sentence Pauses</label>
+              <select
+                id="pauseSelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
+              >
+                <option value="none">Auto</option>
+                <option value="short">Short</option>
+                <option value="medium">Medium</option>
+                <option value="long">Dramatic</option>
+              </select>
+            </div>
+
+            <!-- Word spacing -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Word Spacing</label>
+              <select
+                id="spacingSelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
+              >
+                <option value="normal">Normal</option>
+                <option value="slight">Slightly spaced</option>
+                <option value="wide">Wide spaced</option>
+              </select>
+            </div>
+
+            <!-- Clarity -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Voice Clarity</label>
+              <select
+                id="claritySelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
+              >
+                <option value="normal">Natural</option>
+                <option value="soft">Soft</option>
+                <option value="clear">Clear</option>
+                <option value="sharp">Sharp</option>
+                <option value="broadcast">Broadcast</option>
+              </select>
+            </div>
+
+            <!-- Echo -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Echo / Space</label>
+              <select
+                id="echoSelect"
+                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
+              >
+                <option value="off">Off</option>
+                <option value="small">Small Room</option>
+                <option value="hall">Hall Reverb</option>
+                <option value="deep">Deep Echo</option>
+              </select>
+            </div>
+
+            <!-- Expressive toggles -->
+            <div class="flex flex-col gap-1.5">
+              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Expressive Modes</label>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  id="dialogueToggle"
+                  type="button"
+                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
+                >
+                  Dialogue
+                </button>
+                <button
+                  id="whisperToggle"
+                  type="button"
+                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
+                >
+                  Whisper
+                </button>
+                <button
+                  id="shoutToggle"
+                  type="button"
+                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
+                >
+                  Shout
+                </button>
+                <button
+                  id="breathToggle"
+                  type="button"
+                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
+                >
+                  Auto-breath
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">
+              SSML-like Hints (optional)
+            </label>
+            <textarea
+              id="ssmlHints"
+              class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 min-h-[48px] placeholder:text-slate-500/80 focus:outline-none focus:border-cyan-400/80"
+              placeholder='Example: &lt;break time="400ms"/&gt; or &lt;emphasis level="strong"&gt;Very important&lt;/emphasis&gt;'
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Visualizer & History (drawer on mobile) -->
+    <aside
+      id="sidePanel"
+      class="glass-soft lg:glass-soft w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-700/70 flex flex-col fixed lg:relative inset-x-0 bottom-0 max-h-[80vh] lg:max-h-none translate-y-full lg:translate-y-0 transition-transform duration-300 ease-out z-30 lg:z-10 shadow-2xl lg:shadow-none backdrop-blur-xl lg:backdrop-blur-none"
+    >
+      <!-- Visualizer -->
+      <div class="relative h-40 sm:h-48 bg-gradient-to-b from-slate-950/80 via-slate-900/80 to-transparent overflow-hidden border-b border-slate-700/70">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(45,212,191,0.3),transparent_55%),radial-gradient(circle_at_100%_0%,rgba(129,140,248,0.35),transparent_55%)] animate-gradient-move bg-[length:180%_180%] opacity-80 mix-blend-screen"></div>
+        <div class="absolute top-2.5 left-3 sm:left-4 text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-[0.25em] flex items-center gap-1.5">
+          <i class="ph ph-wave-sine text-sky-300"></i> Audio Visualizer
+        </div>
+        <canvas id="visualizer" class="relative z-10 w-full h-full rounded-lg opacity-80"></canvas>
+        <div
+          id="statusBadge"
+          class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/70 border border-slate-600/80 text-[10px] sm:text-xs text-slate-200 backdrop-blur-md shadow-lg"
+        >
+          <div id="statusDot" class="w-2 h-2 rounded-full bg-slate-500/80"></div>
+          <span id="statusText">Ready</span>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-slate-700/70 bg-slate-900/75">
+          <h3 class="text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5">
+            <i class="ph ph-clock-clockwise text-slate-300"></i> Generation History
+          </h3>
+          <button
+            onclick="clearHistory()"
+            class="md:hidden text-[10px] text-slate-400 hover:text-slate-100 flex items-center gap-1 transition"
+          >
+            <i class="ph ph-trash text-xs"></i> Clear
+          </button>
+        </div>
+        <div id="historyList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
+          <div class="text-center mt-6 sm:mt-10 text-slate-500 text-[11px]">
+            No history yet. Generate audio to see your previous scripts here.
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Drawer toggle (mobile) -->
+  <button
+    id="drawerToggleBtn"
+    class="fixed right-4 bottom-4 lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950/90 border border-slate-600/80 text-[11px] text-slate-100 shadow-xl shadow-black/60 backdrop-blur-md z-40"
+  >
+    <i class="ph ph-waveform text-base text-sky-300"></i>
+    <span>Audio & History</span>
+    <i id="drawerToggleIcon" class="ph ph-caret-up text-xs"></i>
+  </button>
+
+  <!-- Toast -->
+  <div
+    id="toast"
+    class="fixed bottom-5 right-4 sm:right-6 bg-slate-950/90 text-slate-100 px-3.5 sm:px-4 py-2 rounded-xl border border-slate-700/70 shadow-2xl transform translate-y-10 opacity-0 transition-all duration-300 z-50 text-[11px] sm:text-xs flex items-center gap-2"
+  >
+    <i class="ph ph-check-circle text-emerald-400 text-lg"></i>
+    <span id="toastMsg">Action</span>
+  </div>
+
+  <script>
+    // PDF.js worker
+    if (window["pdfjsLib"]) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const synth = window.speechSynthesis;
+    let voices = [];
+    let currentMode = "Standard";
+    let animationId;
+    let isDrawerOpen = false;
+
+    const textInput = document.getElementById("textInput");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const targetLanguage = document.getElementById("targetLanguage");
+    const rateInput = document.getElementById("rate");
+    const pitchInput = document.getElementById("pitch");
+    const volumeInput = document.getElementById("volume");
+    const rateValue = document.getElementById("rateValue");
+    const pitchValue = document.getElementById("pitchValue");
+    const volumeValue = document.getElementById("volumeValue");
+    const playBtn = document.getElementById("playBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const charCount = document.getElementById("charCount");
+    const historyList = document.getElementById("historyList");
+    const modeContainer = document.getElementById("modeContainer");
+    const canvas = document.getElementById("visualizer");
+    const ctx = canvas.getContext("2d");
+    const sidePanel = document.getElementById("sidePanel");
+    const drawerToggleBtn = document.getElementById("drawerToggleBtn");
+    const drawerToggleIcon = document.getElementById("drawerToggleIcon");
+    const pdfInput = document.getElementById("pdfInput");
+    const pdfBtn = document.getElementById("pdfBtn");
+
+    // Advanced elements
+    const emphasisSelect = document.getElementById("emphasisSelect");
+    const pauseSelect = document.getElementById("pauseSelect");
+    const spacingSelect = document.getElementById("spacingSelect");
+    const claritySelect = document.getElementById("claritySelect");
+    const echoSelect = document.getElementById("echoSelect");
+    const dialogueToggle = document.getElementById("dialogueToggle");
+    const whisperToggle = document.getElementById("whisperToggle");
+    const shoutToggle = document.getElementById("shoutToggle");
+    const breathToggle = document.getElementById("breathToggle");
+    const ssmlHints = document.getElementById("ssmlHints");
+    const advancedResetBtn = document.getElementById("advancedResetBtn");
+
+    const MODES = {
+      Standard: { pitch: 1.0, rate: 1.0, volume: 1.0, icon: "ph-user" },
+      Professional: { pitch: 0.9, rate: 0.95, volume: 1.0, icon: "ph-briefcase" },
+      Storyteller: { pitch: 1.1, rate: 0.85, volume: 0.95, icon: "ph-book-open" },
+      Energetic: { pitch: 1.2, rate: 1.15, volume: 1.0, icon: "ph-lightning" },
+      Calm: { pitch: 0.85, rate: 0.8, volume: 0.85, icon: "ph-coffee" },
+      Robot: { pitch: 0.6, rate: 0.9, volume: 1.0, icon: "ph-robot" },
+    };
+
+    const advancedSettings = {
+      emphasis: "normal",
+      pause: "none",
+      spacing: "normal",
+      clarity: "normal",
+      echo: "off",
+      dialogue: false,
+      whisper: false,
+      shout: false,
+      breathing: false,
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMsg");
+      toastMsg.textContent = msg;
+      toast.classList.remove("translate-y-10", "opacity-0");
+      setTimeout(() => {
+        toast.classList.add("translate-y-10", "opacity-0");
+      }, 2600);
+    }
+
+    function updateCharCount() {
+      charCount.textContent = textInput.value.length + " characters";
+    }
+
+    function initModes() {
+      modeContainer.innerHTML = "";
+      Object.entries(MODES).forEach(([key, cfg]) => {
+        const btn = document.createElement("button");
+        btn.className =
+          "mode-btn flex flex-col items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700/70 bg-slate-950/70 hover:bg-slate-900/80 hover:border-cyan-400/60 text-[11px] sm:text-xs text-slate-200 transition-all min-h-[54px]";
+        if (key === "Standard") btn.classList.add("active");
+        btn.innerHTML = `<i class="ph ${cfg.icon} text-lg"></i><span>${key}</span>`;
+        btn.onclick = () => applyMode(key, btn);
+        modeContainer.appendChild(btn);
+      });
+    }
+
+    function applyMode(modeKey, btn) {
+      currentMode = modeKey;
+      const cfg = MODES[modeKey];
+      rateInput.value = cfg.rate;
+      pitchInput.value = cfg.pitch;
+      volumeInput.value = cfg.volume;
+      rateValue.textContent = cfg.rate.toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "x";
+      pitchValue.textContent = cfg.pitch.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+      volumeValue.textContent = cfg.volume.toFixed(1);
+
+      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      showToast("Mode: " + modeKey);
+    }
+
+    function getVoiceForLanguage(langCode) {
+      const premium = voices.find(
+        (v) =>
+          v.lang.startsWith(langCode) &&
+          (v.name.includes("Google") ||
+            v.name.includes("Microsoft") ||
+            v.name.includes("Premium") ||
+            v.name.includes("Natural") ||
+            v.name.includes("Neural") ||
+            v.name.includes("Enhanced"))
+      );
+      if (premium) return premium;
+      const standard = voices.find((v) => v.lang.startsWith(langCode));
+      if (standard) return standard;
+      return voices.find((v) => v.lang.startsWith("en-US")) || voices[0];
+    }
+
+    function getAltVoice(langCode, base) {
+      if (!voices.length) return base;
+      const sameLang = voices.filter((v) => v.lang.startsWith(langCode));
+      const alt = sameLang.find((v) => v.name !== base?.name);
+      return alt || base || voices[0];
+    }
+
+    function populateVoices() {
+      voices = synth.getVoices().sort((a, b) => a.name.localeCompare(b.name));
+      voiceSelect.innerHTML = "";
+
+      if (!voices.length) {
+        voiceSelect.innerHTML = "<option>No voices available</option>";
+        return;
+      }
+
+      const premiumVoices = voices.filter((v) =>
+        /(Google|Microsoft|Premium|Natural|Neural|Enhanced)/i.test(v.name)
+      );
+      const otherVoices = voices.filter((v) => !premiumVoices.includes(v));
+
+      const createOption = (v) => {
+        const opt = document.createElement("option");
+        opt.textContent = `${v.name} (${v.lang})`;
+        opt.setAttribute("data-name", v.name);
+        opt.setAttribute("data-lang", v.lang);
+        return opt;
+      };
+
+      if (premiumVoices.length) {
+        const og = document.createElement("optgroup");
+        og.label = "Premium / Natural Voices";
+        premiumVoices.forEach((v) => og.appendChild(createOption(v)));
+        voiceSelect.appendChild(og);
+      }
+
+      const og2 = document.createElement("optgroup");
+      og2.label = "System Voices";
+      otherVoices.forEach((v) => og2.appendChild(createOption(v)));
+      voiceSelect.appendChild(og2);
+
+      const saved = localStorage.getItem("selectedVoice");
+      if (saved) {
+        const opts = Array.from(voiceSelect.options);
+        const match = opts.find((o) => o.getAttribute("data-name") === saved);
+        if (match) voiceSelect.value = match.value;
+      } else {
+        const def = getVoiceForLanguage("en-US");
+        if (def) {
+          const opts = Array.from(voiceSelect.options);
+          const match = opts.find((o) => o.getAttribute("data-name") === def.name);
+          if (match) voiceSelect.value = match.value;
         }
+      }
+    }
 
-        // 0. Initialize Modes UI
-        function initModes() {
-            modeContainer.innerHTML = '';
-            Object.keys(MODES).forEach(modeKey => {
-                const mode = MODES[modeKey];
-                const btn = document.createElement('button');
-                btn.className = `mode-btn px-3 py-2 rounded-lg border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-medium text-white/70 transition-all flex flex-col items-center gap-1 ${modeKey === 'Standard' ? 'active' : ''}`;
-                btn.innerHTML = `<i class="ph ${mode.icon} text-lg"></i><span>${modeKey}</span>`;
-                
-                btn.onclick = () => applyMode(modeKey, btn);
-                modeContainer.appendChild(btn);
-            });
-        }
+    populateVoices();
+    if (typeof speechSynthesis !== "undefined") {
+      speechSynthesis.onvoiceschanged = populateVoices;
+    }
 
-        function applyMode(modeKey, btnElement) {
-            currentMode = modeKey;
-            const settings = MODES[modeKey];
-            
-            // Update inputs
-            rateInput.value = settings.rate;
-            pitchInput.value = settings.pitch;
-            volumeInput.value = settings.volume;
-            
-            // Update display text
-            rateValue.textContent = settings.rate + 'x';
-            pitchValue.textContent = settings.pitch;
-            volumeValue.textContent = settings.volume.toFixed(1);
+    function updateStatus(isSpeaking) {
+      const badge = document.getElementById("statusBadge");
+      const dot = document.getElementById("statusDot");
+      const text = document.getElementById("statusText");
+      if (isSpeaking) {
+        dot.classList.remove("bg-slate-500/80");
+        dot.classList.add("bg-emerald-400", "animate-pulse");
+        text.textContent = "Speaking...";
+        badge.classList.add("border-emerald-400/70", "bg-emerald-500/20");
+      } else {
+        dot.classList.remove("bg-emerald-400", "animate-pulse");
+        dot.classList.add("bg-slate-500/80");
+        text.textContent = "Ready";
+        badge.classList.remove("border-emerald-400/70", "bg-emerald-500/20");
+      }
+    }
 
-            // Update UI styling
-            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-            if(btnElement) {
-                btnElement.classList.add('active');
-            } else {
-                // Find button by text if not passed directly (rare case)
-                Array.from(modeContainer.children).find(b => b.innerText.includes(modeKey))?.classList.add('active');
-            }
-            
-            showToast(`Mode set to: ${modeKey}`);
-        }
-        
-        // Helper function to find a suitable voice for a given language code
-        function getVoiceForLanguage(langCode) {
-            // 1. Try to find a premium voice for the target language
-            const premiumVoice = voices.find(v => v.lang.startsWith(langCode) && (v.name.includes('Google') || v.name.includes('Microsoft') || v.name.includes('Premium') || v.name.includes('Enhanced') || v.name.includes('Natural')));
-            if (premiumVoice) return premiumVoice;
-
-            // 2. Fallback to any voice for the target language
-            const standardVoice = voices.find(v => v.lang.startsWith(langCode));
-            if (standardVoice) return standardVoice;
-
-            // 3. Fallback to the first English voice if nothing else is found (shouldn't happen if lang is en-US)
-            return voices.find(v => v.lang.startsWith('en-US'));
-        }
-
-        // 1. Initialize & Populate Voices
-        function populateVoices() {
-            voices = synth.getVoices().sort((a, b) => {
-                const aname = a.name.toUpperCase();
-                const bname = b.name.toUpperCase();
-                if (aname < bname) return -1;
-                else if (aname == bname) return 0;
-                return +1;
-            });
-
-            voiceSelect.innerHTML = '';
-            
-            // Group voices for better UX - Prioritize Google/Microsoft/Premium
-            const premiumVoices = voices.filter(v => 
-                v.name.includes('Google') || 
-                v.name.includes('Microsoft') || 
-                v.name.includes('Premium') ||
-                v.name.includes('Enhanced') || 
-                v.name.includes('Natural')
-            );
-            
-            const otherVoices = voices.filter(v => 
-                !v.name.includes('Google') && 
-                !v.name.includes('Microsoft') && 
-                !v.name.includes('Premium') &&
-                !v.name.includes('Enhanced') && 
-                !v.name.includes('Natural')
-            );
-
-            const createOption = (voice) => {
-                const option = document.createElement('option');
-                option.textContent = `${voice.name} (${voice.lang})`;
-                option.setAttribute('data-lang', voice.lang);
-                option.setAttribute('data-name', voice.name);
-                return option;
-            };
-
-            // Add Premium voices first (they usually sound better)
-            if(premiumVoices.length > 0) {
-                const grp = document.createElement('optgroup');
-                grp.label = "Premium / High Quality AI";
-                premiumVoices.forEach(voice => grp.appendChild(createOption(voice)));
-                voiceSelect.appendChild(grp);
-            }
-
-            // Add Standard voices
-            const grp2 = document.createElement('optgroup');
-            grp2.label = "Standard System Voices";
-            otherVoices.forEach(voice => grp2.appendChild(createOption(voice)));
-            voiceSelect.appendChild(grp2);
-
-            // Load saved voice preference
-            const savedVoice = localStorage.getItem('selectedVoice');
-            if(savedVoice) {
-                const options = Array.from(voiceSelect.options);
-                const optionToSelect = options.find(item => item.getAttribute('data-name') === savedVoice);
-                if(optionToSelect) voiceSelect.value = optionToSelect.value;
-            } else {
-                // If no saved voice, try to select a US English voice
-                const defaultVoice = getVoiceForLanguage('en-US');
-                if (defaultVoice) {
-                    const options = Array.from(voiceSelect.options);
-                    const optionToSelect = options.find(item => item.getAttribute('data-name') === defaultVoice.name);
-                    if(optionToSelect) voiceSelect.value = optionToSelect.value;
-                }
-            }
-        }
-
-        populateVoices();
-        if (speechSynthesis.onvoiceschanged !== undefined) {
-            speechSynthesis.onvoiceschanged = populateVoices;
-        }
-
-        // 2. Speak Logic
-        function speak() {
-            if (synth.speaking) {
-                console.error('speechSynthesis.speaking');
-                return;
-            }
-
-            const rawText = textInput.value;
-            if (rawText === '') {
-                showToast('Please enter some text first', 'error');
-                return;
-            }
-
-            // Get target language and translated text
-            const targetLangCode = targetLanguage.value;
-            const translatedText = translateText(rawText, targetLangCode);
-            
-            // Update UI State
-            updateStatus(true);
-            playBtn.innerHTML = '<i class="ph ph-spinner animate-spin text-xl"></i> Processing';
-            
-            const speakText = new SpeechSynthesisUtterance(translatedText);
-            
-            // Event: Error
-            speakText.onerror = e => {
-                console.error('Speech synthesis error:', e);
-                showToast('Speech error. Check console.', 'error');
-                updateStatus(false);
-                playBtn.innerHTML = '<i class="ph ph-play-circle text-xl"></i> Speak';
-            };
-
-            // Event: End
-            speakText.onend = e => {
-                console.log('Done speaking');
-                updateStatus(false);
-                playBtn.innerHTML = '<i class="ph ph-play-circle text-xl"></i> Speak';
-                addToHistory(rawText, currentMode, targetLangCode);
-            };
-
-            // Apply Settings
-            const selectedVoiceName = voiceSelect.selectedOptions[0]?.getAttribute('data-name');
-            let selectedVoice = voices.find(voice => voice.name === selectedVoiceName);
-
-            // If the selected voice doesn't match the language, find a matching voice
-            if (!selectedVoice || !selectedVoice.lang.startsWith(targetLangCode)) {
-                 selectedVoice = getVoiceForLanguage(targetLangCode);
-                 // If we auto-select, update the dropdown visually
-                 if (selectedVoice) {
-                    const options = Array.from(voiceSelect.options);
-                    const optionToSelect = options.find(item => item.getAttribute('data-name') === selectedVoice.name);
-                    if(optionToSelect) voiceSelect.value = optionToSelect.value;
-                 }
-            }
-            
-            speakText.voice = selectedVoice;
-            speakText.pitch = parseFloat(pitchInput.value);
-            speakText.rate = parseFloat(rateInput.value);
-            speakText.volume = parseFloat(volumeInput.value);
-
-            // Save Preference
-            localStorage.setItem('selectedVoice', selectedVoice.name);
-
-            // Speak
-            synth.speak(speakText);
-            
-            // Start Visualizer
-            visualize();
-        }
-
-        // 3. Visualization Logic
-        function visualize() {
-            if(!synth.speaking) {
-                cancelAnimationFrame(animationId);
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                // Draw idle line
-                ctx.beginPath();
-                ctx.moveTo(0, canvas.height/2);
-                ctx.lineTo(canvas.width, canvas.height/2);
-                ctx.strokeStyle = "rgba(255,255,255,0.1)";
-                ctx.stroke();
-                return;
-            }
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            // Create fake waveform bars since we can't extract audio data from speechSynthesis easily
-            const bars = 50;
-            const barWidth = canvas.width / bars;
-            
-            for(let i=0; i<bars; i++) {
-                // Dynamic height based on "random" but smoothed to look real
-                const barHeight = Math.random() * canvas.height * 0.8;
-                const x = i * barWidth;
-                const y = (canvas.height - barHeight) / 2;
-                
-                const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-                gradient.addColorStop(0, '#2dd4bf'); // teal
-                gradient.addColorStop(1, '#8b5cf6'); // violet
-
-                ctx.fillStyle = gradient;
-                
-                // Smooth edges
-                ctx.beginPath();
-                ctx.roundRect(x + 2, y, barWidth - 4, barHeight, 5);
-                ctx.fill();
-            }
-
-            animationId = requestAnimationFrame(visualize);
-        }
-
-        // 4. History Management
-        function addToHistory(text, mode, lang) {
-            let history = JSON.parse(localStorage.getItem('voiceHistory')) || [];
-            
-            const newItem = {
-                text: text,
-                mode: mode,
-                lang: lang,
-                time: new Date().toLocaleTimeString(),
-                date: new Date().toLocaleDateString()
-            };
-
-            history.unshift(newItem);
-            if(history.length > 20) history.pop(); // Keep last 20
-
-            localStorage.setItem('voiceHistory', JSON.stringify(history));
-            renderHistory();
-        }
-
-        function renderHistory() {
-            let history = JSON.parse(localStorage.getItem('voiceHistory')) || [];
-            historyList.innerHTML = '';
-
-            if(history.length === 0) {
-                historyList.innerHTML = '<div class="text-center mt-10 text-white/20 text-xs">No history yet.</div>';
-                return;
-            }
-
-            history.forEach((item, index) => {
-                const div = document.createElement('div');
-                div.className = 'group p-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 transition-all cursor-pointer flex flex-col gap-2';
-                div.onclick = () => {
-                    textInput.value = item.text;
-                    targetLanguage.value = item.lang;
-                    updateCharCount();
-                    showToast('Text loaded from history');
-                };
-                
-                const modeLabel = item.mode ? `<span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 text-[10px] ml-2 border border-teal-500/20">${item.mode}</span>` : '';
-                const langLabel = item.lang ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[10px] border border-blue-500/20">${item.lang.split('-')[0].toUpperCase()}</span>` : '';
-
-                div.innerHTML = `
-                    <div class="flex justify-between items-start">
-                        <p class="text-white/80 text-xs line-clamp-2 font-light">${item.text}</p>
-                    </div>
-                    <div class="flex justify-between items-center mt-1">
-                        <div class="flex items-center gap-1">
-                            ${langLabel}
-                            ${modeLabel}
-                            <span class="text-[10px] text-white/30 ml-2">${item.time}</span>
-                        </div>
-                        <button class="opacity-0 group-hover:opacity-100 text-teal-400 hover:text-teal-300 transition-opacity" title="Re-use text and settings">
-                            <i class="ph ph-arrow-counter-clockwise"></i>
-                        </button>
-                    </div>
-                `;
-                historyList.appendChild(div);
-            });
-        }
-
-        function clearHistory() {
-            localStorage.removeItem('voiceHistory');
-            renderHistory();
-            showToast('History cleared');
-        }
-
-        // 5. Utilities
-        function updateStatus(isSpeaking) {
-            const badge = document.getElementById('statusBadge');
-            const dot = document.getElementById('statusDot');
-            const text = document.getElementById('statusText');
-
-            if(isSpeaking) {
-                badge.classList.add('border-teal-500/30', 'bg-teal-500/10');
-                dot.classList.remove('bg-white/20');
-                dot.classList.add('bg-teal-400', 'animate-pulse');
-                text.textContent = "Speaking...";
-                text.classList.add('text-teal-200');
-            } else {
-                badge.classList.remove('border-teal-500/30', 'bg-teal-500/10');
-                dot.classList.add('bg-white/20');
-                dot.classList.remove('bg-teal-400', 'animate-pulse');
-                text.textContent = "Ready";
-                text.classList.remove('text-teal-200');
-            }
-        }
-
-        function showToast(msg, type = 'success') {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toastMsg');
-            
-            toastMsg.textContent = msg;
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-
-        function updateCharCount() {
-            charCount.textContent = `${textInput.value.length} characters`;
-        }
-
-        function copyText() {
-            if(textInput.value) {
-                // document.execCommand('copy') is the reliable clipboard solution in iFrames.
-                const textarea = document.createElement('textarea');
-                textarea.value = textInput.value;
-                document.body.appendChild(textarea);
-                textarea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textarea);
-                showToast('Copied to clipboard');
-            }
-        }
-
-        function clearText() {
-            textInput.value = '';
-            updateCharCount();
-            textInput.focus();
-        }
-
-        // --- Event Listeners ---
-        playBtn.addEventListener('click', e => {
-            e.preventDefault();
-            speak();
-        });
-
-        stopBtn.addEventListener('click', () => {
-            synth.cancel();
-            updateStatus(false);
-            playBtn.innerHTML = '<i class="ph ph-play-circle text-xl"></i> Speak';
-        });
-
-        rateInput.addEventListener('input', e => rateValue.textContent = e.target.value + 'x');
-        pitchInput.addEventListener('input', e => pitchValue.textContent = e.target.value);
-        volumeInput.addEventListener('input', e => volumeValue.textContent = parseFloat(e.target.value).toFixed(1));
-
-        textInput.addEventListener('input', updateCharCount);
-        
-        // When language changes, auto-select a corresponding voice model
-        targetLanguage.addEventListener('change', () => {
-            const langCode = targetLanguage.value;
-            const newVoice = getVoiceForLanguage(langCode);
-            if (newVoice) {
-                const options = Array.from(voiceSelect.options);
-                const optionToSelect = options.find(item => item.getAttribute('data-name') === newVoice.name);
-                if(optionToSelect) voiceSelect.value = optionToSelect.value;
-            }
-            showToast(`Auto-selected best voice for ${langCode.split('-')[0].toUpperCase()}`);
-        });
-
-        window.addEventListener('resize', () => {
-            canvas.width = canvas.parentElement.offsetWidth;
-            canvas.height = canvas.parentElement.offsetHeight;
-            if(!synth.speaking) {
-                 // Draw idle line again on resize
-                ctx.beginPath();
-                ctx.moveTo(0, canvas.height/2);
-                ctx.lineTo(canvas.width, canvas.height/2);
-                ctx.strokeStyle = "rgba(255,255,255,0.1)";
-                ctx.stroke();
-            }
-        });
-
-        // Initialize
-        initModes();
-        renderHistory();
-        
-        // Draw initial idle line
+    function visualize() {
+      if (!synth.speaking) {
+        cancelAnimationFrame(animationId);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
         ctx.beginPath();
-        ctx.moveTo(0, canvas.height/2);
-        ctx.lineTo(canvas.width, canvas.height/2);
-        ctx.strokeStyle = "rgba(255,255,255,0.1)";
+        ctx.moveTo(0, canvas.height / 2);
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.strokeStyle = "rgba(148,163,184,0.4)";
         ctx.stroke();
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const bars = 50;
+      const barWidth = canvas.width / bars;
+      for (let i = 0; i < bars; i++) {
+        const barHeight =
+          (Math.sin(Date.now() / 300 + i * 0.4) + 1.5) * (canvas.height / 5) +
+          Math.random() * (canvas.height / 5);
+        const x = i * barWidth;
+        const y = (canvas.height - barHeight) / 2;
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, "#22d3ee");
+        grad.addColorStop(0.4, "#34d399");
+        grad.addColorStop(1, "#818cf8");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(x + 2, y, barWidth - 4, barHeight, 6);
+        } else {
+          ctx.rect(x + 2, y, barWidth - 4, barHeight);
+        }
+        ctx.fill();
+      }
+      animationId = requestAnimationFrame(visualize);
+    }
 
-    </script>
+    function addToHistory(text, mode, lang) {
+      const key = "voiceHistory";
+      let history = JSON.parse(localStorage.getItem(key) || "[]");
+      const item = {
+        text,
+        mode,
+        lang,
+        time: new Date().toLocaleTimeString(),
+      };
+      history.unshift(item);
+      if (history.length > 20) history.pop();
+      localStorage.setItem(key, JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const key = "voiceHistory";
+      const history = JSON.parse(localStorage.getItem(key) || "[]");
+      historyList.innerHTML = "";
+      if (!history.length) {
+        historyList.innerHTML =
+          '<div class="text-center mt-6 sm:mt-10 text-slate-500 text-[11px]">No history yet. Generate audio to see your previous scripts here.</div>';
+        return;
+      }
+      history.forEach((item) => {
+        const div = document.createElement("div");
+        div.className =
+          "group p-3 rounded-xl bg-slate-950/60 hover:bg-slate-900/80 border border-slate-700/80 hover:border-cyan-400/70 transition-all cursor-pointer flex flex-col gap-2";
+        div.onclick = () => {
+          textInput.value = item.text;
+          targetLanguage.value = item.lang;
+          updateCharCount();
+          showToast("Loaded text from history");
+        };
+        const langLabel = item.lang
+          ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-200 text-[10px]">${item.lang
+              .split("-")[0]
+              .toUpperCase()}</span>`
+          : "";
+        const modeLabel = item.mode
+          ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px]">${item.mode}</span>`
+          : "";
+        div.innerHTML = `
+          <p class="text-slate-100 text-[11px] sm:text-xs line-clamp-2 font-light">${item.text}</p>
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              ${langLabel}
+              ${modeLabel}
+              <span class="text-[9px] text-slate-500 ml-1">${item.time}</span>
+            </div>
+            <i class="ph ph-arrow-counter-clockwise text-slate-400 group-hover:text-cyan-300 text-sm"></i>
+          </div>
+        `;
+        historyList.appendChild(div);
+      });
+    }
+
+    function clearHistory() {
+      localStorage.removeItem("voiceHistory");
+      renderHistory();
+      showToast("History cleared");
+    }
+
+    function copyText() {
+      if (!textInput.value) return;
+      const ta = document.createElement("textarea");
+      ta.value = textInput.value;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Copied to clipboard");
+    }
+
+    function clearText() {
+      textInput.value = "";
+      updateCharCount();
+      showToast("Text cleared");
+    }
+
+    function setDrawer(open) {
+      isDrawerOpen = open;
+      if (open) {
+        sidePanel.classList.remove("translate-y-full");
+        sidePanel.classList.add("translate-y-0");
+        drawerToggleIcon.classList.remove("ph-caret-up");
+        drawerToggleIcon.classList.add("ph-caret-down");
+      } else {
+        sidePanel.classList.add("translate-y-full");
+        sidePanel.classList.remove("translate-y-0");
+        drawerToggleIcon.classList.add("ph-caret-up");
+        drawerToggleIcon.classList.remove("ph-caret-down");
+      }
+    }
+
+    function applyAdvancedTextTransforms(rawText) {
+      let text = rawText;
+
+      // SSML-like hints
+      if (ssmlHints && ssmlHints.value.trim()) {
+        text = text.replace(/<break[^>]*>/gi, ", ");
+        text = text.replace(/<emphasis[^>]*>(.*?)<\/emphasis>/gi, "$1!");
+      }
+
+      // Sentence pauses
+      if (advancedSettings.pause !== "none") {
+        const map = {
+          short: " … ",
+          medium: " … … ",
+          long: " … … … ",
+        };
+        const pad = map[advancedSettings.pause] || " … ";
+        text = text.replace(/([.!?])\s+/g, "$1" + pad);
+      }
+
+      // Word spacing
+      if (advancedSettings.spacing === "slight") {
+        text = text.replace(/\s+/g, "  ");
+      } else if (advancedSettings.spacing === "wide") {
+        text = text.replace(/\s+/g, "   ");
+      }
+
+      // Auto-breathing: insert commas occasionally between long words
+      if (advancedSettings.breathing) {
+        text = text.replace(/(\w{5,})(\s+)(\w{5,})/g, "$1,$2$3");
+      }
+
+      return text;
+    }
+
+    function applyAdvancedVoiceTuning(basePitch, baseRate, baseVolume) {
+      let pitch = basePitch;
+      let rate = baseRate;
+      let volume = baseVolume;
+
+      // Emphasis
+      switch (advancedSettings.emphasis) {
+        case "low":
+          rate *= 0.96;
+          pitch *= 0.97;
+          break;
+        case "medium":
+          rate *= 1.03;
+          pitch *= 1.04;
+          break;
+        case "high":
+          rate *= 1.07;
+          pitch *= 1.08;
+          break;
+        case "extreme":
+          rate *= 1.12;
+          pitch *= 1.12;
+          break;
+      }
+
+      // Clarity
+      switch (advancedSettings.clarity) {
+        case "soft":
+          volume *= 0.9;
+          rate *= 0.96;
+          break;
+        case "clear":
+          rate *= 1.03;
+          break;
+        case "sharp":
+          rate *= 1.05;
+          pitch *= 1.03;
+          break;
+        case "broadcast":
+          volume *= 1.05;
+          rate *= 0.98;
+          pitch *= 0.98;
+          break;
+      }
+
+      // Whisper
+      if (advancedSettings.whisper) {
+        volume *= 0.55;
+        rate *= 0.95;
+        pitch *= 1.05;
+      }
+
+      // Shout / announcement
+      if (advancedSettings.shout) {
+        volume *= 1.2;
+        pitch *= 0.96;
+      }
+
+      // clamp ranges
+      pitch = Math.max(0.5, Math.min(2, pitch));
+      rate = Math.max(0.5, Math.min(2, rate));
+      volume = Math.max(0, Math.min(1, volume));
+
+      return { pitch, rate, volume };
+    }
+
+    function playEcho(mode, text, voice, pitch, rate, volume) {
+      if (mode === "off") return;
+      const echoUtter = new SpeechSynthesisUtterance(text);
+      if (voice) echoUtter.voice = voice;
+
+      if (mode === "small") {
+        echoUtter.pitch = pitch * 0.98;
+        echoUtter.rate = rate * 0.92;
+        echoUtter.volume = Math.min(1, volume * 0.5);
+      } else if (mode === "hall") {
+        echoUtter.pitch = pitch * 0.95;
+        echoUtter.rate = rate * 0.88;
+        echoUtter.volume = Math.min(1, volume * 0.45);
+      } else {
+        // deep
+        echoUtter.pitch = pitch * 0.9;
+        echoUtter.rate = rate * 0.82;
+        echoUtter.volume = Math.min(1, volume * 0.4);
+      }
+
+      echoUtter.onstart = () => updateStatus(true);
+      echoUtter.onend = () => updateStatus(false);
+      synth.speak(echoUtter);
+    }
+
+    function speakDialogue(text, lang, pitch, rate, volume, baseVoice) {
+      const lines = text
+        .split(/\n+/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (!lines.length) return;
+
+      const altVoice = getAltVoice(lang, baseVoice);
+      let toggle = false;
+
+      lines.forEach((line, idx) => {
+        const utter = new SpeechSynthesisUtterance(line);
+        const v = toggle ? altVoice : baseVoice;
+        if (v) utter.voice = v;
+        utter.pitch = pitch;
+        utter.rate = rate;
+        utter.volume = volume;
+        utter.lang = lang;
+
+        if (idx === 0) {
+          utter.onstart = () => {
+            updateStatus(true);
+            playBtn.innerHTML =
+              '<i class="ph ph-spinner-gap text-lg sm:text-xl animate-spin"></i><span>Speaking...</span>';
+          };
+        }
+        if (idx === lines.length - 1) {
+          utter.onend = () => {
+            updateStatus(false);
+            playBtn.innerHTML =
+              '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
+          };
+        }
+        synth.speak(utter);
+        toggle = !toggle;
+      });
+      visualize();
+    }
+
+    function speak() {
+      if (synth.speaking) return;
+      const raw = textInput.value.trim();
+      if (!raw) {
+        showToast("Please enter some text first");
+        return;
+      }
+      if (window.innerWidth < 1024 && !isDrawerOpen) setDrawer(true);
+
+      const lang = targetLanguage.value;
+      let speakTextStr = applyAdvancedTextTransforms(raw);
+
+      // base values from sliders
+      const basePitch = parseFloat(pitchInput.value);
+      const baseRate = parseFloat(rateInput.value);
+      const baseVolume = parseFloat(volumeInput.value);
+      const tuned = applyAdvancedVoiceTuning(basePitch, baseRate, baseVolume);
+
+      // Select voice
+      const selectedName = voiceSelect.selectedOptions[0]?.getAttribute("data-name");
+      let voice = voices.find((v) => v.name === selectedName);
+      if (!voice || !voice.lang.startsWith(lang)) {
+        voice = getVoiceForLanguage(lang);
+        if (voice) {
+          const opts = Array.from(voiceSelect.options);
+          const match = opts.find((o) => o.getAttribute("data-name") === voice.name);
+          if (match) voiceSelect.value = match.value;
+        }
+      }
+      if (voice) {
+        localStorage.setItem("selectedVoice", voice.name);
+      }
+
+      // Dialogue mode uses multi-utterance approach
+      if (advancedSettings.dialogue) {
+        speakDialogue(speakTextStr, lang, tuned.pitch, tuned.rate, tuned.volume, voice);
+        addToHistory(raw, currentMode + " + Dialogue", lang);
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(speakTextStr);
+      if (voice) utter.voice = voice;
+      utter.pitch = tuned.pitch;
+      utter.rate = tuned.rate;
+      utter.volume = tuned.volume;
+      utter.lang = lang;
+
+      utter.onstart = () => {
+        updateStatus(true);
+        playBtn.innerHTML =
+          '<i class="ph ph-spinner-gap text-lg sm:text-xl animate-spin"></i><span>Speaking...</span>';
+      };
+      utter.onend = () => {
+        if (advancedSettings.echo !== "off") {
+          playEcho(advancedSettings.echo, speakTextStr, voice, tuned.pitch, tuned.rate, tuned.volume);
+        }
+        updateStatus(false);
+        playBtn.innerHTML =
+          '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
+        addToHistory(raw, currentMode, lang);
+      };
+      utter.onerror = () => {
+        updateStatus(false);
+        playBtn.innerHTML =
+          '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
+        showToast("Speech error");
+      };
+
+      synth.speak(utter);
+      visualize();
+    }
+
+    function stopSpeaking() {
+      synth.cancel();
+      updateStatus(false);
+      playBtn.innerHTML =
+        '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
+    }
+
+    async function extractPdfText(file) {
+      if (!window["pdfjsLib"]) {
+        showToast("PDF reader unavailable");
+        return;
+      }
+      showToast("Reading PDF...");
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const content = await page.getTextContent();
+        const strings = content.items.map((it) => it.str);
+        fullText += strings.join(" ") + "\n\n";
+      }
+      if (!fullText.trim()) {
+        showToast("No readable text found in PDF");
+        return;
+      }
+      textInput.value = fullText.trim();
+      updateCharCount();
+      showToast("PDF imported into editor");
+    }
+
+    // Toggles helper
+    function toggleChip(button, key) {
+      advancedSettings[key] = !advancedSettings[key];
+      if (advancedSettings[key]) {
+        button.classList.add("chip-active");
+      } else {
+        button.classList.remove("chip-active");
+      }
+    }
+
+    function resetAdvanced() {
+      advancedSettings.emphasis = "normal";
+      advancedSettings.pause = "none";
+      advancedSettings.spacing = "normal";
+      advancedSettings.clarity = "normal";
+      advancedSettings.echo = "off";
+      advancedSettings.dialogue = false;
+      advancedSettings.whisper = false;
+      advancedSettings.shout = false;
+      advancedSettings.breathing = false;
+
+      emphasisSelect.value = "normal";
+      pauseSelect.value = "none";
+      spacingSelect.value = "normal";
+      claritySelect.value = "normal";
+      echoSelect.value = "off";
+      ssmlHints.value = "";
+
+      [dialogueToggle, whisperToggle, shoutToggle, breathToggle].forEach((b) =>
+        b.classList.remove("chip-active")
+      );
+      showToast("Advanced voice settings reset");
+    }
+
+    // Events
+    playBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      speak();
+    });
+    stopBtn.addEventListener("click", stopSpeaking);
+    textInput.addEventListener("input", updateCharCount);
+
+    rateInput.addEventListener("input", (e) => {
+      rateValue.textContent = parseFloat(e.target.value).toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "x";
+    });
+    pitchInput.addEventListener("input", (e) => {
+      pitchValue.textContent = parseFloat(e.target.value).toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
+    });
+    volumeInput.addEventListener("input", (e) => {
+      volumeValue.textContent = parseFloat(e.target.value).toFixed(1);
+    });
+
+    targetLanguage.addEventListener("change", () => {
+      const lang = targetLanguage.value;
+      const v = getVoiceForLanguage(lang);
+      if (v) {
+        const opts = Array.from(voiceSelect.options);
+        const match = opts.find((o) => o.getAttribute("data-name") === v.name);
+        if (match) voiceSelect.value = match.value;
+      }
+      showToast("Voice tuned for " + lang.split("-")[0].toUpperCase());
+    });
+
+    drawerToggleBtn.addEventListener("click", () => setDrawer(!isDrawerOpen));
+
+    pdfBtn.addEventListener("click", () => pdfInput.click());
+    pdfInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        await extractPdfText(file);
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to read PDF");
+      } finally {
+        pdfInput.value = "";
+      }
+    });
+
+    emphasisSelect.addEventListener("change", (e) => {
+      advancedSettings.emphasis = e.target.value;
+    });
+    pauseSelect.addEventListener("change", (e) => {
+      advancedSettings.pause = e.target.value;
+    });
+    spacingSelect.addEventListener("change", (e) => {
+      advancedSettings.spacing = e.target.value;
+    });
+    claritySelect.addEventListener("change", (e) => {
+      advancedSettings.clarity = e.target.value;
+    });
+    echoSelect.addEventListener("change", (e) => {
+      advancedSettings.echo = e.target.value;
+    });
+
+    dialogueToggle.addEventListener("click", () => toggleChip(dialogueToggle, "dialogue"));
+    whisperToggle.addEventListener("click", () => toggleChip(whisperToggle, "whisper"));
+    shoutToggle.addEventListener("click", () => toggleChip(shoutToggle, "shout"));
+    breathToggle.addEventListener("click", () => toggleChip(breathToggle, "breathing"));
+    advancedResetBtn.addEventListener("click", resetAdvanced);
+
+    window.addEventListener("resize", () => {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      if (!synth.speaking) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.beginPath();
+        ctx.moveTo(0, canvas.height / 2);
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.strokeStyle = "rgba(148,163,184,0.4)";
+        ctx.stroke();
+      }
+      if (window.innerWidth >= 1024) {
+        sidePanel.classList.remove("translate-y-full");
+        sidePanel.classList.add("translate-y-0");
+      } else {
+        setDrawer(false);
+      }
+    });
+
+    // Init
+    function initCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.strokeStyle = "rgba(148,163,184,0.4)";
+      ctx.stroke();
+    }
+
+    initModes();
+    renderHistory();
+    updateCharCount();
+    initCanvas();
+    resetAdvanced();
+
+    if (window.innerWidth >= 1024) {
+      sidePanel.classList.remove("translate-y-full");
+      sidePanel.classList.add("translate-y-0");
+    }
+  </script>
 </body>
 </html>
