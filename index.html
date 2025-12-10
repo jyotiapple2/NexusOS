@@ -7,30 +7,153 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    :root {
+      --bgX: 50%;
+      --bgY: 0%;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background: radial-gradient(circle at top, #1d4ed8 0, #020617 45%);
+      min-height: 100vh;
+      margin: 0;
       color: #e5e7eb;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
-      min-height: 100vh;
+      background:
+        radial-gradient(circle at var(--bgX) var(--bgY),
+          rgba(56, 189, 248, 0.45),
+          transparent 38%),
+        radial-gradient(circle at bottom,
+          rgba(91, 33, 182, 0.55),
+          #020617 55%);
+      background-color: #020617;
+      overflow-x: hidden;
       opacity: 0;
       animation: pageFade 0.7s ease-out forwards;
     }
 
+    /* BACKGROUND ORBS / PARTICLES */
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -10;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(40px);
+      opacity: 0.7;
+      mix-blend-mode: screen;
+      animation: floatSlow 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(56,189,248,0.6), transparent 60%);
+      top: -80px;
+      left: -80px;
+    }
+
+    .orb-2 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, rgba(139,92,246,0.65), transparent 60%);
+      bottom: -120px;
+      right: -60px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(244,114,182,0.6), transparent 60%);
+      top: 40%;
+      left: 55%;
+      animation-delay: -8s;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(226,232,240,0.9);
+      opacity: 0.3;
+      animation: twinkle 5s ease-in-out infinite alternate;
+    }
+
+    .particle:nth-child(4n)  { animation-duration: 6.5s; }
+    .particle:nth-child(4n+1){ animation-duration: 7.2s; }
+    .particle:nth-child(4n+2){ animation-duration: 8.1s; }
+    .particle:nth-child(4n+3){ animation-duration: 5.6s; }
+
+    /* GLASS CARDS */
+
     .glass-card {
-      background: radial-gradient(circle at top left, rgba(148,163,253,0.16), transparent 55%),
-                  rgba(15,23,42,0.9);
+      position: relative;
+      background:
+        radial-gradient(circle at top left, rgba(148,163,253,0.16), transparent 55%),
+        rgba(15,23,42,0.92);
       border-radius: 26px;
       border: 1px solid rgba(148,163,253,0.18);
-      box-shadow: 0 28px 80px rgba(15,23,42,0.85);
-      backdrop-filter: blur(14px);
-      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+      box-shadow:
+        0 26px 80px rgba(15,23,42,0.9),
+        0 0 0 rgba(56,189,248,0);
+      backdrop-filter: blur(16px);
       transform-style: preserve-3d;
+      transition:
+        box-shadow 0.35s ease,
+        border-color 0.35s ease,
+        transform 0.18s ease-out,
+        background 0.25s ease;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(
+        from 220deg,
+        rgba(56,189,248,0.02),
+        rgba(129,140,248,0.4),
+        rgba(236,72,153,0.1),
+        rgba(56,189,248,0.02)
+      );
+      opacity: 0;
+      transform: translate3d(0, 0, -1px);
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .glass-card:hover::before {
+      opacity: 0.45;
+      animation: rotateGlow 12s linear infinite;
     }
 
     .glass-card:hover {
-      box-shadow: 0 36px 110px rgba(76,106,255,0.55);
-      border-color: rgba(180,200,255,0.7);
+      box-shadow:
+        0 36px 110px rgba(79,70,229,0.75),
+        0 0 42px rgba(56,189,248,0.5);
+      border-color: rgba(191,219,254,0.85);
+      background:
+        radial-gradient(circle at top left, rgba(129,140,248,0.22), transparent 55%),
+        rgba(15,23,42,0.98);
+      transform: translateY(-6px) scale(1.02);
     }
+
+    /* APP ICONS */
 
     .app-icon {
       width: 64px;
@@ -40,32 +163,64 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: float 3s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
+      animation:
+        float 3.2s ease-in-out infinite,
+        glowPulse 3.4s ease-in-out infinite;
+      transform-origin: center;
+      transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, filter 0.3s ease-out;
     }
 
-    /* Fade-up for cards (staggered via JS delay) */
+    .glass-card:hover .app-icon {
+      transform: translateY(-4px) rotate3d(0.4, 1, 0, 10deg);
+      box-shadow:
+        0 20px 60px rgba(56,189,248,0.6),
+        0 0 25px rgba(59,130,246,0.8);
+      filter: brightness(1.05);
+    }
+
+    /* HERO / PAGE ANIMATIONS */
+
     .fade-up {
       opacity: 0;
-      transform: translateY(20px);
+      transform: translateY(22px);
       animation: fadeUp 0.7s ease-out forwards;
+    }
+
+    .hero-fade {
+      opacity: 0;
+      animation: fadeUp 0.8s ease-out forwards;
+      animation-delay: 0.05s;
     }
 
     /* KEYFRAMES */
 
     @keyframes float {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
     }
 
     @keyframes glowPulse {
-      0%,100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
-      50% { filter: drop-shadow(0 0 12px rgba(255,255,255,0.25)); }
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); }
+      50% { filter: drop-shadow(0 0 16px rgba(255,255,255,0.28)); }
     }
 
     @keyframes fadeUp {
       0% {
         opacity: 0;
-        transform: translateY(18px);
+        transform: translateY(26px) scale(0.98);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes pageFade {
+      0% {
+        opacity: 0;
+        transform: translateY(10px);
       }
       100% {
         opacity: 1;
@@ -73,56 +228,139 @@
       }
     }
 
-    @keyframes pageFade {
-      0% { opacity: 0; transform: translateY(8px); }
-      100% { opacity: 1; transform: translateY(0); }
+    @keyframes rotateGlow {
+      0% { transform: translate3d(0,0,-1px) rotate(0deg); }
+      100% { transform: translate3d(0,0,-1px) rotate(360deg); }
     }
 
-    /* Small helper for smooth header fade */
-    .hero-fade {
+    @keyframes floatSlow {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(30px, -40px, 0); }
+    }
+
+    @keyframes twinkle {
+      0%   { opacity: 0.2; transform: translate3d(0,0,0) scale(1); }
+      100% { opacity: 0.7; transform: translate3d(6px,-10px,0) scale(1.4); }
+    }
+
+    /* PILL BUTTON */
+
+    .pill {
+      box-shadow: 0 18px 40px rgba(16,185,129,0.4);
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top left, rgba(45,212,191,0.4), rgba(22,163,74,0.95));
+    }
+
+    .pill::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg,
+        rgba(248,250,252,0.3),
+        transparent 40%,
+        transparent 60%,
+        rgba(248,250,252,0.45));
+      transform: translateX(-100%);
       opacity: 0;
-      animation: fadeUp 0.8s ease-out forwards;
-      animation-delay: 0.05s;
+      transition: opacity 0.3s ease;
+    }
+
+    .pill:hover::before {
+      opacity: 1;
+      animation: pillShine 1.2s ease-out;
+    }
+
+    @keyframes pillShine {
+      0%   { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    /* RESPONSIVE TWEAKS */
+
+    @media (max-width: 640px) {
+      .app-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 20px;
+      }
+
+      .glass-card {
+        border-radius: 22px;
+      }
+
+      .orb-1, .orb-2, .orb-3 {
+        opacity: 0.4;
+        filter: blur(46px);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .orb-2 {
+        width: 360px;
+        height: 360px;
+      }
     }
   </style>
 </head>
 
 <body class="flex items-center justify-center">
 
+  <!-- BACKGROUND LAYER WITH ORBS & PARTICLES -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- a few lightweight particles -->
+    <div class="particle" style="top:10%; left:14%;"></div>
+    <div class="particle" style="top:18%; right:22%;"></div>
+    <div class="particle" style="top:40%; left:8%;"></div>
+    <div class="particle" style="top:60%; right:12%;"></div>
+    <div class="particle" style="top:72%; left:32%;"></div>
+    <div class="particle" style="top:30%; left:50%;"></div>
+    <div class="particle" style="bottom:16%; left:18%;"></div>
+    <div class="particle" style="bottom:10%; right:26%;"></div>
+  </div>
+
   <div class="w-full max-w-6xl px-4 md:px-8 py-10 md:py-16">
 
     <!-- HERO -->
-    <header class="text-center mb-12 md:mb-16 hero-fade">
-      <h1 class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight
-                 bg-gradient-to-r from-sky-400 via-indigo-400 to-pink-500
-                 bg-clip-text text-transparent mb-3">
+    <header class="text-center mb-8 md:mb-12 hero-fade">
+      <h1
+        class="text-3xl md:text-5xl lg:text-6xl font-extrabold tracking-tight
+               bg-gradient-to-r from-sky-400 via-indigo-400 to-pink-500
+               bg-clip-text text-transparent mb-3 drop-shadow-[0_12px_40px_rgba(15,23,42,0.9)]">
         All-In-One Super Dashboard
       </h1>
-      <p class="text-slate-300 text-sm md:text-base">
+      <p class="text-slate-300 text-sm md:text-base max-w-xl mx-auto">
         Your entire digital world — in one powerful place.
       </p>
     </header>
 
     <!-- FREE ACCESS PILL -->
     <div class="flex justify-center mb-10 hero-fade" style="animation-delay:0.12s;">
-      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold
-                  bg-emerald-500/10 text-emerald-300 border border-emerald-400/40">
-        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+      <div
+        class="pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[11px] md:text-xs font-semibold
+               text-emerald-50 border border-emerald-300/60 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-emerald-200 animate-pulse shadow-[0_0_14px_rgba(52,211,153,0.9)]"></span>
         Free Access · All Apps Unlocked
       </div>
     </div>
 
     <!-- APP CARDS -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8 mb-12">
+    <section
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 md:gap-7 lg:gap-8 mb-6 md:mb-10">
 
       <!-- Compounder Pro -->
       <button
         type="button"
         onclick="openApp('Wealth-Race-Cagr-Calculator.html')"
-        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        class="glass-card text-left p-5 md:p-6 lg:p-7 focus:outline-none group fade-up"
         data-delay="0.08s"
+        data-depth="0.12"
       >
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-4 mb-5">
           <div class="app-icon bg-gradient-to-br from-sky-400 via-cyan-400 to-blue-500">
             <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
               <path fill="currentColor"
@@ -131,10 +369,10 @@
           </div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-sky-300/80 mb-1">Wealth Engine</p>
-            <h2 class="text-xl md:text-2xl font-bold text-white">Compounder Pro</h2>
+            <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-white">Compounder Pro</h2>
           </div>
         </div>
-        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+        <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
           Ultra-fast wealth simulator with futuristic CAGR charts and live projections.
         </p>
       </button>
@@ -143,10 +381,11 @@
       <button
         type="button"
         onclick="openApp('KKOBank.html')"
-        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        class="glass-card text-left p-5 md:p-6 lg:p-7 focus:outline-none group fade-up"
         data-delay="0.15s"
+        data-depth="0.16"
       >
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-4 mb-5">
           <div class="app-icon bg-gradient-to-br from-blue-500 via-indigo-500 to-sky-500">
             <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
               <path fill="currentColor"
@@ -155,11 +394,11 @@
           </div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-300/80 mb-1">Banking Vault</p>
-            <h2 class="text-xl md:text-2xl font-bold text-white">KKO Global Bank</h2>
+            <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-white">KKO Global Bank</h2>
           </div>
         </div>
-        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-          Your secure digital banking, wallet & statement generator in one clean interface.
+        <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
+          Your secure digital banking, wallet &amp; statement generator in one clean interface.
         </p>
       </button>
 
@@ -167,10 +406,11 @@
       <button
         type="button"
         onclick="openApp('quize.html')"
-        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        class="glass-card text-left p-5 md:p-6 lg:p-7 focus:outline-none group fade-up"
         data-delay="0.22s"
+        data-depth="0.2"
       >
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-4 mb-5">
           <div class="app-icon bg-gradient-to-br from-pink-500 via-fuchsia-500 to-violet-500">
             <svg viewBox="0 0 24 24" class="w-7 h-7 text-white">
               <path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
@@ -178,11 +418,11 @@
           </div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-pink-200/80 mb-1">Quiz Arena</p>
-            <h2 class="text-xl md:text-2xl font-bold text-white">Trivia Nexus</h2>
+            <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-white">Trivia Nexus</h2>
           </div>
         </div>
-        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-          World-class quiz game with Time-Attack & Infinite modes to train your brain.
+        <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
+          World-class quiz game with Time-Attack &amp; Infinite modes to train your brain.
         </p>
       </button>
 
@@ -190,10 +430,11 @@
       <button
         type="button"
         onclick="openApp('voice.html')"
-        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        class="glass-card text-left p-5 md:p-6 lg:p-7 focus:outline-none group fade-up"
         data-delay="0.29s"
+        data-depth="0.18"
       >
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-4 mb-5">
           <div class="app-icon bg-gradient-to-br from-teal-400 via-cyan-400 to-emerald-500">
             <svg viewBox="0 0 24 24" class="w-8 h-8 text-white">
               <path fill="currentColor"
@@ -202,11 +443,11 @@
           </div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-teal-300/80 mb-1">Voice Engine</p>
-            <h2 class="text-xl md:text-2xl font-bold text-white">VoxStream Voice Studio</h2>
+            <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-white">VoxStream Voice Studio</h2>
           </div>
         </div>
-        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
-          AI text-to-speech & multi-language voice generator with real-time visualizer.
+        <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
+          AI text-to-speech &amp; multi-language voice generator with real-time visualizer.
         </p>
       </button>
 
@@ -214,24 +455,26 @@
       <button
         type="button"
         onclick="openApp('Universe-Search.html')"
-        class="glass-card text-left p-6 md:p-7 focus:outline-none group fade-up"
+        class="glass-card text-left p-5 md:p-6 lg:p-7 focus:outline-none group fade-up"
         data-delay="0.36s"
+        data-depth="0.14"
       >
-        <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-4 mb-5">
           <div class="app-icon bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500">
             <span class="text-white text-2xl font-bold">U</span>
           </div>
           <div>
             <p class="text-[11px] uppercase tracking-[0.18em] text-indigo-200/80 mb-1">Knowledge Engine</p>
-            <h2 class="text-xl md:text-2xl font-bold text-white">Universe Search</h2>
+            <h2 class="text-lg md:text-xl lg:text-2xl font-bold text-white">Universe Search</h2>
           </div>
         </div>
-        <p class="text-slate-300 text-sm md:text-base leading-relaxed">
+        <p class="text-slate-300 text-xs sm:text-sm md:text-base leading-relaxed">
           Search Wikipedia + Wikinews together · Ultra-fast · Multi-language.
         </p>
       </button>
 
     </section>
+
   </div>
 
   <script>
@@ -239,7 +482,6 @@
       window.location.href = path;
     }
 
-    // 3D tilt + staggered fade; disabled on touch/coarse pointer or reduced motion
     document.addEventListener('DOMContentLoaded', () => {
       const cards = document.querySelectorAll('.glass-card');
       const prefersReducedMotion =
@@ -247,8 +489,8 @@
       const hasFinePointer =
         window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
+      // Fade-up stagger + depth-based parallax
       cards.forEach(card => {
-        // Fade-up animation with custom delay
         if (!prefersReducedMotion && card.classList.contains('fade-up')) {
           const delay = card.getAttribute('data-delay') || '0s';
           card.style.animationDelay = delay;
@@ -256,7 +498,6 @@
           card.classList.remove('fade-up');
         }
 
-        // 3D tilt only for fine pointers (mouse/trackpad), not mobile
         if (hasFinePointer && !prefersReducedMotion) {
           card.addEventListener('mousemove', handleTilt);
           card.addEventListener('mouseleave', resetTilt);
@@ -271,18 +512,45 @@
         const centerX = rect.width / 2;
         const centerY = rect.height / 2;
 
-        const rotateMax = 5; // degrees
+        const rotateMax = 7; // degrees
         const rotateY = ((x - centerX) / centerX) * rotateMax;
         const rotateX = ((centerY - y) / centerY) * rotateMax;
 
+        const depth = parseFloat(card.getAttribute('data-depth') || '0.15');
+        const translateX = (x - centerX) * depth * 0.12;
+        const translateY = (y - centerY) * depth * 0.12;
+
         card.style.transform =
-          `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px) scale(1.02)`;
+          `perspective(1100px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translate3d(${translateX}px, ${translateY * -0.3}px, 0) scale(1.02)`;
       }
 
       function resetTilt(e) {
         const card = e.currentTarget;
         card.style.transform =
-          'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)';
+          'perspective(1100px) rotateX(0deg) rotateY(0deg) translate3d(0,0,0) scale(1)';
+      }
+
+      // Background reacts to mouse (desktop only)
+      if (hasFinePointer && !prefersReducedMotion) {
+        window.addEventListener('mousemove', e => {
+          const x = e.clientX / window.innerWidth;
+          const y = e.clientY / window.innerHeight;
+
+          const bgX = 30 + x * 40;  // 30% - 70%
+          const bgY = y * 20;       // 0% - 20%
+
+          document.documentElement.style.setProperty('--bgX', `${bgX}%`);
+          document.documentElement.style.setProperty('--bgY', `${bgY}%`);
+
+          // Light parallax on orbs
+          const orbs = document.querySelectorAll('.orb');
+          orbs.forEach((orb, index) => {
+            const depth = (index + 1) * 8;
+            const translateX = (x - 0.5) * depth;
+            const translateY = (y - 0.5) * depth;
+            orb.style.transform = `translate3d(${translateX}px, ${translateY}px, 0)`;
+          });
+        });
       }
     });
   </script>
