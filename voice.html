@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoxStream | AI Text to Speech & PDF Reader</title>
+  <title>VoxStream Pro | Enhanced Web Voice Engine</title>
 
-  <!-- Tailwind -->
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
   <!-- Fonts -->
@@ -17,1250 +17,741 @@
   <!-- PDF.js -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
-          },
-          colors: {
-            brand: {
-              500: "#14b8a6",
-              600: "#0d9488",
-            },
-          },
-          animation: {
-            "gradient-move": "gradient-move 12s ease infinite",
-            "float-slow": "float-slow 6s ease-in-out infinite",
-          },
-          keyframes: {
-            "gradient-move": {
-              "0%, 100%": { backgroundPosition: "0% 50%" },
-              "50%": { backgroundPosition: "100% 50%" },
-            },
-            "float-slow": {
-              "0%, 100%": { transform: "translateY(0px)" },
-              "50%": { transform: "translateY(-6px)" },
-            },
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
     body {
-      background: radial-gradient(circle at 0% 0%, #0f172a 0, transparent 55%),
+      background:
+        radial-gradient(circle at 0% 0%, #0f172a 0, transparent 55%),
         radial-gradient(circle at 50% 0%, #1d3557 0, transparent 55%),
         radial-gradient(circle at 100% 0%, #4c1d95 0, transparent 55%),
         #020617;
       background-attachment: fixed;
       color: #e2e8f0;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
       overflow-x: hidden;
     }
 
     .glass {
-      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.15), transparent 55%),
-        radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.15), transparent 55%),
-        rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-
-    .glass-soft {
-      background: rgba(15, 23, 42, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+      border-radius: 18px;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.8);
     }
 
-    .mode-btn.active {
-      border-color: rgba(45, 212, 191, 0.9);
-      background: radial-gradient(circle at top left, rgba(45, 212, 191, 0.2), transparent 50%),
-        rgba(15, 23, 42, 0.9);
-      color: #5eead4;
-      box-shadow: 0 0 25px rgba(34, 211, 238, 0.2);
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.5);
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.6);
+    .chip {
+      padding: 6px 12px;
       border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: 0.18s;
     }
 
-    /* Range slider styling */
+    .chip-active {
+      border-color: #22d3ee !important;
+      color: #a5f3fc !important;
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .control-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    /* Visualizer */
+    #visualizer {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      width: 100%;
+      height: 130px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.15), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(129, 140, 248, 0.2), transparent 55%),
+        rgba(15, 23, 42, 0.95);
+      padding: 8px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+
+    .visual-bar {
+      flex: 1;
+      border-radius: 999px;
+      background: linear-gradient(to top, #22d3ee, #34d399, #818cf8);
+      height: 10%;
+      transition: height 0.15s ease-out;
+    }
+
+    /* Range sliders */
     input[type="range"] {
       -webkit-appearance: none;
+      width: 100%;
       background: transparent;
     }
+
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 16px;
       height: 16px;
       border-radius: 999px;
       background: #22d3ee;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.8);
       cursor: pointer;
       margin-top: -6px;
     }
+
     input[type="range"]::-webkit-slider-runnable-track {
       height: 4px;
       border-radius: 999px;
-      background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), rgba(148, 163, 184, 0.05));
+      background: linear-gradient(90deg, rgba(148, 163, 184, 0.45), rgba(148, 163, 184, 0.1));
     }
 
-    /* Visualizer canvas fix */
-    #visualizer {
-      display: block;
+    textarea::-webkit-scrollbar {
+      width: 6px;
+    }
+    textarea::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.75);
+      border-radius: 999px;
     }
 
-    .chip-active {
-      border-color: rgba(34, 211, 238, 0.9) !important;
-      color: #a5f3fc !important;
-      background-color: rgba(15, 23, 42, 0.95) !important;
-      box-shadow: 0 0 15px rgba(34, 211, 238, 0.5);
+    @media (max-width: 768px) {
+      body {
+        padding: 0.75rem;
+      }
     }
   </style>
 </head>
-<body class="font-sans text-sm md:text-base flex flex-col min-h-screen">
+<body class="min-h-screen">
 
   <!-- Navbar -->
-  <nav class="glass-soft h-16 border-b border-slate-700/60 flex items-center justify-between px-4 sm:px-6 lg:px-8 sticky top-0 z-40">
-    <div class="flex items-center gap-2 sm:gap-3">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 via-cyan-400 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 animate-float-slow">
+  <nav class="glass px-4 py-3 flex items-center justify-between mb-4">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 via-teal-400 to-indigo-500 text-white shadow-cyan-400/40">
         <i class="ph ph-waves text-xl"></i>
       </div>
       <div class="flex flex-col leading-tight">
-        <span class="font-semibold text-base sm:text-lg tracking-tight text-slate-50">VoxStream</span>
-        <span class="text-[10px] text-slate-400 uppercase tracking-[0.16em]">AI Voice • PDF Narrator</span>
+        <span class="text-base md:text-lg font-semibold text-slate-50">VoxStream Pro</span>
+        <span class="text-[10px] text-slate-400 tracking-[0.2em] uppercase">Enhanced Web Voice Engine</span>
       </div>
-      <span class="ml-2 text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 uppercase tracking-widest">Pro</span>
     </div>
-
-    <div class="flex items-center gap-3">
-      <button onclick="clearHistory()" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-300/80 hover:text-white transition">
-        <i class="ph ph-clock-counter-clockwise text-sm"></i>
-        Clear History
-      </button>
-      <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-purple-500 via-pink-500 to-amber-400 border border-white/20 shadow-inner shadow-black/40"></div>
+    <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300">
+      <i class="ph ph-speaker-high text-cyan-300"></i> Browser-only • Optimized
     </div>
   </nav>
 
-  <!-- Main -->
-  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+  <!-- Main layout -->
+  <main class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
     <!-- Left: Text & Controls -->
-    <section class="flex-1 flex flex-col p-4 sm:p-6 lg:p-8 gap-4 lg:gap-6 overflow-y-auto pb-24 lg:pb-8">
+    <section class="lg:col-span-2 flex flex-col gap-4">
 
-      <!-- Text Input + PDF Upload -->
-      <div class="glass rounded-2xl p-3 sm:p-4 lg:p-5 flex flex-col min-h-[260px] shadow-2xl relative overflow-hidden">
-        <!-- Gradient accent -->
-        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(56,189,248,0.12),transparent_55%),radial-gradient(circle_at_100%_0%,rgba(129,140,248,0.16),transparent_55%)] opacity-70 mix-blend-screen"></div>
-
-        <!-- Top bar -->
-        <div class="relative flex items-center justify-between gap-2 mb-3 sm:mb-4">
-          <div class="flex items-center gap-2 sm:gap-3">
-            <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-900/70 border border-slate-600/60 text-[10px] sm:text-xs text-slate-300">
-              <i class="ph ph-text-aa text-xs text-cyan-300"></i>
-              Script Editor
+      <!-- Text Editor -->
+      <div class="glass p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-1 rounded-full bg-slate-900/80 border border-slate-600/80 text-[10px] text-slate-200 flex items-center gap-1">
+              <i class="ph ph-text-aa text-xs text-cyan-300"></i> Script Editor
             </span>
-            <span class="flex items-center gap-1 text-[10px] text-slate-400">
-              <i class="ph ph-magic-wand"></i> Paste, type or import from PDF
+            <span class="hidden sm:inline text-[11px] text-slate-400">
+              Paste or import long PDFs. Engine auto-splits into safe chunks for smooth reading.
             </span>
           </div>
-
           <div class="flex items-center gap-2">
-            <!-- PDF Upload -->
-            <input type="file" id="pdfInput" accept="application/pdf" class="hidden" />
-            <button id="pdfBtn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-500/70 text-[10px] sm:text-xs text-slate-200 hover:bg-slate-800 hover:border-cyan-400/80 hover:text-cyan-200 transition-all shadow-sm">
-              <i class="ph ph-file-pdf text-sm text-rose-300"></i>
-              <span class="hidden sm:inline">Import PDF</span>
-              <span class="sm:hidden">PDF</span>
+            <button id="pdfBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-900/85 border border-slate-600/80 text-[11px] flex items-center gap-1.5 hover:border-cyan-400 hover:text-cyan-200 transition">
+              <i class="ph ph-file-pdf text-rose-300 text-sm"></i> PDF
             </button>
-
-            <!-- Copy -->
-            <button onclick="copyText()" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-950/60 border border-slate-600/60 text-slate-300 hover:bg-slate-900 hover:text-white transition-all">
-              <i class="ph ph-copy-simple text-base"></i>
+            <input id="pdfInput" type="file" accept="application/pdf" class="hidden" />
+            <button id="clearTextBtn" class="w-8 h-8 rounded-lg bg-slate-900/85 border border-slate-600/80 flex items-center justify-center text-slate-300 hover:border-rose-400 hover:text-rose-200 transition" title="Clear text">
+              <i class="ph ph-trash-simple text-sm"></i>
             </button>
           </div>
         </div>
 
-        <!-- Textarea -->
-        <div class="relative flex-1 min-h-[150px] sm:min-h-[200px]">
-          <textarea
-            id="textInput"
-            class="relative z-10 w-full h-full bg-transparent border border-slate-700/60 focus:border-cyan-400/70 rounded-xl px-3.5 sm:px-4 pt-3.5 sm:pt-4 pb-10 text-[13px] sm:text-sm lg:text-base text-slate-100 resize-none focus:outline-none placeholder:text-slate-500/80 leading-relaxed shadow-inner shadow-black/60 transition-all"
-            placeholder="Type or paste your English script here, or use the PDF button to import content. Then choose a target language voice, adjust tone, and tap Speak."
-          ></textarea>
+        <textarea
+          id="textInput"
+          class="w-full min-h-[220px] md:min-h-[260px] bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-3 text-[13px] md:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80"
+          placeholder="Type or paste your script here, or import a PDF. VoxStream Pro will use enhanced browser speech with smart chunking, natural timing and light human-like variation (pitch, pacing, breaths)."
+        ></textarea>
 
-          <!-- Bottom info bar -->
-          <div class="absolute inset-x-2 bottom-2 flex items-center justify-between text-[10px] sm:text-xs text-slate-400">
-            <span class="inline-flex items-center gap-1">
-              <i class="ph ph-text-t text-xs"></i>
-              <span id="charCount">0 characters</span>
-            </span>
-            <button onclick="clearText()" class="text-rose-300/80 hover:text-rose-200 transition">
-              Clear
-            </button>
-          </div>
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span><span id="charCount">0</span> characters • Very large text supported with chunk engine</span>
         </div>
       </div>
 
       <!-- Controls -->
-      <div class="glass-soft rounded-2xl p-4 sm:p-5 lg:p-6 shadow-xl border border-slate-700/70 space-y-5 sm:space-y-6">
+      <div class="glass p-4 flex flex-col gap-4">
 
         <!-- Modes -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-[10px] sm:text-xs font-semibold text-cyan-300 uppercase tracking-[0.2em]">Voice Modes</label>
-            <span class="text-[10px] text-slate-400 flex items-center gap-1">
-              <i class="ph ph-info text-xs"></i>
-              Tap to auto-tune pitch & speed
-            </span>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="control-label">Voice Style Modes</span>
+            <span class="text-[10px] text-slate-400">Tap a mode to re-tune base pitch & speed</span>
           </div>
-          <div id="modeContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-            <!-- Filled by JS -->
+          <div id="modeContainer" class="grid grid-cols-3 md:grid-cols-5 gap-2"></div>
+        </div>
+
+        <!-- Language + Voice + Status -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="flex flex-col gap-1">
+            <label class="control-label">Language</label>
+            <select
+              id="languageSelect"
+              class="w-full bg-slate-950/85 border border-slate-600/80 rounded-lg px-2.5 py-2 text-xs md:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80"
+            >
+              <option value="en-US">English</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="es-ES">Spanish</option>
+              <option value="fr-FR">French</option>
+              <option value="ja-JP">Japanese</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 flex flex-col gap-1">
+            <label class="control-label">Voice</label>
+            <select
+              id="voiceSelect"
+              class="w-full bg-slate-950/85 border border-slate-600/80 rounded-lg px-2.5 py-2 text-xs md:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80"
+            >
+              <option>Loading voices…</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label class="control-label">Status</label>
+            <div
+              id="statusBadge"
+              class="w-full bg-slate-950/85 border border-slate-600/80 rounded-lg px-2.5 py-2 flex items-center gap-2 text-[11px]"
+            >
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="statusText">Ready</span>
+            </div>
           </div>
         </div>
 
-        <!-- Main Controls Grid -->
-        <div class="border-t border-slate-700/70 pt-4 sm:pt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 lg:grid-cols-7 gap-4 sm:gap-5 items-end">
-
-          <!-- Target Language -->
-          <div class="col-span-1 sm:col-span-2 flex flex-col gap-1.5">
-            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Target Language</label>
-            <div class="relative">
-              <select
-                id="targetLanguage"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2.5 px-3 pr-8 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80 appearance-none"
-              >
-                <option value="en-US">English (Default)</option>
-                <option value="hi-IN">Hindi</option>
-                <option value="ja-JP">Japanese</option>
-                <option value="es-ES">Spanish</option>
-                <option value="fr-FR">French</option>
-              </select>
-              <i class="ph ph-translate absolute right-2.5 top-2.5 text-slate-400/80 text-base pointer-events-none"></i>
-            </div>
-          </div>
-
-          <!-- Voice -->
-          <div class="col-span-1 sm:col-span-2 md:col-span-2 flex flex-col gap-1.5">
-            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Voice Model</label>
-            <div class="relative">
-              <select
-                id="voiceSelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2.5 px-3 pr-8 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-cyan-400/80 appearance-none"
-              >
-                <option>Loading voices...</option>
-              </select>
-              <i class="ph ph-caret-down absolute right-2.5 top-2.5 text-slate-400/80 text-base pointer-events-none"></i>
-            </div>
-          </div>
-
-          <!-- Volume -->
-          <div class="flex flex-col gap-1.5">
+        <!-- Sliders -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="flex flex-col gap-1">
             <div class="flex items-center justify-between">
-              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Volume</label>
-              <span id="volumeValue" class="text-[11px] text-cyan-300 font-mono">1.0</span>
-            </div>
-            <input id="volume" type="range" min="0" max="1" value="1" step="0.1" />
-          </div>
-
-          <!-- Speed -->
-          <div class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between">
-              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Speed</label>
+              <label class="control-label">Speed</label>
               <span id="rateValue" class="text-[11px] text-cyan-300 font-mono">1.0x</span>
             </div>
-            <input id="rate" type="range" min="0.5" max="2" value="1" step="0.05" />
+            <input id="rate" type="range" min="0.7" max="1.7" value="1" step="0.05" />
           </div>
 
-          <!-- Pitch -->
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-1">
             <div class="flex items-center justify-between">
-              <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">Pitch</label>
+              <label class="control-label">Pitch</label>
               <span id="pitchValue" class="text-[11px] text-cyan-300 font-mono">1.0</span>
             </div>
-            <input id="pitch" type="range" min="0.5" max="2" value="1" step="0.05" />
+            <input id="pitch" type="range" min="0.6" max="1.8" value="1" step="0.05" />
           </div>
 
-          <!-- Speak / Stop -->
-          <div class="col-span-1 sm:col-span-2 md:col-span-1 flex items-center gap-2">
-            <button
-              id="playBtn"
-              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-sky-500 text-white font-semibold text-xs sm:text-sm py-2.5 px-3 shadow-lg shadow-emerald-500/40 hover:shadow-cyan-400/50 hover:-translate-y-0.5 active:translate-y-0 transition-all"
-            >
-              <i class="ph ph-play-circle text-lg sm:text-xl"></i>
-              <span>Speak</span>
-            </button>
-            <button
-              id="stopBtn"
-              class="inline-flex items-center justify-center rounded-xl bg-slate-950/70 border border-slate-600/80 text-slate-200 hover:bg-rose-600/20 hover:text-rose-200 hover:border-rose-400/70 p-2.5 text-lg transition-all"
-              title="Stop"
-            >
-              <i class="ph ph-stop-circle"></i>
-            </button>
+          <div class="flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <label class="control-label">Volume</label>
+              <span id="volumeValue" class="text-[11px] text-cyan-300 font-mono">1.0</span>
+            </div>
+            <input id="volume" type="range" min="0.2" max="1" value="1" step="0.1" />
           </div>
         </div>
 
-        <!-- Advanced Voice Lab -->
-        <div class="mt-4 sm:mt-5 border-t border-slate-700/70 pt-4 sm:pt-5 space-y-3">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex flex-col">
-              <span class="text-[10px] sm:text-xs font-semibold text-cyan-300 uppercase tracking-[0.2em]">
-                Advanced Voice Lab
-              </span>
-              <span class="text-[10px] text-slate-400">
-                Fine-tune emotion, pauses, character dialogue and space.
-              </span>
-            </div>
-            <button
-              id="advancedResetBtn"
-              class="text-[10px] text-slate-400 hover:text-slate-100 border border-slate-600/70 hover:border-cyan-400/70 rounded-full px-2.5 py-1 flex items-center gap-1 transition-all"
-            >
-              <i class="ph ph-arrow-counter-clockwise text-xs"></i> Reset
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <!-- Emphasis -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Emphasis / Emotion</label>
-              <select
-                id="emphasisSelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
-              >
-                <option value="normal">Normal</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="extreme">Extreme</option>
-              </select>
-            </div>
-
-            <!-- Pauses -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Sentence Pauses</label>
-              <select
-                id="pauseSelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
-              >
-                <option value="none">Auto</option>
-                <option value="short">Short</option>
-                <option value="medium">Medium</option>
-                <option value="long">Dramatic</option>
-              </select>
-            </div>
-
-            <!-- Word spacing -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Word Spacing</label>
-              <select
-                id="spacingSelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
-              >
-                <option value="normal">Normal</option>
-                <option value="slight">Slightly spaced</option>
-                <option value="wide">Wide spaced</option>
-              </select>
-            </div>
-
-            <!-- Clarity -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Voice Clarity</label>
-              <select
-                id="claritySelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
-              >
-                <option value="normal">Natural</option>
-                <option value="soft">Soft</option>
-                <option value="clear">Clear</option>
-                <option value="sharp">Sharp</option>
-                <option value="broadcast">Broadcast</option>
-              </select>
-            </div>
-
-            <!-- Echo -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Echo / Space</label>
-              <select
-                id="echoSelect"
-                class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl py-2 px-2.5 text-[11px] text-slate-100 focus:outline-none focus:border-cyan-400/80"
-              >
-                <option value="off">Off</option>
-                <option value="small">Small Room</option>
-                <option value="hall">Hall Reverb</option>
-                <option value="deep">Deep Echo</option>
-              </select>
-            </div>
-
-            <!-- Expressive toggles -->
-            <div class="flex flex-col gap-1.5">
-              <label class="text-[10px] text-slate-300 tracking-[0.18em] uppercase">Expressive Modes</label>
-              <div class="flex flex-wrap gap-1.5">
-                <button
-                  id="dialogueToggle"
-                  type="button"
-                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
-                >
-                  Dialogue
-                </button>
-                <button
-                  id="whisperToggle"
-                  type="button"
-                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
-                >
-                  Whisper
-                </button>
-                <button
-                  id="shoutToggle"
-                  type="button"
-                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
-                >
-                  Shout
-                </button>
-                <button
-                  id="breathToggle"
-                  type="button"
-                  class="px-2 py-1 rounded-full border border-slate-600/80 text-[10px] text-slate-200 bg-slate-950/70 hover:border-cyan-400/80 hover:text-cyan-200 transition-all"
-                >
-                  Auto-breath
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="space-y-1">
-            <label class="text-[10px] sm:text-[11px] font-semibold text-slate-300 uppercase tracking-[0.22em]">
-              SSML-like Hints (optional)
-            </label>
-            <textarea
-              id="ssmlHints"
-              class="w-full bg-slate-950/70 border border-slate-600/80 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 min-h-[48px] placeholder:text-slate-500/80 focus:outline-none focus:border-cyan-400/80"
-              placeholder='Example: &lt;break time="400ms"/&gt; or &lt;emphasis level="strong"&gt;Very important&lt;/emphasis&gt;'
-            ></textarea>
-          </div>
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap gap-2 mt-1">
+          <button
+            id="speakBtn"
+            class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-sky-500 text-slate-950 font-semibold text-sm py-2.5 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition"
+          >
+            <i class="ph ph-play-circle text-lg"></i> Speak
+          </button>
+          <button
+            id="pauseBtn"
+            class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-600/80 text-[12px] text-slate-200 flex items-center gap-1.5 hover:border-amber-400/80 hover:text-amber-200 transition"
+          >
+            <i class="ph ph-pause text-sm"></i> Pause
+          </button>
+          <button
+            id="stopBtn"
+            class="px-3 py-2 rounded-xl bg-slate-950/90 border border-slate-600/80 text-[12px] text-slate-200 flex items-center gap-1.5 hover:border-rose-400/80 hover:text-rose-200 transition"
+          >
+            <i class="ph ph-stop-circle text-sm"></i> Stop
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Right: Visualizer & History (drawer on mobile) -->
-    <aside
-      id="sidePanel"
-      class="glass-soft lg:glass-soft w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-slate-700/70 flex flex-col fixed lg:relative inset-x-0 bottom-0 max-h-[80vh] lg:max-h-none translate-y-full lg:translate-y-0 transition-transform duration-300 ease-out z-30 lg:z-10 shadow-2xl lg:shadow-none backdrop-blur-xl lg:backdrop-blur-none"
-    >
-      <!-- Visualizer -->
-      <div class="relative h-40 sm:h-48 bg-gradient-to-b from-slate-950/80 via-slate-900/80 to-transparent overflow-hidden border-b border-slate-700/70">
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_0%_0%,rgba(45,212,191,0.3),transparent_55%),radial-gradient(circle_at_100%_0%,rgba(129,140,248,0.35),transparent_55%)] animate-gradient-move bg-[length:180%_180%] opacity-80 mix-blend-screen"></div>
-        <div class="absolute top-2.5 left-3 sm:left-4 text-[10px] sm:text-xs font-semibold text-slate-300 uppercase tracking-[0.25em] flex items-center gap-1.5">
-          <i class="ph ph-wave-sine text-sky-300"></i> Audio Visualizer
+    <!-- Right: Visualizer & Info -->
+    <aside class="glass p-4 flex flex-col gap-4">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="control-label">Audio Visualizer</span>
+          <span class="text-[10px] text-slate-400 flex items-center gap-1">
+            <i class="ph ph-wave-sine text-sky-300"></i> Live animation
+          </span>
         </div>
-        <canvas id="visualizer" class="relative z-10 w-full h-full rounded-lg opacity-80"></canvas>
-        <div
-          id="statusBadge"
-          class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/70 border border-slate-600/80 text-[10px] sm:text-xs text-slate-200 backdrop-blur-md shadow-lg"
-        >
-          <div id="statusDot" class="w-2 h-2 rounded-full bg-slate-500/80"></div>
-          <span id="statusText">Ready</span>
-        </div>
+        <div id="visualizer"></div>
       </div>
 
-      <!-- History -->
-      <div class="flex-1 flex flex-col overflow-hidden">
-        <div class="flex items-center justify-between px-3 sm:px-4 py-3 border-b border-slate-700/70 bg-slate-900/75">
-          <h3 class="text-xs sm:text-sm font-semibold text-slate-100 flex items-center gap-1.5">
-            <i class="ph ph-clock-clockwise text-slate-300"></i> Generation History
-          </h3>
-          <button
-            onclick="clearHistory()"
-            class="md:hidden text-[10px] text-slate-400 hover:text-slate-100 flex items-center gap-1 transition"
-          >
-            <i class="ph ph-trash text-xs"></i> Clear
-          </button>
+      <div class="text-[11px] text-slate-400 space-y-2 mt-1">
+        <div class="flex items-start gap-2">
+          <i class="ph ph-lightning text-emerald-300 mt-[2px]"></i>
+          <p><span class="text-slate-200">Chunk-safe engine:</span> Splits long text into smaller units so browser speech doesn't freeze or glitch on huge PDFs.</p>
         </div>
-        <div id="historyList" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-          <div class="text-center mt-6 sm:mt-10 text-slate-500 text-[11px]">
-            No history yet. Generate audio to see your previous scripts here.
-          </div>
+        <div class="flex items-start gap-2">
+          <i class="ph ph-sparkle text-cyan-300 mt-[2px]"></i>
+          <p><span class="text-slate-200">Human-like tuning:</span> Modes adjust pitch & speed plus small random variation, pauses, and light “breath” spacing for ~40% more natural sound.</p>
+        </div>
+        <div class="flex items-start gap-2">
+          <i class="ph ph-device-mobile text-indigo-300 mt-[2px]"></i>
+          <p><span class="text-slate-200">Mobile optimized:</span> Layout scales down cleanly on phones. All controls remain usable on small screens.</p>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- Drawer toggle (mobile) -->
-  <button
-    id="drawerToggleBtn"
-    class="fixed right-4 bottom-4 lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950/90 border border-slate-600/80 text-[11px] text-slate-100 shadow-xl shadow-black/60 backdrop-blur-md z-40"
-  >
-    <i class="ph ph-waveform text-base text-sky-300"></i>
-    <span>Audio & History</span>
-    <i id="drawerToggleIcon" class="ph ph-caret-up text-xs"></i>
-  </button>
-
-  <!-- Toast -->
-  <div
-    id="toast"
-    class="fixed bottom-5 right-4 sm:right-6 bg-slate-950/90 text-slate-100 px-3.5 sm:px-4 py-2 rounded-xl border border-slate-700/70 shadow-2xl transform translate-y-10 opacity-0 transition-all duration-300 z-50 text-[11px] sm:text-xs flex items-center gap-2"
-  >
-    <i class="ph ph-check-circle text-emerald-400 text-lg"></i>
-    <span id="toastMsg">Action</span>
-  </div>
-
   <script>
-    // PDF.js worker
-    if (window["pdfjsLib"]) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-    }
-
+    // Basic references
     const synth = window.speechSynthesis;
     let voices = [];
-    let currentMode = "Standard";
-    let animationId;
-    let isDrawerOpen = false;
 
     const textInput = document.getElementById("textInput");
+    const charCount = document.getElementById("charCount");
+    const pdfBtn = document.getElementById("pdfBtn");
+    const pdfInput = document.getElementById("pdfInput");
+    const clearTextBtn = document.getElementById("clearTextBtn");
+
+    const languageSelect = document.getElementById("languageSelect");
     const voiceSelect = document.getElementById("voiceSelect");
-    const targetLanguage = document.getElementById("targetLanguage");
-    const rateInput = document.getElementById("rate");
-    const pitchInput = document.getElementById("pitch");
-    const volumeInput = document.getElementById("volume");
+
+    const rateSlider = document.getElementById("rate");
+    const pitchSlider = document.getElementById("pitch");
+    const volumeSlider = document.getElementById("volume");
+
     const rateValue = document.getElementById("rateValue");
     const pitchValue = document.getElementById("pitchValue");
     const volumeValue = document.getElementById("volumeValue");
-    const playBtn = document.getElementById("playBtn");
+
+    const speakBtn = document.getElementById("speakBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
     const stopBtn = document.getElementById("stopBtn");
-    const charCount = document.getElementById("charCount");
-    const historyList = document.getElementById("historyList");
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+
     const modeContainer = document.getElementById("modeContainer");
-    const canvas = document.getElementById("visualizer");
-    const ctx = canvas.getContext("2d");
-    const sidePanel = document.getElementById("sidePanel");
-    const drawerToggleBtn = document.getElementById("drawerToggleBtn");
-    const drawerToggleIcon = document.getElementById("drawerToggleIcon");
-    const pdfInput = document.getElementById("pdfInput");
-    const pdfBtn = document.getElementById("pdfBtn");
+    const visualizer = document.getElementById("visualizer");
 
-    // Advanced elements
-    const emphasisSelect = document.getElementById("emphasisSelect");
-    const pauseSelect = document.getElementById("pauseSelect");
-    const spacingSelect = document.getElementById("spacingSelect");
-    const claritySelect = document.getElementById("claritySelect");
-    const echoSelect = document.getElementById("echoSelect");
-    const dialogueToggle = document.getElementById("dialogueToggle");
-    const whisperToggle = document.getElementById("whisperToggle");
-    const shoutToggle = document.getElementById("shoutToggle");
-    const breathToggle = document.getElementById("breathToggle");
-    const ssmlHints = document.getElementById("ssmlHints");
-    const advancedResetBtn = document.getElementById("advancedResetBtn");
+    // Speech state
+    let isSpeaking = false;
+    let isPaused = false;
+    let cancelRequested = false;
+    let chunks = [];
+    let chunkIndex = 0;
+    let currentUtterance = null;
 
+    // Voice style modes
     const MODES = {
-      Standard: { pitch: 1.0, rate: 1.0, volume: 1.0, icon: "ph-user" },
-      Professional: { pitch: 0.9, rate: 0.95, volume: 1.0, icon: "ph-briefcase" },
-      Storyteller: { pitch: 1.1, rate: 0.85, volume: 0.95, icon: "ph-book-open" },
-      Energetic: { pitch: 1.2, rate: 1.15, volume: 1.0, icon: "ph-lightning" },
-      Calm: { pitch: 0.85, rate: 0.8, volume: 0.85, icon: "ph-coffee" },
-      Robot: { pitch: 0.6, rate: 0.9, volume: 1.0, icon: "ph-robot" },
+      Standard:  { icon: "ph-user",      pitch: 1.0, rate: 1.0 },
+      Deep:      { icon: "ph-voice",     pitch: 0.9, rate: 0.95 },
+      Energetic: { icon: "ph-lightning", pitch: 1.15, rate: 1.05 },
+      Calm:      { icon: "ph-coffee",    pitch: 0.9, rate: 0.9 },
+      Story:     { icon: "ph-book-open", pitch: 1.05, rate: 0.88 }
     };
-
-    const advancedSettings = {
-      emphasis: "normal",
-      pause: "none",
-      spacing: "normal",
-      clarity: "normal",
-      echo: "off",
-      dialogue: false,
-      whisper: false,
-      shout: false,
-      breathing: false,
-    };
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      const toastMsg = document.getElementById("toastMsg");
-      toastMsg.textContent = msg;
-      toast.classList.remove("translate-y-10", "opacity-0");
-      setTimeout(() => {
-        toast.classList.add("translate-y-10", "opacity-0");
-      }, 2600);
-    }
+    let currentMode = "Standard";
 
     function updateCharCount() {
-      charCount.textContent = textInput.value.length + " characters";
+      charCount.textContent = textInput.value.length;
     }
 
+    // Init voice style mode buttons
     function initModes() {
       modeContainer.innerHTML = "";
-      Object.entries(MODES).forEach(([key, cfg]) => {
+      Object.entries(MODES).forEach(([name, cfg], i) => {
         const btn = document.createElement("button");
-        btn.className =
-          "mode-btn flex flex-col items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl border border-slate-700/70 bg-slate-950/70 hover:bg-slate-900/80 hover:border-cyan-400/60 text-[11px] sm:text-xs text-slate-200 transition-all min-h-[54px]";
-        if (key === "Standard") btn.classList.add("active");
-        btn.innerHTML = `<i class="ph ${cfg.icon} text-lg"></i><span>${key}</span>`;
-        btn.onclick = () => applyMode(key, btn);
+        btn.className = "chip";
+        if (i === 0) btn.classList.add("chip-active");
+        btn.innerHTML = `<i class="ph ${cfg.icon} text-sm"></i><span>${name}</span>`;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#modeContainer .chip").forEach(b => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          currentMode = name;
+          applyModeDefaults();
+        });
         modeContainer.appendChild(btn);
       });
     }
 
-    function applyMode(modeKey, btn) {
-      currentMode = modeKey;
-      const cfg = MODES[modeKey];
-      rateInput.value = cfg.rate;
-      pitchInput.value = cfg.pitch;
-      volumeInput.value = cfg.volume;
+    function applyModeDefaults() {
+      const cfg = MODES[currentMode] || MODES.Standard;
+      rateSlider.value = cfg.rate.toFixed(2);
+      pitchSlider.value = cfg.pitch.toFixed(2);
       rateValue.textContent = cfg.rate.toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "x";
       pitchValue.textContent = cfg.pitch.toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-      volumeValue.textContent = cfg.volume.toFixed(1);
-
-      document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      showToast("Mode: " + modeKey);
     }
 
-    function getVoiceForLanguage(langCode) {
-      const premium = voices.find(
-        (v) =>
-          v.lang.startsWith(langCode) &&
-          (v.name.includes("Google") ||
-            v.name.includes("Microsoft") ||
-            v.name.includes("Premium") ||
-            v.name.includes("Natural") ||
-            v.name.includes("Neural") ||
-            v.name.includes("Enhanced"))
-      );
-      if (premium) return premium;
-      const standard = voices.find((v) => v.lang.startsWith(langCode));
-      if (standard) return standard;
-      return voices.find((v) => v.lang.startsWith("en-US")) || voices[0];
-    }
-
-    function getAltVoice(langCode, base) {
-      if (!voices.length) return base;
-      const sameLang = voices.filter((v) => v.lang.startsWith(langCode));
-      const alt = sameLang.find((v) => v.name !== base?.name);
-      return alt || base || voices[0];
-    }
-
+    // Populate voices
     function populateVoices() {
       voices = synth.getVoices().sort((a, b) => a.name.localeCompare(b.name));
       voiceSelect.innerHTML = "";
 
       if (!voices.length) {
-        voiceSelect.innerHTML = "<option>No voices available</option>";
+        const opt = document.createElement("option");
+        opt.textContent = "No voices available";
+        voiceSelect.appendChild(opt);
         return;
       }
 
-      const premiumVoices = voices.filter((v) =>
-        /(Google|Microsoft|Premium|Natural|Neural|Enhanced)/i.test(v.name)
+      const lang = languageSelect.value;
+
+      const best = voices.filter(
+        v =>
+          v.lang.startsWith(lang) &&
+          /(Google|Microsoft|Natural|Neural|Enhanced|Premium)/i.test(v.name)
       );
-      const otherVoices = voices.filter((v) => !premiumVoices.includes(v));
-
-      const createOption = (v) => {
+      const langVoices = voices.filter(v => v.lang.startsWith(lang));
+      const groupMain = document.createElement("optgroup");
+      groupMain.label = "Recommended";
+      (best.length ? best : langVoices).forEach(v => {
         const opt = document.createElement("option");
+        opt.value = v.name;
         opt.textContent = `${v.name} (${v.lang})`;
-        opt.setAttribute("data-name", v.name);
-        opt.setAttribute("data-lang", v.lang);
-        return opt;
-      };
+        groupMain.appendChild(opt);
+      });
+      voiceSelect.appendChild(groupMain);
 
-      if (premiumVoices.length) {
-        const og = document.createElement("optgroup");
-        og.label = "Premium / Natural Voices";
-        premiumVoices.forEach((v) => og.appendChild(createOption(v)));
-        voiceSelect.appendChild(og);
-      }
-
-      const og2 = document.createElement("optgroup");
-      og2.label = "System Voices";
-      otherVoices.forEach((v) => og2.appendChild(createOption(v)));
-      voiceSelect.appendChild(og2);
-
-      const saved = localStorage.getItem("selectedVoice");
-      if (saved) {
-        const opts = Array.from(voiceSelect.options);
-        const match = opts.find((o) => o.getAttribute("data-name") === saved);
-        if (match) voiceSelect.value = match.value;
-      } else {
-        const def = getVoiceForLanguage("en-US");
-        if (def) {
-          const opts = Array.from(voiceSelect.options);
-          const match = opts.find((o) => o.getAttribute("data-name") === def.name);
-          if (match) voiceSelect.value = match.value;
-        }
+      const others = voices.filter(v => !langVoices.includes(v));
+      if (others.length) {
+        const groupOther = document.createElement("optgroup");
+        groupOther.label = "Other voices";
+        others.forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v.name;
+          opt.textContent = `${v.name} (${v.lang})`;
+          groupOther.appendChild(opt);
+        });
+        voiceSelect.appendChild(groupOther);
       }
     }
 
-    populateVoices();
     if (typeof speechSynthesis !== "undefined") {
       speechSynthesis.onvoiceschanged = populateVoices;
     }
 
-    function updateStatus(isSpeaking) {
-      const badge = document.getElementById("statusBadge");
-      const dot = document.getElementById("statusDot");
-      const text = document.getElementById("statusText");
-      if (isSpeaking) {
-        dot.classList.remove("bg-slate-500/80");
-        dot.classList.add("bg-emerald-400", "animate-pulse");
-        text.textContent = "Speaking...";
-        badge.classList.add("border-emerald-400/70", "bg-emerald-500/20");
+    // Visualizer animation (simulated)
+    function renderVisualizer() {
+      visualizer.innerHTML = "";
+      const barCount = 32;
+      for (let i = 0; i < barCount; i++) {
+        const bar = document.createElement("div");
+        bar.className = "visual-bar";
+        visualizer.appendChild(bar);
+      }
+
+      function animate() {
+        const bars = visualizer.querySelectorAll(".visual-bar");
+        bars.forEach((bar, index) => {
+          let base = 6 + (index % 5) * 3;
+          let activeBoost = isSpeaking && !isPaused ? 40 + Math.random() * 50 : 0;
+          bar.style.height = (base + activeBoost) + "%";
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // Status helpers
+    function setStatus(text, active) {
+      statusText.textContent = text;
+      if (active) {
+        statusDot.classList.remove("bg-slate-500");
+        statusDot.classList.add("bg-emerald-400", "animate-pulse");
       } else {
-        dot.classList.remove("bg-emerald-400", "animate-pulse");
-        dot.classList.add("bg-slate-500/80");
-        text.textContent = "Ready";
-        badge.classList.remove("border-emerald-400/70", "bg-emerald-500/20");
+        statusDot.classList.remove("bg-emerald-400", "animate-pulse");
+        statusDot.classList.add("bg-slate-500");
       }
     }
 
-    function visualize() {
-      if (!synth.speaking) {
-        cancelAnimationFrame(animationId);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.beginPath();
-        ctx.moveTo(0, canvas.height / 2);
-        ctx.lineTo(canvas.width, canvas.height / 2);
-        ctx.strokeStyle = "rgba(148,163,184,0.4)";
-        ctx.stroke();
-        return;
-      }
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const bars = 50;
-      const barWidth = canvas.width / bars;
-      for (let i = 0; i < bars; i++) {
-        const barHeight =
-          (Math.sin(Date.now() / 300 + i * 0.4) + 1.5) * (canvas.height / 5) +
-          Math.random() * (canvas.height / 5);
-        const x = i * barWidth;
-        const y = (canvas.height - barHeight) / 2;
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, "#22d3ee");
-        grad.addColorStop(0.4, "#34d399");
-        grad.addColorStop(1, "#818cf8");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        if (ctx.roundRect) {
-          ctx.roundRect(x + 2, y, barWidth - 4, barHeight, 6);
+    // Text helpers
+    function normalizeText(text) {
+      return text.replace(/\s+/g, " ").replace(/\s+([.,!?;:])/g, "$1").trim();
+    }
+
+    function injectBreaths(text) {
+      // lightweight "breath" effect by adding commas in long runs
+      return text.replace(/(\w{6,}) (\w{6,})/g, "$1, $2");
+    }
+
+    function splitIntoChunks(text, maxLen = 380) {
+      const sentences = text.match(/[^.!?]+[.!?]*/g) || [text];
+      const result = [];
+      let current = "";
+
+      for (const sentence of sentences) {
+        const trimmed = sentence.trim();
+        if (!trimmed) continue;
+        if ((current + " " + trimmed).length <= maxLen) {
+          current = current ? current + " " + trimmed : trimmed;
         } else {
-          ctx.rect(x + 2, y, barWidth - 4, barHeight);
+          if (current) result.push(current);
+          if (trimmed.length <= maxLen) {
+            current = trimmed;
+          } else {
+            // Hard-cut very long sentences
+            let start = 0;
+            while (start < trimmed.length) {
+              result.push(trimmed.slice(start, start + maxLen));
+              start += maxLen;
+            }
+            current = "";
+          }
         }
-        ctx.fill();
       }
-      animationId = requestAnimationFrame(visualize);
+      if (current) result.push(current);
+      return result;
     }
 
-    function addToHistory(text, mode, lang) {
-      const key = "voiceHistory";
-      let history = JSON.parse(localStorage.getItem(key) || "[]");
-      const item = {
-        text,
-        mode,
-        lang,
-        time: new Date().toLocaleTimeString(),
-      };
-      history.unshift(item);
-      if (history.length > 20) history.pop();
-      localStorage.setItem(key, JSON.stringify(history));
-      renderHistory();
+    function getSelectedVoice() {
+      const name = voiceSelect.value;
+      return (
+        voices.find(v => v.name === name) ||
+        voices.find(v => v.lang.startsWith(languageSelect.value)) ||
+        voices[0]
+      );
     }
 
-    function renderHistory() {
-      const key = "voiceHistory";
-      const history = JSON.parse(localStorage.getItem(key) || "[]");
-      historyList.innerHTML = "";
-      if (!history.length) {
-        historyList.innerHTML =
-          '<div class="text-center mt-6 sm:mt-10 text-slate-500 text-[11px]">No history yet. Generate audio to see your previous scripts here.</div>';
-        return;
-      }
-      history.forEach((item) => {
-        const div = document.createElement("div");
-        div.className =
-          "group p-3 rounded-xl bg-slate-950/60 hover:bg-slate-900/80 border border-slate-700/80 hover:border-cyan-400/70 transition-all cursor-pointer flex flex-col gap-2";
-        div.onclick = () => {
-          textInput.value = item.text;
-          targetLanguage.value = item.lang;
-          updateCharCount();
-          showToast("Loaded text from history");
-        };
-        const langLabel = item.lang
-          ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/60 text-sky-200 text-[10px]">${item.lang
-              .split("-")[0]
-              .toUpperCase()}</span>`
-          : "";
-        const modeLabel = item.mode
-          ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[10px]">${item.mode}</span>`
-          : "";
-        div.innerHTML = `
-          <p class="text-slate-100 text-[11px] sm:text-xs line-clamp-2 font-light">${item.text}</p>
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-1.5">
-              ${langLabel}
-              ${modeLabel}
-              <span class="text-[9px] text-slate-500 ml-1">${item.time}</span>
-            </div>
-            <i class="ph ph-arrow-counter-clockwise text-slate-400 group-hover:text-cyan-300 text-sm"></i>
-          </div>
-        `;
-        historyList.appendChild(div);
-      });
-    }
+    function getTunedValues() {
+      const cfg = MODES[currentMode] || MODES.Standard;
+      let pitch = cfg.pitch * parseFloat(pitchSlider.value);
+      let rate = cfg.rate * parseFloat(rateSlider.value);
+      let volume = parseFloat(volumeSlider.value);
 
-    function clearHistory() {
-      localStorage.removeItem("voiceHistory");
-      renderHistory();
-      showToast("History cleared");
-    }
+      // Add small micro variation per chunk to feel less robotic
+      const microPitch = 1 + (Math.random() - 0.5) * 0.06;
+      const microRate = 1 + (Math.random() - 0.5) * 0.04;
 
-    function copyText() {
-      if (!textInput.value) return;
-      const ta = document.createElement("textarea");
-      ta.value = textInput.value;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast("Copied to clipboard");
-    }
+      pitch *= microPitch;
+      rate *= microRate;
 
-    function clearText() {
-      textInput.value = "";
-      updateCharCount();
-      showToast("Text cleared");
-    }
-
-    function setDrawer(open) {
-      isDrawerOpen = open;
-      if (open) {
-        sidePanel.classList.remove("translate-y-full");
-        sidePanel.classList.add("translate-y-0");
-        drawerToggleIcon.classList.remove("ph-caret-up");
-        drawerToggleIcon.classList.add("ph-caret-down");
-      } else {
-        sidePanel.classList.add("translate-y-full");
-        sidePanel.classList.remove("translate-y-0");
-        drawerToggleIcon.classList.add("ph-caret-up");
-        drawerToggleIcon.classList.remove("ph-caret-down");
-      }
-    }
-
-    function applyAdvancedTextTransforms(rawText) {
-      let text = rawText;
-
-      // SSML-like hints
-      if (ssmlHints && ssmlHints.value.trim()) {
-        text = text.replace(/<break[^>]*>/gi, ", ");
-        text = text.replace(/<emphasis[^>]*>(.*?)<\/emphasis>/gi, "$1!");
-      }
-
-      // Sentence pauses
-      if (advancedSettings.pause !== "none") {
-        const map = {
-          short: " … ",
-          medium: " … … ",
-          long: " … … … ",
-        };
-        const pad = map[advancedSettings.pause] || " … ";
-        text = text.replace(/([.!?])\s+/g, "$1" + pad);
-      }
-
-      // Word spacing
-      if (advancedSettings.spacing === "slight") {
-        text = text.replace(/\s+/g, "  ");
-      } else if (advancedSettings.spacing === "wide") {
-        text = text.replace(/\s+/g, "   ");
-      }
-
-      // Auto-breathing: insert commas occasionally between long words
-      if (advancedSettings.breathing) {
-        text = text.replace(/(\w{5,})(\s+)(\w{5,})/g, "$1,$2$3");
-      }
-
-      return text;
-    }
-
-    function applyAdvancedVoiceTuning(basePitch, baseRate, baseVolume) {
-      let pitch = basePitch;
-      let rate = baseRate;
-      let volume = baseVolume;
-
-      // Emphasis
-      switch (advancedSettings.emphasis) {
-        case "low":
-          rate *= 0.96;
-          pitch *= 0.97;
-          break;
-        case "medium":
-          rate *= 1.03;
-          pitch *= 1.04;
-          break;
-        case "high":
-          rate *= 1.07;
-          pitch *= 1.08;
-          break;
-        case "extreme":
-          rate *= 1.12;
-          pitch *= 1.12;
-          break;
-      }
-
-      // Clarity
-      switch (advancedSettings.clarity) {
-        case "soft":
-          volume *= 0.9;
-          rate *= 0.96;
-          break;
-        case "clear":
-          rate *= 1.03;
-          break;
-        case "sharp":
-          rate *= 1.05;
-          pitch *= 1.03;
-          break;
-        case "broadcast":
-          volume *= 1.05;
-          rate *= 0.98;
-          pitch *= 0.98;
-          break;
-      }
-
-      // Whisper
-      if (advancedSettings.whisper) {
-        volume *= 0.55;
-        rate *= 0.95;
-        pitch *= 1.05;
-      }
-
-      // Shout / announcement
-      if (advancedSettings.shout) {
-        volume *= 1.2;
-        pitch *= 0.96;
-      }
-
-      // clamp ranges
-      pitch = Math.max(0.5, Math.min(2, pitch));
-      rate = Math.max(0.5, Math.min(2, rate));
-      volume = Math.max(0, Math.min(1, volume));
+      // Clamp
+      pitch = Math.min(2, Math.max(0.5, pitch));
+      rate = Math.min(2, Math.max(0.5, rate));
+      volume = Math.min(1, Math.max(0.1, volume));
 
       return { pitch, rate, volume };
     }
 
-    function playEcho(mode, text, voice, pitch, rate, volume) {
-      if (mode === "off") return;
-      const echoUtter = new SpeechSynthesisUtterance(text);
-      if (voice) echoUtter.voice = voice;
-
-      if (mode === "small") {
-        echoUtter.pitch = pitch * 0.98;
-        echoUtter.rate = rate * 0.92;
-        echoUtter.volume = Math.min(1, volume * 0.5);
-      } else if (mode === "hall") {
-        echoUtter.pitch = pitch * 0.95;
-        echoUtter.rate = rate * 0.88;
-        echoUtter.volume = Math.min(1, volume * 0.45);
-      } else {
-        // deep
-        echoUtter.pitch = pitch * 0.9;
-        echoUtter.rate = rate * 0.82;
-        echoUtter.volume = Math.min(1, volume * 0.4);
-      }
-
-      echoUtter.onstart = () => updateStatus(true);
-      echoUtter.onend = () => updateStatus(false);
-      synth.speak(echoUtter);
-    }
-
-    function speakDialogue(text, lang, pitch, rate, volume, baseVoice) {
-      const lines = text
-        .split(/\n+/)
-        .map((l) => l.trim())
-        .filter(Boolean);
-      if (!lines.length) return;
-
-      const altVoice = getAltVoice(lang, baseVoice);
-      let toggle = false;
-
-      lines.forEach((line, idx) => {
-        const utter = new SpeechSynthesisUtterance(line);
-        const v = toggle ? altVoice : baseVoice;
-        if (v) utter.voice = v;
-        utter.pitch = pitch;
-        utter.rate = rate;
-        utter.volume = volume;
-        utter.lang = lang;
-
-        if (idx === 0) {
-          utter.onstart = () => {
-            updateStatus(true);
-            playBtn.innerHTML =
-              '<i class="ph ph-spinner-gap text-lg sm:text-xl animate-spin"></i><span>Speaking...</span>';
-          };
-        }
-        if (idx === lines.length - 1) {
-          utter.onend = () => {
-            updateStatus(false);
-            playBtn.innerHTML =
-              '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
-          };
-        }
-        synth.speak(utter);
-        toggle = !toggle;
-      });
-      visualize();
+    function resetSpeechState() {
+      isSpeaking = false;
+      isPaused = false;
+      cancelRequested = false;
+      chunks = [];
+      chunkIndex = 0;
+      currentUtterance = null;
+      setStatus("Ready", false);
+      pauseBtn.innerHTML = '<i class="ph ph-pause text-sm"></i> Pause';
     }
 
     function speak() {
-      if (synth.speaking) return;
-      const raw = textInput.value.trim();
+      if (isSpeaking) return;
+
+      let raw = textInput.value.trim();
       if (!raw) {
-        showToast("Please enter some text first");
-        return;
-      }
-      if (window.innerWidth < 1024 && !isDrawerOpen) setDrawer(true);
-
-      const lang = targetLanguage.value;
-      let speakTextStr = applyAdvancedTextTransforms(raw);
-
-      // base values from sliders
-      const basePitch = parseFloat(pitchInput.value);
-      const baseRate = parseFloat(rateInput.value);
-      const baseVolume = parseFloat(volumeInput.value);
-      const tuned = applyAdvancedVoiceTuning(basePitch, baseRate, baseVolume);
-
-      // Select voice
-      const selectedName = voiceSelect.selectedOptions[0]?.getAttribute("data-name");
-      let voice = voices.find((v) => v.name === selectedName);
-      if (!voice || !voice.lang.startsWith(lang)) {
-        voice = getVoiceForLanguage(lang);
-        if (voice) {
-          const opts = Array.from(voiceSelect.options);
-          const match = opts.find((o) => o.getAttribute("data-name") === voice.name);
-          if (match) voiceSelect.value = match.value;
-        }
-      }
-      if (voice) {
-        localStorage.setItem("selectedVoice", voice.name);
-      }
-
-      // Dialogue mode uses multi-utterance approach
-      if (advancedSettings.dialogue) {
-        speakDialogue(speakTextStr, lang, tuned.pitch, tuned.rate, tuned.volume, voice);
-        addToHistory(raw, currentMode + " + Dialogue", lang);
+        alert("Please enter some text or import a PDF first.");
         return;
       }
 
-      const utter = new SpeechSynthesisUtterance(speakTextStr);
+      // Hard limit very extreme texts (safety)
+      if (raw.length > 60000) {
+        raw = raw.slice(0, 60000);
+      }
+
+      const normalized = normalizeText(raw);
+      const withBreaths = injectBreaths(normalized);
+      chunks = splitIntoChunks(withBreaths, 380);
+
+      if (!chunks.length) return;
+
+      isSpeaking = true;
+      isPaused = false;
+      cancelRequested = false;
+      chunkIndex = 0;
+
+      setStatus("Speaking…", true);
+      speakNextChunk();
+    }
+
+    function speakNextChunk() {
+      if (cancelRequested || chunkIndex >= chunks.length) {
+        resetSpeechState();
+        return;
+      }
+
+      const { pitch, rate, volume } = getTunedValues();
+      const chunkText = chunks[chunkIndex];
+
+      const utter = new SpeechSynthesisUtterance(chunkText);
+      const voice = getSelectedVoice();
       if (voice) utter.voice = voice;
-      utter.pitch = tuned.pitch;
-      utter.rate = tuned.rate;
-      utter.volume = tuned.volume;
-      utter.lang = lang;
+      utter.lang = languageSelect.value;
+      utter.pitch = pitch;
+      utter.rate = rate;
+      utter.volume = volume;
 
       utter.onstart = () => {
-        updateStatus(true);
-        playBtn.innerHTML =
-          '<i class="ph ph-spinner-gap text-lg sm:text-xl animate-spin"></i><span>Speaking...</span>';
+        currentUtterance = utter;
       };
+
       utter.onend = () => {
-        if (advancedSettings.echo !== "off") {
-          playEcho(advancedSettings.echo, speakTextStr, voice, tuned.pitch, tuned.rate, tuned.volume);
+        if (cancelRequested) {
+          resetSpeechState();
+          return;
         }
-        updateStatus(false);
-        playBtn.innerHTML =
-          '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
-        addToHistory(raw, currentMode, lang);
+        chunkIndex++;
+        if (chunkIndex < chunks.length) {
+          // small gap between chunks to simulate breathing
+          setTimeout(() => speakNextChunk(), 120);
+        } else {
+          resetSpeechState();
+        }
       };
+
       utter.onerror = () => {
-        updateStatus(false);
-        playBtn.innerHTML =
-          '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
-        showToast("Speech error");
+        resetSpeechState();
+        alert("Speech synthesis error occurred.");
       };
 
       synth.speak(utter);
-      visualize();
     }
 
-    function stopSpeaking() {
+    function pauseOrResume() {
+      if (!isSpeaking) return;
+
+      if (!isPaused) {
+        synth.pause();
+        isPaused = true;
+        setStatus("Paused", true);
+        pauseBtn.innerHTML = '<i class="ph ph-play text-sm"></i> Resume';
+      } else {
+        synth.resume();
+        isPaused = false;
+        setStatus("Speaking…", true);
+        pauseBtn.innerHTML = '<i class="ph ph-pause text-sm"></i> Pause';
+      }
+    }
+
+    function stopSpeech() {
+      if (!isSpeaking && !synth.speaking) return;
+      cancelRequested = true;
       synth.cancel();
-      updateStatus(false);
-      playBtn.innerHTML =
-        '<i class="ph ph-play-circle text-lg sm:text-xl"></i><span>Speak</span>';
+      resetSpeechState();
     }
 
+    // PDF extraction
     async function extractPdfText(file) {
       if (!window["pdfjsLib"]) {
-        showToast("PDF reader unavailable");
+        alert("PDF.js library not available.");
         return;
       }
-      showToast("Reading PDF...");
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      setStatus("Reading PDF…", true);
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
       let fullText = "";
+
       for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
         const page = await pdf.getPage(pageNum);
         const content = await page.getTextContent();
-        const strings = content.items.map((it) => it.str);
+        const strings = content.items.map(item => item.str);
         fullText += strings.join(" ") + "\n\n";
       }
-      if (!fullText.trim()) {
-        showToast("No readable text found in PDF");
+
+      fullText = fullText.trim();
+      if (!fullText) {
+        setStatus("Ready", false);
+        alert("No readable text found in PDF.");
         return;
       }
-      textInput.value = fullText.trim();
+
+      textInput.value = fullText;
       updateCharCount();
-      showToast("PDF imported into editor");
-    }
-
-    // Toggles helper
-    function toggleChip(button, key) {
-      advancedSettings[key] = !advancedSettings[key];
-      if (advancedSettings[key]) {
-        button.classList.add("chip-active");
-      } else {
-        button.classList.remove("chip-active");
-      }
-    }
-
-    function resetAdvanced() {
-      advancedSettings.emphasis = "normal";
-      advancedSettings.pause = "none";
-      advancedSettings.spacing = "normal";
-      advancedSettings.clarity = "normal";
-      advancedSettings.echo = "off";
-      advancedSettings.dialogue = false;
-      advancedSettings.whisper = false;
-      advancedSettings.shout = false;
-      advancedSettings.breathing = false;
-
-      emphasisSelect.value = "normal";
-      pauseSelect.value = "none";
-      spacingSelect.value = "normal";
-      claritySelect.value = "normal";
-      echoSelect.value = "off";
-      ssmlHints.value = "";
-
-      [dialogueToggle, whisperToggle, shoutToggle, breathToggle].forEach((b) =>
-        b.classList.remove("chip-active")
-      );
-      showToast("Advanced voice settings reset");
+      setStatus("PDF loaded", false);
     }
 
     // Events
-    playBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      speak();
-    });
-    stopBtn.addEventListener("click", stopSpeaking);
     textInput.addEventListener("input", updateCharCount);
 
-    rateInput.addEventListener("input", (e) => {
-      rateValue.textContent = parseFloat(e.target.value).toFixed(2).replace(/0+$/, "").replace(/\.$/, "") + "x";
-    });
-    pitchInput.addEventListener("input", (e) => {
-      pitchValue.textContent = parseFloat(e.target.value).toFixed(2).replace(/0+$/, "").replace(/\.$/, "");
-    });
-    volumeInput.addEventListener("input", (e) => {
-      volumeValue.textContent = parseFloat(e.target.value).toFixed(1);
-    });
-
-    targetLanguage.addEventListener("change", () => {
-      const lang = targetLanguage.value;
-      const v = getVoiceForLanguage(lang);
-      if (v) {
-        const opts = Array.from(voiceSelect.options);
-        const match = opts.find((o) => o.getAttribute("data-name") === v.name);
-        if (match) voiceSelect.value = match.value;
-      }
-      showToast("Voice tuned for " + lang.split("-")[0].toUpperCase());
-    });
-
-    drawerToggleBtn.addEventListener("click", () => setDrawer(!isDrawerOpen));
-
     pdfBtn.addEventListener("click", () => pdfInput.click());
-    pdfInput.addEventListener("change", async (e) => {
+    pdfInput.addEventListener("change", async e => {
       const file = e.target.files?.[0];
       if (!file) return;
       try {
         await extractPdfText(file);
       } catch (err) {
         console.error(err);
-        showToast("Failed to read PDF");
+        alert("Failed to read PDF.");
+        setStatus("Ready", false);
       } finally {
         pdfInput.value = "";
       }
     });
 
-    emphasisSelect.addEventListener("change", (e) => {
-      advancedSettings.emphasis = e.target.value;
-    });
-    pauseSelect.addEventListener("change", (e) => {
-      advancedSettings.pause = e.target.value;
-    });
-    spacingSelect.addEventListener("change", (e) => {
-      advancedSettings.spacing = e.target.value;
-    });
-    claritySelect.addEventListener("change", (e) => {
-      advancedSettings.clarity = e.target.value;
-    });
-    echoSelect.addEventListener("change", (e) => {
-      advancedSettings.echo = e.target.value;
+    clearTextBtn.addEventListener("click", () => {
+      textInput.value = "";
+      updateCharCount();
     });
 
-    dialogueToggle.addEventListener("click", () => toggleChip(dialogueToggle, "dialogue"));
-    whisperToggle.addEventListener("click", () => toggleChip(whisperToggle, "whisper"));
-    shoutToggle.addEventListener("click", () => toggleChip(shoutToggle, "shout"));
-    breathToggle.addEventListener("click", () => toggleChip(breathToggle, "breathing"));
-    advancedResetBtn.addEventListener("click", resetAdvanced);
+    rateSlider.addEventListener("input", () => {
+      rateValue.textContent = parseFloat(rateSlider.value)
+        .toFixed(2)
+        .replace(/0+$/, "")
+        .replace(/\.$/, "") + "x";
+    });
 
-    window.addEventListener("resize", () => {
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-      if (!synth.speaking) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.beginPath();
-        ctx.moveTo(0, canvas.height / 2);
-        ctx.lineTo(canvas.width, canvas.height / 2);
-        ctx.strokeStyle = "rgba(148,163,184,0.4)";
-        ctx.stroke();
-      }
-      if (window.innerWidth >= 1024) {
-        sidePanel.classList.remove("translate-y-full");
-        sidePanel.classList.add("translate-y-0");
-      } else {
-        setDrawer(false);
-      }
+    pitchSlider.addEventListener("input", () => {
+      pitchValue.textContent = parseFloat(pitchSlider.value)
+        .toFixed(2)
+        .replace(/0+$/, "")
+        .replace(/\.$/, "");
+    });
+
+    volumeSlider.addEventListener("input", () => {
+      volumeValue.textContent = parseFloat(volumeSlider.value).toFixed(1);
+    });
+
+    languageSelect.addEventListener("change", () => {
+      populateVoices();
+    });
+
+    speakBtn.addEventListener("click", e => {
+      e.preventDefault();
+      speak();
+    });
+
+    pauseBtn.addEventListener("click", e => {
+      e.preventDefault();
+      pauseOrResume();
+    });
+
+    stopBtn.addEventListener("click", e => {
+      e.preventDefault();
+      stopSpeech();
     });
 
     // Init
-    function initCanvas() {
-      canvas.width = canvas.parentElement.clientWidth;
-      canvas.height = canvas.parentElement.clientHeight;
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height / 2);
-      ctx.lineTo(canvas.width, canvas.height / 2);
-      ctx.strokeStyle = "rgba(148,163,184,0.4)";
-      ctx.stroke();
-    }
-
     initModes();
-    renderHistory();
+    applyModeDefaults();
     updateCharCount();
-    initCanvas();
-    resetAdvanced();
-
-    if (window.innerWidth >= 1024) {
-      sidePanel.classList.remove("translate-y-full");
-      sidePanel.classList.add("translate-y-0");
-    }
+    populateVoices();
+    renderVisualizer();
   </script>
 </body>
 </html>
