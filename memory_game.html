@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultimate Game Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Russo+One&display=swap');
+
+        :root {
+            --primary-bg: #0f172a;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --neon-blue: #38bdf8;
+            --neon-green: #4ade80;
+            --neon-red: #ef4444;
+            --neon-purple: #c084fc;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(125deg, #0f172a, #1e1b4b, #1e293b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            overflow: hidden;
+            touch-action: none; /* Prevent browser zooming/scrolling */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Global Animations --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 80% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes merge-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes pulse-glow { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); } 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); } }
+        @keyframes heartBeat { 0% { transform: scale(1); } 25% { transform: scale(1.3); } 50% { transform: scale(1); } 75% { transform: scale(1.3); } 100% { transform: scale(1); } }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .screen {
+            display: none;
+            height: 100vh;
+            height: 100dvh; 
+            width: 100vw;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease-out;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .screen.active { display: flex; }
+
+        /* --- HUD (Heads Up Display) Styles --- */
+        .hud-nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        .stat-capsule {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 70px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stat-capsule::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 50%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.05), transparent);
+            pointer-events: none;
+        }
+
+        .stat-capsule:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .stat-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.25rem;
+            line-height: 1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stat-value.pop-anim { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* --- Dashboard Styles --- */
+        .game-card {
+            background: linear-gradient(160deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.02) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            background: linear-gradient(160deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 20px 40px -10px rgba(56, 189, 248, 0.2);
+        }
+        .game-card:active { transform: scale(0.98); }
+
+        /* --- Memory Game Specifics --- */
+        .mem-cell {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.05), 0 4px 8px rgba(0,0,0,0.2);
+            border: 2px solid transparent;
+            position: relative;
+        }
+        .mem-cell:active { transform: scale(0.92); }
+        .mem-cell.highlight { 
+            background-color: var(--neon-blue); 
+            box-shadow: 0 0 20px var(--neon-blue), inset 0 0 10px rgba(255,255,255,0.5); 
+            transform: scale(1.05);
+            border-color: white;
+            z-index: 10;
+        }
+        .mem-cell.correct { 
+            background-color: var(--neon-green); 
+            box-shadow: 0 0 20px var(--neon-green);
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border-color: #bbf7d0;
+        }
+        .mem-cell.wrong { 
+            background-color: var(--neon-red); 
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; 
+            box-shadow: 0 0 15px var(--neon-red);
+        }
+        .mem-cell.missed { 
+            background-color: #fbbf24; 
+            opacity: 0.8;
+            animation: pulse-glow 2s infinite;
+        }
+
+        /* --- Math Game Specifics --- */
+        .math-btn {
+            background: linear-gradient(145deg, #2563eb, #1d4ed8);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.2s;
+            box-shadow: 0 8px 0 #1e3a8a, 0 15px 20px rgba(0,0,0,0.2);
+            position: relative;
+            top: 0;
+        }
+        .math-btn:active { 
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #1e3a8a, 0 8px 10px rgba(0,0,0,0.2);
+        }
+        .math-btn.correct { 
+            background: linear-gradient(145deg, #22c55e, #16a34a) !important; 
+            box-shadow: 0 8px 0 #14532d !important;
+        }
+        .math-btn.wrong { 
+            background: linear-gradient(145deg, #ef4444, #dc2626) !important; 
+            box-shadow: 0 8px 0 #7f1d1d !important;
+            opacity: 0.8;
+        }
+
+        /* --- 2048 Game Specifics --- */
+        .grid-2048 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 12px;
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .tile-container {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 10;
+        }
+
+        .tile-slot {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            width: 100%;
+            height: 100%;
+        }
+
+        .tile {
+            position: absolute;
+            width: calc(25% - 9px); 
+            height: calc(25% - 9px); 
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: 2rem;
+            color: #1e293b;
+            transition: transform 0.15s ease-in-out, left 0.15s ease-in-out, top 0.15s ease-in-out;
+            animation: pop 0.2s ease-out backwards;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .tile.merged {
+            animation: merge-pulse 0.2s ease-in-out backwards;
+            z-index: 20;
+        }
+
+        /* Tile Colors */
+        .t-2 { background: #eee4da; color: #776e65; }
+        .t-4 { background: #ede0c8; color: #776e65; }
+        .t-8 { background: #f2b179; color: #f9f6f2; }
+        .t-16 { background: #f59563; color: #f9f6f2; }
+        .t-32 { background: #f67c5f; color: #f9f6f2; }
+        .t-64 { background: #f65e3b; color: #f9f6f2; }
+        .t-128 { background: #edcf72; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 10px #edcf72; }
+        .t-256 { background: #edcc61; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 15px #edcc61; }
+        .t-512 { background: #edc850; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 20px #edc850; }
+        .t-1024 { background: #edc53f; color: #f9f6f2; font-size: 1.5rem; box-shadow: 0 0 25px #edc53f; }
+        .t-2048 { background: #edc22e; color: #f9f6f2; font-size: 1.5rem; box-shadow: 0 0 30px #edc22e, inset 0 0 10px white; }
+        .t-super { background: #3c3a32; color: #f9f6f2; font-size: 1.2rem; }
+
+        /* --- Level Up Overlay --- */
+        #level-up-overlay {
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        #level-up-overlay.show { opacity: 1; }
+        .lvl-text {
+            font-family: 'Russo One', sans-serif;
+            text-shadow: 0 4px 0 #0f172a, 0 0 20px rgba(255,255,255,0.5);
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= DASHBOARD SCREEN ================= -->
+    <div id="dashboard-screen" class="screen active items-center justify-center p-6 relative">
+        <!-- Floating Elements Background -->
+        <div class="absolute inset-0 overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[10%] left-[10%] w-64 h-64 bg-purple-600/20 rounded-full blur-3xl animate-[float_6s_ease-in-out_infinite]"></div>
+            <div class="absolute bottom-[10%] right-[10%] w-80 h-80 bg-blue-600/20 rounded-full blur-3xl animate-[float_8s_ease-in-out_infinite_reverse]"></div>
+        </div>
+
+        <div class="text-center mb-8 animate-[float_4s_ease-in-out_infinite] mt-auto md:mt-0 z-10">
+            <h1 class="text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-sky-300 to-sky-500 drop-shadow-2xl" style="font-family: 'Russo One', sans-serif; -webkit-text-stroke: 1px rgba(255,255,255,0.1);">
+                ARCADE<br><span class="text-5xl md:text-6xl text-purple-300">HUB</span>
+            </h1>
+            <p class="text-slate-300 mt-4 text-lg font-medium tracking-wide bg-slate-900/50 px-4 py-1 rounded-full inline-block backdrop-blur-sm border border-slate-700/50">Select your challenge</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mb-auto md:mb-0 z-10 pb-10">
+            <!-- Game Card 1: Memory -->
+            <div onclick="app.switchScreen('memory')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fas fa-brain text-9xl text-white transform rotate-12"></i>
+                </div>
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-sky-500/30 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-th"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Pattern Recall</h3>
+                <p class="text-sm text-slate-300">Test your visual memory. Watch, remember, repeat.</p>
+                <div class="mt-4 px-4 py-1 rounded-full bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase tracking-wider">Visual Memory</div>
+            </div>
+
+            <!-- Game Card 2: Math -->
+            <div onclick="app.switchScreen('math')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fas fa-calculator text-9xl text-white transform -rotate-12"></i>
+                </div>
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-purple-500/30 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-plus-minus"></i>
+                </div>
+                <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Math Master</h3>
+                <p class="text-sm text-slate-300">Race against time. Solve equations from Grades 1-12.</p>
+                <div class="mt-4 px-4 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider">Logic & Speed</div>
+            </div>
+
+            <!-- Game Card 3: 2048 (NEW) -->
+            <div onclick="app.switchScreen('2048')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                    <i class="fas fa-border-all text-9xl text-white transform rotate-45"></i>
+                </div>
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 text-white flex items-center justify-center text-3xl mb-4 shadow-lg shadow-orange-500/30 group-hover:scale-110 transition-transform font-['Russo_One']">
+                    2048
+                </div>
+                <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">2048 Classic</h3>
+                <p class="text-sm text-slate-300">Merge tiles to reach 2048. Slide to combine numbers!</p>
+                <div class="mt-4 px-4 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-bold uppercase tracking-wider">Strategy Puzzle</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MEMORY GAME SCREEN ================= -->
+    <div id="memory-screen" class="screen">
+        <nav class="hud-nav flex justify-between items-center">
+            <button onclick="app.goHome()" class="w-10 h-10 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition-colors active:scale-95">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="flex gap-3">
+                <div class="stat-capsule border-b-2 border-b-sky-500">
+                    <span class="stat-label">Level</span>
+                    <span id="mem-level" class="stat-value text-sky-400">1</span>
+                </div>
+                <div class="stat-capsule border-b-2 border-b-purple-500 min-w-[90px]">
+                    <span class="stat-label">Score</span>
+                    <span id="mem-score" class="stat-value text-white">0</span>
+                </div>
+                <div class="stat-capsule border-b-2 border-b-red-500">
+                    <span class="stat-label">Lives</span>
+                    <div id="mem-lives" class="flex gap-1 mt-0.5 text-sm text-red-500">
+                        <i class="fas fa-heart"></i><i class="fas fa-heart"></i><i class="fas fa-heart"></i>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="flex-grow flex flex-col items-center justify-center p-4 relative w-full">
+            <div id="mem-status" class="h-10 mb-2 flex items-center justify-center font-bold text-xl text-slate-200 tracking-wide drop-shadow-md">Press Start</div>
+            <div id="mem-board" class="grid gap-3 bg-slate-800/40 p-4 rounded-3xl border border-white/5 backdrop-blur-md shadow-2xl transition-all duration-300" style="width: 90vw; max-width: 450px; aspect-ratio: 1/1;"></div>
+            <div class="w-full max-w-[450px] mt-8 h-2 bg-slate-800 rounded-full overflow-hidden opacity-0 transition-opacity border border-slate-700" id="mem-timer-cont">
+                <div id="mem-timer-bar" class="h-full bg-gradient-to-r from-sky-400 to-blue-500 w-full shadow-[0_0_10px_rgba(56,189,248,0.5)]"></div>
+            </div>
+            <button id="mem-start-btn" class="absolute bottom-12 left-1/2 -translate-x-1/2 w-56 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-500/30 transition-all active:scale-95 z-10 text-xl font-['Russo_One'] tracking-wider border-t border-white/20">
+                START GAME
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= MATH GAME SCREEN ================= -->
+    <div id="math-screen" class="screen">
+        <nav class="hud-nav flex justify-between items-center">
+            <button onclick="app.goHome()" class="w-10 h-10 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition-colors active:scale-95">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="flex gap-3">
+                 <div class="stat-capsule border-b-2 border-b-yellow-500">
+                    <span class="stat-label">Time</span>
+                    <span id="math-timer" class="stat-value text-yellow-400">60</span>
+                </div>
+                <div class="stat-capsule border-b-2 border-b-green-500 min-w-[90px]">
+                    <span class="stat-label">Score</span>
+                    <span id="math-score" class="stat-value text-white">0</span>
+                </div>
+            </div>
+        </nav>
+        <div id="math-menu" class="flex-grow flex flex-col items-center justify-center p-6 w-full max-w-md mx-auto">
+            <h2 class="text-3xl font-black mb-8 text-white text-center font-['Russo_One'] tracking-wide drop-shadow-lg">SELECT DIFFICULTY</h2>
+            <button onclick="mathGame.startGame('easy')" class="w-full mb-4 bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600 p-5 rounded-2xl flex items-center gap-5 transition-all group active:scale-95 shadow-lg">
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 text-green-400 flex items-center justify-center font-bold text-xl border border-green-500/30">1</div>
+                <div class="text-left"><div class="font-bold text-white text-lg group-hover:text-green-400 transition-colors">Elementary</div><div class="text-xs text-slate-400 uppercase tracking-wider font-bold">Grades 1-5</div></div>
+            </button>
+            <button onclick="mathGame.startGame('medium')" class="w-full mb-4 bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600 p-5 rounded-2xl flex items-center gap-5 transition-all group active:scale-95 shadow-lg">
+                <div class="w-12 h-12 rounded-xl bg-yellow-500/20 text-yellow-400 flex items-center justify-center font-bold text-xl border border-yellow-500/30">2</div>
+                <div class="text-left"><div class="font-bold text-white text-lg group-hover:text-yellow-400 transition-colors">Middle School</div><div class="text-xs text-slate-400 uppercase tracking-wider font-bold">Grades 6-8</div></div>
+            </button>
+            <button onclick="mathGame.startGame('hard')" class="w-full bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600 p-5 rounded-2xl flex items-center gap-5 transition-all group active:scale-95 shadow-lg">
+                <div class="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-bold text-xl border border-red-500/30">3</div>
+                <div class="text-left"><div class="font-bold text-white text-lg group-hover:text-red-400 transition-colors">High School</div><div class="text-xs text-slate-400 uppercase tracking-wider font-bold">Grades 9-12</div></div>
+            </button>
+        </div>
+        <div id="math-play-area" class="hidden flex-grow flex flex-col items-center justify-center p-4 w-full max-w-lg mx-auto">
+            <div class="w-full bg-slate-800/60 backdrop-blur-md rounded-3xl p-10 mb-8 border border-white/10 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1.5 bg-slate-700"><div id="math-progress" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 w-full origin-left transition-transform duration-1000 ease-linear shadow-[0_0_10px_rgba(192,132,252,0.5)]"></div></div>
+                <div id="math-question" class="text-5xl sm:text-6xl font-black text-white mb-2 font-['Russo_One'] tracking-wider drop-shadow-lg">24 + 12</div>
+                <div class="text-sm text-sky-300 font-bold uppercase tracking-widest mt-2">Solve it!</div>
+            </div>
+            <div id="math-options" class="grid grid-cols-2 gap-4 w-full"></div>
+        </div>
+    </div>
+
+    <!-- ================= 2048 GAME SCREEN ================= -->
+    <div id="2048-screen" class="screen">
+        <nav class="hud-nav flex justify-between items-center">
+            <button onclick="app.goHome()" class="w-10 h-10 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition-colors active:scale-95">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="flex gap-3">
+                 <div class="stat-capsule border-b-2 border-b-orange-500">
+                    <span class="stat-label">Best</span>
+                    <span id="2048-best" class="stat-value text-orange-400">0</span>
+                </div>
+                <div class="stat-capsule border-b-2 border-b-yellow-500 min-w-[90px]">
+                    <span class="stat-label">Score</span>
+                    <span id="2048-score" class="stat-value text-white">0</span>
+                </div>
+                <button onclick="game2048.reset()" class="w-10 h-10 rounded-full bg-slate-700/50 hover:bg-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition-colors active:scale-95">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div class="flex-grow flex flex-col items-center justify-center p-6 relative w-full overflow-hidden">
+            
+            <div class="text-center mb-6">
+                 <p class="text-slate-400 text-sm md:text-base font-medium">Swipe or use Arrow Keys to join tiles</p>
+                 <p class="text-orange-400 text-xs uppercase tracking-widest font-bold mt-1">Join 2 + 2 = 4</p>
+            </div>
+
+            <!-- Game Board Wrapper to maintain Aspect Ratio -->
+            <div class="relative w-full max-w-[400px] aspect-square">
+                 <div id="grid-2048" class="grid-2048 w-full h-full shadow-2xl shadow-black/50 border border-slate-600">
+                     <!-- 16 Background Slots -->
+                     <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+                     <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+                     <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+                     <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+                     
+                     <!-- Dynamic Tiles Layer -->
+                     <div id="tile-container" class="tile-container">
+                        <!-- Tiles injected via JS -->
+                     </div>
+                 </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Level Up Overlay -->
+    <div id="level-up-overlay" class="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm">
+        <h2 class="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-orange-500 lvl-text drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)]">LEVEL UP!</h2>
+        <p class="text-white text-xl font-bold mt-4 animate-bounce">Keep it up!</p>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="common-modal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-slate-800 border-2 border-slate-700/50 p-8 rounded-[2rem] shadow-2xl max-w-sm w-full text-center transform transition-transform scale-100 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-transparent via-sky-500 to-transparent opacity-50"></div>
+            <h2 id="modal-title" class="text-3xl font-black mb-2 text-white font-['Russo_One'] tracking-wide">GAME OVER</h2>
+            <p id="modal-msg" class="text-slate-400 mb-8 font-medium">Good effort!</p>
+            <div class="bg-slate-900/50 rounded-2xl p-6 mb-8 border border-white/5">
+                <div class="text-xs text-slate-500 uppercase tracking-[0.2em] font-bold mb-2">Final Score</div>
+                <div id="modal-score" class="text-5xl font-black text-white font-['Russo_One'] drop-shadow-lg">0</div>
+            </div>
+            <button onclick="app.closeModal()" class="w-full bg-white text-slate-900 font-black py-4 rounded-xl hover:bg-slate-200 transition-colors active:scale-95 text-lg uppercase tracking-wide">Play Again</button>
+            <button onclick="app.goHome()" class="mt-4 text-slate-500 text-sm hover:text-white font-bold tracking-wide transition-colors p-2">BACK TO MENU</button>
+        </div>
+    </div>
+
+    <script>
+        // --- HELPER: ANIMATE NUMBERS ---
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.classList.add('pop-anim');
+                    setTimeout(()=> obj.classList.remove('pop-anim'), 300);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function triggerLevelUp() {
+            const el = document.getElementById('level-up-overlay');
+            el.classList.add('show');
+            playTone('win'); 
+            setTimeout(() => {
+                el.classList.remove('show');
+            }, 1500);
+        }
+
+        // --- SOUND ENGINE ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            const now = audioCtx.currentTime;
+
+            if (type === 'tap') {
+                osc.type = 'sine'; osc.frequency.setValueAtTime(600, now);
+                gain.gain.setValueAtTime(0.05, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'correct' || type === 'slide') {
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(440, now); osc.frequency.linearRampToValueAtTime(880, now + 0.1);
+                gain.gain.setValueAtTime(0.05, now); gain.gain.linearRampToValueAtTime(0, now + 0.1);
+                osc.start(now); osc.stop(now + 0.1);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, now); osc.frequency.linearRampToValueAtTime(100, now + 0.3);
+                gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
+                osc.start(now); osc.stop(now + 0.3);
+            } else if (type === 'win' || type === 'merge') {
+                 osc.type = 'square'; osc.frequency.setValueAtTime(440, now); osc.frequency.setValueAtTime(880, now + 0.1);
+                 gain.gain.setValueAtTime(0.05, now); gain.gain.linearRampToValueAtTime(0, now + 0.2);
+                 osc.start(now); osc.stop(now + 0.2);
+            }
+        }
+
+        // --- APP CONTROLLER ---
+        class App {
+            constructor() {
+                this.screens = {
+                    dashboard: document.getElementById('dashboard-screen'),
+                    memory: document.getElementById('memory-screen'),
+                    math: document.getElementById('math-screen'),
+                    '2048': document.getElementById('2048-screen')
+                };
+                this.modal = document.getElementById('common-modal');
+                this.currentGame = null;
+            }
+
+            switchScreen(screenName) {
+                if(this.currentGame) this.currentGame.stop();
+                
+                Object.values(this.screens).forEach(el => el.classList.remove('active'));
+                this.screens[screenName].classList.add('active');
+                
+                if (screenName === 'memory') { this.currentGame = memoryGame; memoryGame.init(); }
+                if (screenName === 'math') { this.currentGame = mathGame; mathGame.init(); }
+                if (screenName === '2048') { this.currentGame = game2048; game2048.init(); }
+                
+                this.closeModal();
+            }
+
+            goHome() {
+                if(this.currentGame) this.currentGame.stop();
+                this.switchScreen('dashboard');
+            }
+
+            showGameOver(score, title="Game Over", msg="You did great!") {
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-msg').innerText = msg;
+                document.getElementById('modal-score').innerText = score;
+                this.modal.classList.remove('hidden');
+                void this.modal.offsetWidth;
+                this.modal.classList.remove('opacity-0');
+            }
+
+            closeModal() {
+                this.modal.classList.add('opacity-0');
+                setTimeout(() => {
+                    this.modal.classList.add('hidden');
+                    const activeId = document.querySelector('.screen.active').id;
+                    if (activeId === 'memory-screen') memoryGame.reset();
+                    if (activeId === 'math-screen') mathGame.resetMenu();
+                    if (activeId === '2048-screen') game2048.reset();
+                }, 300);
+            }
+        }
+        const app = new App();
+
+        // --- GAME 1: MEMORY PATTERN ---
+        const memoryGame = {
+            level: 1, score: 0, lives: 3, wins: 0,
+            gridSize: 3, pattern: [], userPattern: [], isInputActive: false,
+            
+            init() { this.reset(); document.getElementById('mem-start-btn').onclick = () => this.startRound(); },
+            reset() {
+                this.level = 1; this.score = 0; this.lives = 3; this.wins = 0;
+                this.updateUI();
+                document.getElementById('mem-start-btn').classList.remove('hidden');
+                document.getElementById('mem-board').innerHTML = '';
+                document.getElementById('mem-status').innerText = "Press Start";
+                document.getElementById('mem-status').className = "h-10 mb-2 flex items-center justify-center font-bold text-xl text-slate-200 tracking-wide";
+            },
+            stop() {},
+            updateUI() {
+                document.getElementById('mem-level').innerText = this.level;
+                const scoreEl = document.getElementById('mem-score');
+                const currentScore = parseInt(scoreEl.innerText);
+                if(this.score !== currentScore) animateValue(scoreEl, currentScore, this.score, 500);
+                const livesContainer = document.getElementById('mem-lives');
+                livesContainer.innerHTML = '';
+                for(let i=0; i<3; i++) {
+                    if (i < this.lives) { livesContainer.innerHTML += '<i class="fas fa-heart mx-0.5 text-red-500" style="animation: heartBeat 1.5s infinite"></i>'; } 
+                    else { livesContainer.innerHTML += '<i class="far fa-heart mx-0.5 text-slate-600"></i>'; }
+                }
+            },
+            startRound() {
+                document.getElementById('mem-start-btn').classList.add('hidden');
+                if (this.level <= 2) this.gridSize = 3; else if (this.level <= 5) this.gridSize = 4; else this.gridSize = 5;
+                const numHighlights = Math.min(Math.floor((this.gridSize**2)*0.6), 2 + this.level);
+                const board = document.getElementById('mem-board');
+                board.style.gridTemplateColumns = `repeat(${this.gridSize}, 1fr)`;
+                board.innerHTML = '';
+                for(let i=0; i<this.gridSize**2; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'mem-cell h-full w-full';
+                    cell.onclick = () => this.handleInput(i, cell);
+                    board.appendChild(cell);
+                }
+                this.pattern = [];
+                while(this.pattern.length < numHighlights) {
+                    const r = Math.floor(Math.random() * (this.gridSize**2));
+                    if(!this.pattern.includes(r)) this.pattern.push(r);
+                }
+                this.userPattern = [];
+                document.getElementById('mem-status').innerText = "WATCH";
+                document.getElementById('mem-status').className = "h-10 mb-2 flex items-center justify-center font-bold text-2xl text-sky-400 tracking-widest glow-text";
+                setTimeout(() => {
+                    const cells = document.querySelectorAll('.mem-cell');
+                    this.pattern.forEach(idx => cells[idx].classList.add('highlight'));
+                    playTone('tap');
+                    const duration = Math.max(800, 1500 - (this.level*100));
+                    const bar = document.getElementById('mem-timer-bar');
+                    const cont = document.getElementById('mem-timer-cont');
+                    cont.classList.remove('opacity-0');
+                    bar.style.transition = 'none'; bar.style.width = '100%';
+                    void bar.offsetWidth; 
+                    bar.style.transition = `width ${duration}ms linear`;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        cells.forEach(c => c.classList.remove('highlight'));
+                        cont.classList.add('opacity-0');
+                        this.isInputActive = true;
+                        document.getElementById('mem-status').innerText = "REPEAT";
+                        document.getElementById('mem-status').className = "h-10 mb-2 flex items-center justify-center font-bold text-2xl text-green-400 tracking-widest glow-text";
+                    }, duration);
+                }, 500);
+            },
+            handleInput(idx, el) {
+                if(!this.isInputActive || el.classList.contains('correct')) return;
+                if(this.pattern.includes(idx)) {
+                    el.classList.add('correct');
+                    this.userPattern.push(idx);
+                    playTone('correct');
+                    if(this.userPattern.length === this.pattern.length) {
+                        this.isInputActive = false;
+                        this.wins++;
+                        this.score += this.level * 30;
+                        if(this.wins >= 2) { this.level++; this.wins = 0; triggerLevelUp(); }
+                        this.updateUI();
+                        setTimeout(() => this.startRound(), 1000);
+                    }
+                } else {
+                    el.classList.add('wrong');
+                    playTone('wrong');
+                    this.lives--;
+                    this.isInputActive = false;
+                    const cells = document.querySelectorAll('.mem-cell');
+                    this.pattern.forEach(p => { if(!this.userPattern.includes(p)) cells[p].classList.add('missed'); });
+                    this.updateUI();
+                    if(this.lives <= 0) setTimeout(() => app.showGameOver(this.score, "OUT OF LIVES"), 1000);
+                    else {
+                        if(this.level > 1 && Math.random()>0.5) this.level--;
+                        setTimeout(() => { this.updateUI(); this.startRound(); }, 1500);
+                    }
+                }
+            }
+        };
+
+        // --- GAME 2: MATH MASTER ---
+        const mathGame = {
+            timer: 60, score: 0, difficulty: 'easy', interval: null, correctAnswer: 0,
+            init() { this.resetMenu(); },
+            stop() { clearInterval(this.interval); },
+            resetMenu() {
+                clearInterval(this.interval);
+                document.getElementById('math-menu').classList.remove('hidden');
+                document.getElementById('math-play-area').classList.add('hidden');
+                document.getElementById('math-score').innerText = "0";
+                document.getElementById('math-timer').innerText = "60";
+            },
+            startGame(diff) {
+                this.difficulty = diff;
+                this.score = 0;
+                this.timer = 60;
+                document.getElementById('math-score').innerText = "0";
+                document.getElementById('math-menu').classList.add('hidden');
+                document.getElementById('math-play-area').classList.remove('hidden');
+                this.interval = setInterval(() => {
+                    this.timer--;
+                    document.getElementById('math-timer').innerText = this.timer;
+                    if(this.timer <= 0) this.gameOver();
+                }, 1000);
+                this.nextQuestion();
+            },
+            generateQuestion() {
+                let q = "", a = 0;
+                const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+                if (this.difficulty === 'easy') {
+                    const type = r(0, 2); const n1 = r(1, 20); const n2 = r(1, 20);
+                    if(type === 0) { q = `${n1} + ${n2}`; a = n1 + n2; }
+                    else if(type === 1) { q = `${Math.max(n1,n2)} - ${Math.min(n1,n2)}`; a = Math.max(n1,n2) - Math.min(n1,n2); }
+                    else { const m1=r(2,9), m2=r(2,9); q=`${m1} × ${m2}`; a=m1*m2; }
+                } 
+                else if (this.difficulty === 'medium') {
+                    const type = r(0, 2);
+                    if(type === 0) { const n1=r(10,30), n2=r(2,9); q=`${n1} × ${n2}`; a=n1*n2; }
+                    else if(type === 1) { const n2=r(3,12), ans=r(5,15); q=`${n2*ans} ÷ ${n2}`; a=ans; }
+                    else { const n1=r(2,10), n2=r(2,10), n3=r(1,20); q=`${n1} × ${n2} + ${n3}`; a=(n1*n2)+n3; }
+                }
+                else {
+                    const type = r(0, 3);
+                    if(type === 0) { const x=r(2,12); q=`x² = ${x*x}, x > 0`; a=x; }
+                    else if(type === 1) { const x=r(2,15), c=r(1,20); q=`2x + ${c} = ${(2*x)+c}`; a=x; }
+                    else if(type === 2) { const n=r(2,5), p=r(2,3); q=`${n} ^ ${p}`; a=Math.pow(n,p); }
+                    else { const n1=r(10,50), n2=r(10,50), n3=r(5,15); q=`${n1} + ${n2} - ${n3}`; a = n1 + n2 - n3; }
+                }
+                return { q, a };
+            },
+            nextQuestion() {
+                const data = this.generateQuestion();
+                this.correctAnswer = data.a;
+                document.getElementById('math-question').innerHTML = data.q.replace(/\^(\d+)/, '<sup>$1</sup>');
+                const correct = data.a;
+                let options = new Set([correct]);
+                while(options.size < 4) {
+                    const offset = Math.floor(Math.random() * 10) - 5; 
+                    const val = correct + (offset === 0 ? 1 : offset);
+                    if(val > 0) options.add(val);
+                }
+                const buttonsContainer = document.getElementById('math-options');
+                buttonsContainer.innerHTML = ''; 
+                const shuffled = Array.from(options).sort(() => Math.random() - 0.5);
+                shuffled.forEach((val) => {
+                    const btn = document.createElement('button');
+                    btn.className = "math-btn h-24 rounded-2xl text-3xl font-bold text-white active:scale-95 font-['Russo_One'] tracking-wide";
+                    btn.innerText = val;
+                    btn.onclick = () => this.handleAnswer(btn, val);
+                    buttonsContainer.appendChild(btn);
+                });
+            },
+            handleAnswer(btn, value) {
+                if (value === this.correctAnswer) {
+                    playTone('correct');
+                    btn.classList.add('correct');
+                    const oldScore = this.score;
+                    this.score += (this.difficulty === 'hard' ? 30 : this.difficulty === 'medium' ? 20 : 10);
+                    animateValue(document.getElementById('math-score'), oldScore, this.score, 300);
+                    setTimeout(() => this.nextQuestion(), 300);
+                } else {
+                    playTone('wrong');
+                    btn.classList.add('wrong');
+                    this.timer -= 5; 
+                    document.getElementById('math-timer').classList.add('text-red-500');
+                    setTimeout(() => document.getElementById('math-timer').classList.remove('text-red-500'), 500);
+                }
+            },
+            gameOver() {
+                clearInterval(this.interval);
+                app.showGameOver(this.score, "TIME'S UP", "Calculations Complete");
+            }
+        };
+
+        // --- GAME 3: 2048 CLASSIC ---
+        const game2048 = {
+            grid: [], score: 0, bestScore: 0,
+            touchStartX: 0, touchStartY: 0,
+            
+            init() {
+                this.reset();
+                window.addEventListener('keydown', this.handleKey.bind(this));
+                
+                // Touch Listeners
+                const area = document.getElementById('2048-screen');
+                area.addEventListener('touchstart', e => {
+                    this.touchStartX = e.changedTouches[0].screenX;
+                    this.touchStartY = e.changedTouches[0].screenY;
+                }, {passive: false});
+                
+                area.addEventListener('touchend', e => {
+                    e.preventDefault(); // Prevent scroll/zoom
+                    const touchEndX = e.changedTouches[0].screenX;
+                    const touchEndY = e.changedTouches[0].screenY;
+                    this.handleSwipe(touchEndX, touchEndY);
+                }, {passive: false});
+            },
+
+            stop() {
+                window.removeEventListener('keydown', this.handleKey.bind(this));
+            },
+
+            reset() {
+                this.score = 0;
+                this.grid = Array(4).fill().map(() => Array(4).fill(0));
+                this.updateUI();
+                
+                // Remove existing tiles
+                document.getElementById('tile-container').innerHTML = '';
+                
+                this.spawnTile();
+                this.spawnTile();
+                this.render();
+            },
+
+            spawnTile() {
+                const emptyCells = [];
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === 0) emptyCells.push({r,c});
+                
+                if(emptyCells.length > 0) {
+                    const {r, c} = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                    this.grid[r][c] = Math.random() > 0.9 ? 4 : 2;
+                }
+            },
+
+            handleKey(e) {
+                if(!document.getElementById('2048-screen').classList.contains('active')) return;
+                
+                let moved = false;
+                if(e.key === 'ArrowUp') moved = this.moveUp();
+                else if(e.key === 'ArrowDown') moved = this.moveDown();
+                else if(e.key === 'ArrowLeft') moved = this.moveLeft();
+                else if(e.key === 'ArrowRight') moved = this.moveRight();
+
+                if(moved) this.afterMove();
+            },
+
+            handleSwipe(endX, endY) {
+                if(!document.getElementById('2048-screen').classList.contains('active')) return;
+                
+                const dx = endX - this.touchStartX;
+                const dy = endY - this.touchStartY;
+                
+                if(Math.abs(dx) < 30 && Math.abs(dy) < 30) return; // Tap detection
+
+                let moved = false;
+                if(Math.abs(dx) > Math.abs(dy)) {
+                    // Horizontal
+                    if(dx > 0) moved = this.moveRight(); else moved = this.moveLeft();
+                } else {
+                    // Vertical
+                    if(dy > 0) moved = this.moveDown(); else moved = this.moveUp();
+                }
+                
+                if(moved) this.afterMove();
+            },
+
+            afterMove() {
+                this.spawnTile();
+                this.render();
+                playTone('slide');
+                if(this.isGameOver()) {
+                    setTimeout(() => app.showGameOver(this.score, "NO MOVES LEFT", "Board Full"), 1000);
+                }
+            },
+
+            // Game Logic
+            slide(row) {
+                let arr = row.filter(val => val);
+                let missing = 4 - arr.length;
+                let zeros = Array(missing).fill(0);
+                return arr.concat(zeros);
+            },
+            
+            combine(row) {
+                for(let i=0; i<3; i++) {
+                    if(row[i] !== 0 && row[i] === row[i+1]) {
+                        row[i] *= 2;
+                        row[i+1] = 0;
+                        this.score += row[i];
+                        if(row[i] === 2048) triggerLevelUp(); // Reusing the Level Up animation for 2048 win
+                        playTone('merge');
+                    }
+                }
+                return row;
+            },
+
+            moveLeft() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let r=0; r<4; r++) {
+                    let row = this.grid[r];
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    this.grid[r] = row;
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveRight() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let r=0; r<4; r++) {
+                    let row = this.grid[r];
+                    row.reverse();
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    row.reverse();
+                    this.grid[r] = row;
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveUp() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let c=0; c<4; c++) {
+                    let row = [this.grid[0][c], this.grid[1][c], this.grid[2][c], this.grid[3][c]];
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    for(let r=0; r<4; r++) this.grid[r][c] = row[r];
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveDown() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let c=0; c<4; c++) {
+                    let row = [this.grid[0][c], this.grid[1][c], this.grid[2][c], this.grid[3][c]];
+                    row.reverse();
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    row.reverse();
+                    for(let r=0; r<4; r++) this.grid[r][c] = row[r];
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            isGameOver() {
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === 0) return false;
+                
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<3; c++)
+                        if(this.grid[r][c] === this.grid[r][c+1]) return false;
+
+                for(let r=0; r<3; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === this.grid[r+1][c]) return false;
+
+                return true;
+            },
+
+            render() {
+                const container = document.getElementById('tile-container');
+                container.innerHTML = '';
+                
+                for(let r=0; r<4; r++) {
+                    for(let c=0; c<4; c++) {
+                        const val = this.grid[r][c];
+                        if(val > 0) {
+                            const tile = document.createElement('div');
+                            // Map values to CSS classes
+                            let cls = 't-' + val;
+                            if(val > 2048) cls = 't-super';
+                            
+                            tile.className = `tile ${cls}`;
+                            // Position calculation (0-3 -> 0%, 25%, 50%, 75% + gaps)
+                            // Width is roughly 25%. Gap handling is tricky with pure % logic in absolute positioning without flex
+                            // We use a simplified % logic: left: c * 25%, top: r * 25% + margins
+                            // Actually, simpler is to use calc:
+                            tile.style.left = `calc(${c * 25}% + ${c > 0 ? 1 : 0}px)`; // Offset slightly for visual spacing if needed, but grid gap handles BG
+                            // Better positioning matching the grid gap:
+                            // We'll trust standard percentages as the container matches aspect ratio
+                            tile.style.left = (c * 25) + '%';
+                            tile.style.top = (r * 25) + '%';
+                            
+                            // Add margin to simulate gap
+                            tile.style.margin = '4.5px'; // Half of the 9px calc in CSS
+                            
+                            tile.innerText = val;
+                            container.appendChild(tile);
+                        }
+                    }
+                }
+                this.updateUI();
+            },
+
+            updateUI() {
+                document.getElementById('2048-score').innerText = this.score;
+                if(this.score > this.bestScore) this.bestScore = this.score;
+                document.getElementById('2048-best').innerText = this.bestScore;
+            }
+        };
+
+        // Initialize to Dashboard
+        app.switchScreen('dashboard');
+
+    </script>
+</body>
+</html>
