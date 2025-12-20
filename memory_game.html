@@ -786,13 +786,29 @@
             }
         };
 
-        // --- GAME 3: 2048 CLASSIC ---
+        // --- GAME 3: 2048 CLASSIC (OPTIMIZED SAVE) ---
         const game2048 = {
             grid: [], score: 0, bestScore: 0,
             touchStartX: 0, touchStartY: 0,
             
+            // Optimization: Constant keys to avoid typos and easy refactoring
+            KEYS: { STATE: 'arcade_2048_state', BEST: 'arcade_2048_best' },
+
             init() {
-                this.reset();
+                // 1. Load Best Score immediately (Persistent)
+                const savedBest = localStorage.getItem(this.KEYS.BEST);
+                this.bestScore = savedBest ? parseInt(savedBest) : 0;
+
+                // 2. Attempt to load saved game state
+                if (!this.loadGame()) {
+                    // If no valid save exists, start fresh
+                    this.reset(false); 
+                } else {
+                    // If loaded successfully, just refresh UI
+                    this.updateUI();
+                    this.render();
+                }
+
                 window.addEventListener('keydown', this.handleKey.bind(this));
                 
                 // Touch Listeners
@@ -803,7 +819,7 @@
                 }, {passive: false});
                 
                 area.addEventListener('touchend', e => {
-                    e.preventDefault(); // Prevent scroll/zoom
+                    e.preventDefault();
                     const touchEndX = e.changedTouches[0].screenX;
                     const touchEndY = e.changedTouches[0].screenY;
                     this.handleSwipe(touchEndX, touchEndY);
@@ -814,17 +830,56 @@
                 window.removeEventListener('keydown', this.handleKey.bind(this));
             },
 
-            reset() {
+            // Optimization: Single function to handle loading with error checking
+            loadGame() {
+                try {
+                    const savedState = localStorage.getItem(this.KEYS.STATE);
+                    if (savedState) {
+                        const parsed = JSON.parse(savedState);
+                        // Validation: Check if grid shape is correct before applying
+                        if (parsed.grid && parsed.grid.length === 4 && typeof parsed.score === 'number') {
+                            this.grid = parsed.grid;
+                            this.score = parsed.score;
+                            return true;
+                        }
+                    }
+                } catch (e) {
+                    console.warn("Save file corrupted or invalid", e);
+                }
+                return false;
+            },
+
+            // Optimization: Single function to handle saving everything
+            saveGame() {
+                const state = {
+                    grid: this.grid,
+                    score: this.score
+                };
+                localStorage.setItem(this.KEYS.STATE, JSON.stringify(state));
+
+                // Check and update best score efficiently
+                if (this.score > this.bestScore) {
+                    this.bestScore = this.score;
+                    localStorage.setItem(this.KEYS.BEST, this.bestScore);
+                }
+            },
+
+            reset(userTriggered = true) {
                 this.score = 0;
                 this.grid = Array(4).fill().map(() => Array(4).fill(0));
-                this.updateUI();
                 
-                // Remove existing tiles
                 document.getElementById('tile-container').innerHTML = '';
                 
                 this.spawnTile();
                 this.spawnTile();
                 this.render();
+                this.updateUI();
+                
+                // If user clicked reset, overwrite the old save immediately
+                // If this is an auto-reset from game over, we handle it separately
+                if(userTriggered) {
+                    this.saveGame();
+                }
             },
 
             spawnTile() {
@@ -861,10 +916,8 @@
 
                 let moved = false;
                 if(Math.abs(dx) > Math.abs(dy)) {
-                    // Horizontal
                     if(dx > 0) moved = this.moveRight(); else moved = this.moveLeft();
                 } else {
-                    // Vertical
                     if(dy > 0) moved = this.moveDown(); else moved = this.moveUp();
                 }
                 
@@ -874,8 +927,15 @@
             afterMove() {
                 this.spawnTile();
                 this.render();
+                this.updateUI();
+                
+                // Save automatically after every valid move
+                this.saveGame();
+                
                 playTone('slide');
                 if(this.isGameOver()) {
+                    // Optimization: Clear current game state on Game Over so they don't load into a dead game
+                    localStorage.removeItem(this.KEYS.STATE);
                     setTimeout(() => app.showGameOver(this.score, "NO MOVES LEFT", "Board Full"), 1000);
                 }
             },
@@ -894,7 +954,7 @@
                         row[i] *= 2;
                         row[i+1] = 0;
                         this.score += row[i];
-                        if(row[i] === 2048) triggerLevelUp(); // Reusing the Level Up animation for 2048 win
+                        if(row[i] === 2048) triggerLevelUp();
                         playTone('merge');
                     }
                 }
@@ -982,23 +1042,14 @@
                         const val = this.grid[r][c];
                         if(val > 0) {
                             const tile = document.createElement('div');
-                            // Map values to CSS classes
                             let cls = 't-' + val;
                             if(val > 2048) cls = 't-super';
                             
                             tile.className = `tile ${cls}`;
-                            // Position calculation (0-3 -> 0%, 25%, 50%, 75% + gaps)
-                            // Width is roughly 25%. Gap handling is tricky with pure % logic in absolute positioning without flex
-                            // We use a simplified % logic: left: c * 25%, top: r * 25% + margins
-                            // Actually, simpler is to use calc:
-                            tile.style.left = `calc(${c * 25}% + ${c > 0 ? 1 : 0}px)`; // Offset slightly for visual spacing if needed, but grid gap handles BG
-                            // Better positioning matching the grid gap:
-                            // We'll trust standard percentages as the container matches aspect ratio
+                            // Simplified positioning logic matches CSS aspect-ratio container
                             tile.style.left = (c * 25) + '%';
                             tile.style.top = (r * 25) + '%';
-                            
-                            // Add margin to simulate gap
-                            tile.style.margin = '4.5px'; // Half of the 9px calc in CSS
+                            tile.style.margin = '4.5px'; 
                             
                             tile.innerText = val;
                             container.appendChild(tile);
@@ -1010,8 +1061,8 @@
 
             updateUI() {
                 document.getElementById('2048-score').innerText = this.score;
-                if(this.score > this.bestScore) this.bestScore = this.score;
-                document.getElementById('2048-best').innerText = this.bestScore;
+                // Ensures best score is always up to date visually, even if local storage lags (it won't)
+                document.getElementById('2048-best').innerText = Math.max(this.score, this.bestScore);
             }
         };
 
