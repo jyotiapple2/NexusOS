@@ -463,24 +463,34 @@
             });
         });
 
-        // --- 3. Interactive Neural Background (Canvas) ---
+        // --- 3. Interactive Neural Background (Updated & Animated) ---
         const canvas = document.getElementById('neural-canvas');
         const ctx = canvas.getContext('2d');
         let width, height;
         let particles = [];
         
         // Configuration
-        const particleCount = window.innerWidth < 768 ? 40 : 90; // Fewer on mobile
-        const connectionDistance = 150;
-        const mouseDistance = 200;
+        const getParticleCount = () => {
+            // Dynamic count based on screen area (approx 1 particle per 15000px)
+            const area = window.innerWidth * window.innerHeight;
+            return Math.floor(area / 15000); 
+        };
+        
+        const connectionDistance = 140;
+        const mouseDistance = 220;
 
-        // Resize Handling
+        // Resize Handling with Debounce
+        let resizeTimeout;
         function resize() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
+            initParticles(); // Re-initialize to fill new area
         }
-        window.addEventListener('resize', resize);
-        resize();
+        
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(resize, 100);
+        });
 
         // Mouse Tracker
         const mouse = { x: null, y: null };
@@ -498,21 +508,35 @@
             constructor() {
                 this.x = Math.random() * width;
                 this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.5; // Velocity X
-                this.vy = (Math.random() - 0.5) * 0.5; // Velocity Y
-                this.size = Math.random() * 1.5 + 0.5;
-                this.baseColor = 'rgba(99, 102, 241, '; // Indigo
+                // Smoother, drift-like velocity
+                this.vx = (Math.random() - 0.5) * 0.3; 
+                this.vy = (Math.random() - 0.5) * 0.3; 
+                this.size = Math.random() * 2 + 0.5;
+                
+                // Twinkle effect properties
+                this.baseAlpha = Math.random() * 0.4 + 0.1;
+                this.alpha = this.baseAlpha;
+                this.alphaSpeed = Math.random() * 0.005 + 0.002;
+                this.alphaDir = 1;
             }
 
             update() {
                 this.x += this.vx;
                 this.y += this.vy;
 
-                // Bounce off edges
-                if (this.x < 0 || this.x > width) this.vx *= -1;
-                if (this.y < 0 || this.y > height) this.vy *= -1;
+                // Wraparound Screen Logic (Infinite Space feel)
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
 
-                // Mouse interaction
+                // Twinkle Update
+                this.alpha += this.alphaSpeed * this.alphaDir;
+                if (this.alpha > this.baseAlpha + 0.2 || this.alpha < 0.1) {
+                    this.alphaDir *= -1;
+                }
+
+                // Mouse Interaction (Gentle Repulsion)
                 if (mouse.x != null) {
                     let dx = mouse.x - this.x;
                     let dy = mouse.y - this.y;
@@ -524,11 +548,8 @@
                         const force = (mouseDistance - distance) / mouseDistance;
                         
                         // Push away gently
-                        const directionX = forceDirectionX * force * 0.6;
-                        const directionY = forceDirectionY * force * 0.6;
-                        
-                        this.vx -= directionX;
-                        this.vy -= directionY;
+                        this.vx -= forceDirectionX * force * 0.03;
+                        this.vy -= forceDirectionY * force * 0.03;
                     }
                 }
             }
@@ -536,14 +557,18 @@
             draw() {
                 ctx.beginPath();
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fillStyle = this.baseColor + '0.5)';
+                ctx.fillStyle = `rgba(165, 180, 252, ${this.alpha})`; // Indigo-300
                 ctx.fill();
             }
         }
 
         // Init Particles
-        for (let i = 0; i < particleCount; i++) {
-            particles.push(new Particle());
+        function initParticles() {
+            particles = [];
+            const count = getParticleCount();
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
         }
 
         // Animation Loop
@@ -554,7 +579,7 @@
                 particles[i].update();
                 particles[i].draw();
 
-                // Draw Connections
+                // Draw Particle Connections (Neural Network)
                 for (let j = i; j < particles.length; j++) {
                     let dx = particles[i].x - particles[j].x;
                     let dy = particles[i].y - particles[j].y;
@@ -562,17 +587,38 @@
 
                     if (distance < connectionDistance) {
                         ctx.beginPath();
-                        ctx.strokeStyle = `rgba(99, 102, 241, ${1 - distance / connectionDistance})`; // Fade line based on dist
+                        const opacity = 1 - (distance / connectionDistance);
+                        ctx.strokeStyle = `rgba(99, 102, 241, ${opacity * 0.3})`; // Indigo-500
                         ctx.lineWidth = 0.5;
                         ctx.moveTo(particles[i].x, particles[i].y);
                         ctx.lineTo(particles[j].x, particles[j].y);
                         ctx.stroke();
                     }
                 }
+
+                // Draw Mouse Connections (The "Neural Link")
+                if (mouse.x != null) {
+                    let dx = mouse.x - particles[i].x;
+                    let dy = mouse.y - particles[i].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < connectionDistance + 50) {
+                        ctx.beginPath();
+                        const opacity = 1 - (distance / (connectionDistance + 50));
+                        ctx.strokeStyle = `rgba(244, 114, 182, ${opacity * 0.4})`; // Pinkish link
+                        ctx.lineWidth = 0.6;
+                        ctx.moveTo(mouse.x, mouse.y);
+                        ctx.lineTo(particles[i].x, particles[i].y);
+                        ctx.stroke();
+                    }
+                }
             }
             requestAnimationFrame(animate);
         }
-        animate();
+
+        // Start
+        resize(); // Initial setup
+        animate(); // Start Loop
 
     </script>
 </body>
