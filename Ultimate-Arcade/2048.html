@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2048 Neon Arcade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Russo+One&display=swap');
+
+        :root {
+            --primary-bg: #0f172a;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-bg: rgba(15, 23, 42, 0.7);
+            --neon-blue: #38bdf8;
+            --neon-green: #4ade80;
+            --neon-red: #ef4444;
+            --neon-purple: #c084fc;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(125deg, #0f172a, #1e1b4b, #331e3b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: white;
+            overflow: hidden;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* --- Animations --- */
+        @keyframes pop { 0% { transform: scale(0.5); opacity: 0; } 80% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes merge-pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); filter: brightness(1.2); } 100% { transform: scale(1); } }
+        @keyframes slideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes glow { 0% { box-shadow: 0 0 5px rgba(255,255,255,0.1); } 50% { box-shadow: 0 0 20px rgba(255,255,255,0.3); } 100% { box-shadow: 0 0 5px rgba(255,255,255,0.1); } }
+
+        /* --- HUD --- */
+        .hud-nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            animation: slideDown 0.5s ease-out;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo-area {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #fb923c, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .stat-capsule {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 4px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 80px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .stat-capsule:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.12); }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.4rem;
+            line-height: 1.1;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .stat-value.pop-anim { animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* --- 2048 Grid --- */
+        .grid-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 100%;
+        }
+
+        .grid-2048 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, 1fr);
+            gap: 12px;
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 12px;
+            position: relative;
+            width: 90vw;
+            max-width: 450px;
+            aspect-ratio: 1/1;
+            box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .tile-container {
+            position: absolute;
+            top: 12px; left: 12px; right: 12px; bottom: 12px;
+            z-index: 10;
+        }
+
+        .tile-slot {
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            width: 100%;
+            height: 100%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .tile {
+            position: absolute;
+            width: calc(25% - 9px); 
+            height: calc(25% - 9px); 
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: 2rem;
+            color: #1e293b;
+            transition: transform 0.15s ease-in-out, left 0.15s ease-in-out, top 0.15s ease-in-out;
+            animation: pop 0.2s ease-out backwards;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            text-shadow: 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .tile.merged { animation: merge-pulse 0.2s ease-in-out backwards; z-index: 20; }
+
+        /* Tile Colors */
+        .t-2 { background: #eee4da; color: #776e65; }
+        .t-4 { background: #ede0c8; color: #776e65; }
+        .t-8 { background: #f2b179; color: #f9f6f2; }
+        .t-16 { background: #f59563; color: #f9f6f2; }
+        .t-32 { background: #f67c5f; color: #f9f6f2; }
+        .t-64 { background: #f65e3b; color: #f9f6f2; }
+        .t-128 { background: #edcf72; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 15px #edcf72; }
+        .t-256 { background: #edcc61; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 20px #edcc61; }
+        .t-512 { background: #edc850; color: #f9f6f2; font-size: 1.8rem; box-shadow: 0 0 25px #edc850; }
+        .t-1024 { background: #edc53f; color: #f9f6f2; font-size: 1.5rem; box-shadow: 0 0 30px #edc53f; }
+        .t-2048 { background: #edc22e; color: #f9f6f2; font-size: 1.5rem; box-shadow: 0 0 40px #edc22e, inset 0 0 10px white; }
+        .t-super { background: #3c3a32; color: #f9f6f2; font-size: 1.2rem; border: 2px solid gold; }
+
+        /* --- Level Up Overlay --- */
+        #level-up-overlay {
+            pointer-events: none; opacity: 0; transition: opacity 0.3s;
+            position: fixed; inset: 0; z-index: 60;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+        }
+        #level-up-overlay.show { opacity: 1; }
+        .lvl-text {
+            font-family: 'Russo One', sans-serif;
+            text-shadow: 0 4px 0 #0f172a, 0 0 20px rgba(255,255,255,0.5);
+            animation: pop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- Modal --- */
+        #common-modal {
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HUD -->
+    <nav class="hud-nav">
+        <div class="logo-area">2048 <span class="text-sm text-slate-400 font-sans tracking-widest font-bold block -mt-1">NEON</span></div>
+        <div class="flex gap-3">
+             <div class="stat-capsule border-b-2 border-b-orange-500">
+                <span class="stat-label">Best</span>
+                <span id="2048-best" class="stat-value text-orange-400">0</span>
+            </div>
+            <div class="stat-capsule border-b-2 border-b-yellow-500 min-w-[90px]">
+                <span class="stat-label">Score</span>
+                <span id="2048-score" class="stat-value text-white">0</span>
+            </div>
+            <button onclick="game.reset()" class="w-12 h-auto rounded-xl bg-slate-700/50 hover:bg-slate-600 border border-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition-all active:scale-95 shadow-lg">
+                <i class="fas fa-redo text-lg"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Game Area -->
+    <div class="grid-container">
+        
+        <!-- Floating Decoration -->
+        <div class="absolute inset-0 overflow-hidden -z-10 pointer-events-none">
+            <div class="absolute top-[10%] left-[10%] w-64 h-64 bg-purple-600/10 rounded-full blur-3xl animate-[pulse_6s_ease-in-out_infinite]"></div>
+            <div class="absolute bottom-[10%] right-[10%] w-80 h-80 bg-blue-600/10 rounded-full blur-3xl animate-[pulse_8s_ease-in-out_infinite_reverse]"></div>
+        </div>
+
+        <div class="text-center mb-6">
+             <p class="text-slate-300 text-sm md:text-base font-medium tracking-wide">Swipe or Arrow Keys to merge</p>
+             <p class="text-orange-400 text-xs uppercase tracking-[0.2em] font-bold mt-2 opacity-80">Join the numbers</p>
+        </div>
+
+        <!-- The Board -->
+        <div id="grid-2048" class="grid-2048">
+             <!-- Background Slots -->
+             <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+             <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+             <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+             <div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div><div class="tile-slot"></div>
+             
+             <!-- Tiles Layer -->
+             <div id="tile-container" class="tile-container"></div>
+        </div>
+    </div>
+
+    <!-- Level Up / Merge Overlay -->
+    <div id="level-up-overlay">
+        <h2 class="text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-b from-yellow-300 to-orange-500 lvl-text drop-shadow-[0_5px_5px_rgba(0,0,0,0.5)]">2048!</h2>
+        <p class="text-white text-xl font-bold mt-4 animate-bounce">Tile Unlocked!</p>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="common-modal" class="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 backdrop-blur-md hidden opacity-0 p-4">
+        <div class="bg-slate-800 border-2 border-slate-700/50 p-8 rounded-[2rem] shadow-2xl max-w-sm w-full text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-80"></div>
+            <h2 class="text-3xl font-black mb-2 text-white font-['Russo_One'] tracking-wide">GAME OVER</h2>
+            <p class="text-slate-400 mb-8 font-medium">No more moves possible!</p>
+            <div class="bg-slate-900/50 rounded-2xl p-6 mb-8 border border-white/5">
+                <div class="text-xs text-slate-500 uppercase tracking-[0.2em] font-bold mb-2">Final Score</div>
+                <div id="modal-score" class="text-5xl font-black text-white font-['Russo_One'] drop-shadow-lg">0</div>
+            </div>
+            <button onclick="game.reset()" class="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-400 hover:to-red-500 text-white font-black py-4 rounded-xl shadow-lg transition-all active:scale-95 text-lg uppercase tracking-wide">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ANIMATION HELPER ---
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    obj.classList.add('pop-anim');
+                    setTimeout(()=> obj.classList.remove('pop-anim'), 300);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        // --- LOUD SOUND ENGINE ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+
+            // Increased Gain Values for "Loud Sound"
+            // Previous code used 0.05. Here we use 0.3 to 0.4 for significantly more volume.
+            
+            if (type === 'slide') {
+                osc.type = 'triangle'; 
+                osc.frequency.setValueAtTime(300, now); 
+                osc.frequency.linearRampToValueAtTime(600, now + 0.1);
+                
+                gain.gain.setValueAtTime(0.3, now); // Loud
+                gain.gain.linearRampToValueAtTime(0, now + 0.15);
+                
+                osc.start(now); osc.stop(now + 0.15);
+            } 
+            else if (type === 'merge') {
+                 osc.type = 'square'; 
+                 osc.frequency.setValueAtTime(400, now); 
+                 osc.frequency.setValueAtTime(800, now + 0.1);
+                 
+                 gain.gain.setValueAtTime(0.35, now); // Louder
+                 gain.gain.linearRampToValueAtTime(0, now + 0.25);
+                 
+                 osc.start(now); osc.stop(now + 0.25);
+            }
+            else if (type === 'win') {
+                // Fanfare
+                 osc.type = 'sawtooth';
+                 osc.frequency.setValueAtTime(523.25, now); // C5
+                 osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                 osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                 
+                 gain.gain.setValueAtTime(0.3, now);
+                 gain.gain.linearRampToValueAtTime(0, now + 0.6);
+                 
+                 osc.start(now); osc.stop(now + 0.6);
+            }
+            else if (type === 'over') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.linearRampToValueAtTime(50, now + 0.5);
+                
+                gain.gain.setValueAtTime(0.4, now); // Very Loud
+                gain.gain.linearRampToValueAtTime(0, now + 0.5);
+                
+                osc.start(now); osc.stop(now + 0.5);
+            }
+        }
+
+        function triggerLevelUp() {
+            const el = document.getElementById('level-up-overlay');
+            el.classList.add('show');
+            playTone('win'); 
+            setTimeout(() => {
+                el.classList.remove('show');
+            }, 1500);
+        }
+
+        // --- 2048 GAME LOGIC ---
+        const game = {
+            grid: [], score: 0, bestScore: 0,
+            touchStartX: 0, touchStartY: 0,
+            KEYS: { STATE: 'neon_2048_state', BEST: 'neon_2048_best' },
+            modal: document.getElementById('common-modal'),
+
+            init() {
+                // Load Best Score
+                const savedBest = localStorage.getItem(this.KEYS.BEST);
+                this.bestScore = savedBest ? parseInt(savedBest) : 0;
+
+                // Load State
+                if (!this.loadGame()) {
+                    this.reset(false); 
+                } else {
+                    this.updateUI();
+                    this.render();
+                }
+
+                // Inputs
+                window.addEventListener('keydown', this.handleKey.bind(this));
+                
+                // Touch
+                const area = document.body;
+                area.addEventListener('touchstart', e => {
+                    this.touchStartX = e.changedTouches[0].screenX;
+                    this.touchStartY = e.changedTouches[0].screenY;
+                }, {passive: false});
+                
+                area.addEventListener('touchend', e => {
+                    const touchEndX = e.changedTouches[0].screenX;
+                    const touchEndY = e.changedTouches[0].screenY;
+                    this.handleSwipe(touchEndX, touchEndY);
+                }, {passive: false});
+            },
+
+            loadGame() {
+                try {
+                    const savedState = localStorage.getItem(this.KEYS.STATE);
+                    if (savedState) {
+                        const parsed = JSON.parse(savedState);
+                        if (parsed.grid && parsed.grid.length === 4 && typeof parsed.score === 'number') {
+                            this.grid = parsed.grid;
+                            this.score = parsed.score;
+                            return true;
+                        }
+                    }
+                } catch (e) { console.warn("Save error", e); }
+                return false;
+            },
+
+            saveGame() {
+                const state = { grid: this.grid, score: this.score };
+                localStorage.setItem(this.KEYS.STATE, JSON.stringify(state));
+                if (this.score > this.bestScore) {
+                    this.bestScore = this.score;
+                    localStorage.setItem(this.KEYS.BEST, this.bestScore);
+                }
+            },
+
+            reset(userTriggered = true) {
+                this.hideModal();
+                this.score = 0;
+                this.grid = Array(4).fill().map(() => Array(4).fill(0));
+                document.getElementById('tile-container').innerHTML = '';
+                this.spawnTile();
+                this.spawnTile();
+                this.render();
+                this.updateUI();
+                if(userTriggered) this.saveGame();
+            },
+
+            spawnTile() {
+                const emptyCells = [];
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === 0) emptyCells.push({r,c});
+                
+                if(emptyCells.length > 0) {
+                    const {r, c} = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+                    this.grid[r][c] = Math.random() > 0.9 ? 4 : 2;
+                }
+            },
+
+            handleKey(e) {
+                // Prevent scrolling with arrows
+                if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.code) > -1) {
+                    e.preventDefault();
+                }
+                
+                if (this.modal.classList.contains('show') || !this.modal.classList.contains('hidden')) return;
+
+                let moved = false;
+                if(e.key === 'ArrowUp') moved = this.moveUp();
+                else if(e.key === 'ArrowDown') moved = this.moveDown();
+                else if(e.key === 'ArrowLeft') moved = this.moveLeft();
+                else if(e.key === 'ArrowRight') moved = this.moveRight();
+
+                if(moved) this.afterMove();
+            },
+
+            handleSwipe(endX, endY) {
+                if (this.modal.classList.contains('show') || !this.modal.classList.contains('hidden')) return;
+
+                const dx = endX - this.touchStartX;
+                const dy = endY - this.touchStartY;
+                
+                if(Math.abs(dx) < 30 && Math.abs(dy) < 30) return; // Tap check
+
+                let moved = false;
+                if(Math.abs(dx) > Math.abs(dy)) {
+                    if(dx > 0) moved = this.moveRight(); else moved = this.moveLeft();
+                } else {
+                    if(dy > 0) moved = this.moveDown(); else moved = this.moveUp();
+                }
+                if(moved) this.afterMove();
+            },
+
+            afterMove() {
+                this.spawnTile();
+                this.render();
+                this.updateUI();
+                this.saveGame();
+                playTone('slide');
+                
+                if(this.isGameOver()) {
+                    playTone('over');
+                    localStorage.removeItem(this.KEYS.STATE);
+                    setTimeout(() => this.showGameOver(), 800);
+                }
+            },
+
+            // --- Movement Logic ---
+            slide(row) {
+                let arr = row.filter(val => val);
+                let missing = 4 - arr.length;
+                let zeros = Array(missing).fill(0);
+                return arr.concat(zeros);
+            },
+            
+            combine(row) {
+                for(let i=0; i<3; i++) {
+                    if(row[i] !== 0 && row[i] === row[i+1]) {
+                        row[i] *= 2;
+                        row[i+1] = 0;
+                        this.score += row[i];
+                        if(row[i] === 2048) triggerLevelUp();
+                        playTone('merge');
+                    }
+                }
+                return row;
+            },
+
+            moveLeft() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let r=0; r<4; r++) {
+                    let row = this.grid[r];
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    this.grid[r] = row;
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveRight() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let r=0; r<4; r++) {
+                    let row = this.grid[r];
+                    row.reverse();
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    row.reverse();
+                    this.grid[r] = row;
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveUp() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let c=0; c<4; c++) {
+                    let row = [this.grid[0][c], this.grid[1][c], this.grid[2][c], this.grid[3][c]];
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    for(let r=0; r<4; r++) this.grid[r][c] = row[r];
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            moveDown() {
+                let moved = false;
+                const oldGrid = JSON.stringify(this.grid);
+                for(let c=0; c<4; c++) {
+                    let row = [this.grid[0][c], this.grid[1][c], this.grid[2][c], this.grid[3][c]];
+                    row.reverse();
+                    row = this.slide(row);
+                    row = this.combine(row);
+                    row = this.slide(row);
+                    row.reverse();
+                    for(let r=0; r<4; r++) this.grid[r][c] = row[r];
+                }
+                return JSON.stringify(this.grid) !== oldGrid;
+            },
+
+            isGameOver() {
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === 0) return false;
+                
+                for(let r=0; r<4; r++)
+                    for(let c=0; c<3; c++)
+                        if(this.grid[r][c] === this.grid[r][c+1]) return false;
+
+                for(let r=0; r<3; r++)
+                    for(let c=0; c<4; c++)
+                        if(this.grid[r][c] === this.grid[r+1][c]) return false;
+
+                return true;
+            },
+
+            render() {
+                const container = document.getElementById('tile-container');
+                container.innerHTML = '';
+                
+                for(let r=0; r<4; r++) {
+                    for(let c=0; c<4; c++) {
+                        const val = this.grid[r][c];
+                        if(val > 0) {
+                            const tile = document.createElement('div');
+                            let cls = 't-' + val;
+                            if(val > 2048) cls = 't-super';
+                            
+                            tile.className = `tile ${cls}`;
+                            // Explicit positioning to match container
+                            tile.style.left = (c * 25) + '%';
+                            tile.style.top = (r * 25) + '%';
+                            tile.style.margin = '4.5px'; 
+                            
+                            tile.innerText = val;
+                            container.appendChild(tile);
+                        }
+                    }
+                }
+                this.updateUI();
+            },
+
+            updateUI() {
+                document.getElementById('2048-score').innerText = this.score;
+                document.getElementById('2048-best').innerText = Math.max(this.score, this.bestScore);
+            },
+
+            showGameOver() {
+                document.getElementById('modal-score').innerText = this.score;
+                this.modal.classList.remove('hidden');
+                void this.modal.offsetWidth;
+                this.modal.classList.remove('opacity-0');
+            },
+
+            hideModal() {
+                this.modal.classList.add('opacity-0');
+                setTimeout(() => this.modal.classList.add('hidden'), 300);
+            }
+        };
+
+        // Initialize Game
+        window.onload = () => game.init();
+
+    </script>
+</body>
+</html>
