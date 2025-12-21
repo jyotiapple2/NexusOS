@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ultimate Game Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Russo+One&display=swap');
+
+    :root{
+      --primary-bg:#0f172a;
+      --glass-border:rgba(255,255,255,.12);
+      --glass-bg:rgba(15,23,42,.70);
+
+      --neon-blue:#38bdf8;
+      --neon-green:#4ade80;
+      --neon-red:#ef4444;
+      --neon-purple:#c084fc;
+      --neon-amber:#f59e0b;
+
+      --glow-strong: 0 0 16px rgba(56,189,248,.35), 0 0 32px rgba(56,189,248,.18);
+      --glow-purple: 0 0 16px rgba(192,132,252,.35), 0 0 32px rgba(192,132,252,.18);
+      --glow-emerald: 0 0 16px rgba(74,222,128,.35), 0 0 32px rgba(74,222,128,.18);
+
+      --card-radius: 24px;
+      --ease-out: cubic-bezier(.16,1,.3,1);
+    }
+
+    *{ box-sizing:border-box; }
+    html, body { height:100%; }
+
+    body{
+      font-family:'Fredoka',sans-serif;
+      color:white;
+      overflow:hidden;
+      touch-action:none;
+      -webkit-tap-highlight-color:transparent;
+
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(192,132,252,.22), transparent 60%),
+                  radial-gradient(900px 500px at 90% 90%, rgba(56,189,248,.18), transparent 55%),
+                  linear-gradient(125deg, #0f172a, #1e1b4b, #1e293b);
+      background-size: 120% 120%;
+      animation: gradientBG 14s var(--ease-out) infinite;
+    }
+
+    /* ===== Ambient layers ===== */
+    .noise {
+      position: fixed; inset: 0;
+      pointer-events:none;
+      opacity:.06;
+      mix-blend-mode: overlay;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      animation: noiseShift 5s steps(2,end) infinite;
+    }
+    @keyframes noiseShift {
+      0% { transform: translate3d(0,0,0); }
+      50% { transform: translate3d(-2%, 1%, 0); }
+      100% { transform: translate3d(0,0,0); }
+    }
+
+    @keyframes gradientBG{
+      0%{ background-position:0% 50%; filter:saturate(1.02); }
+      50%{ background-position:100% 50%; filter:saturate(1.15); }
+      100%{ background-position:0% 50%; filter:saturate(1.02); }
+    }
+
+    /* ===== Global Animations (extended) ===== */
+    @keyframes fadeIn { from{ opacity:0; transform: translateY(10px) scale(.985);} to{ opacity:1; transform: translateY(0) scale(1);} }
+    @keyframes float { 0%{ transform: translateY(0);} 50%{ transform: translateY(-10px);} 100%{ transform: translateY(0);} }
+    @keyframes pop { 0%{ transform: scale(.55); opacity:0;} 80%{ transform: scale(1.08); opacity:1;} 100%{ transform: scale(1); opacity:1;} }
+    @keyframes slideDown { from{ transform: translateY(-100%); opacity:0;} to{ transform: translateY(0); opacity:1;} }
+
+    @keyframes glowPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(56,189,248,.25)) drop-shadow(0 0 22px rgba(56,189,248,.14)); }
+      50%      { filter: drop-shadow(0 0 18px rgba(56,189,248,.44)) drop-shadow(0 0 40px rgba(56,189,248,.18)); }
+    }
+    @keyframes neonFlicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .92; }
+      52% { opacity: 1; }
+      57% { opacity: .96; }
+      60% { opacity: 1; }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-140%) skewX(-18deg); opacity:0; }
+      25% { opacity:.25; }
+      55% { opacity:.15; }
+      100% { transform: translateX(140%) skewX(-18deg); opacity:0; }
+    }
+    @keyframes softScan {
+      0% { transform: translateY(-120%); opacity:0; }
+      15% { opacity:.18; }
+      50% { opacity:.10; }
+      100%{ transform: translateY(120%); opacity:0; }
+    }
+
+    /* Motion safety */
+    @media (prefers-reduced-motion: reduce){
+      * { animation: none !important; transition: none !important; }
+      body { background-size: 100% 100%; }
+    }
+
+    /* ===== Screens ===== */
+    .screen{
+      display:none;
+      height:100vh;
+      height:100dvh;
+      width:100vw;
+      flex-direction:column;
+      animation: fadeIn .45s var(--ease-out);
+      overflow-y:auto;
+      overflow-x:hidden;
+    }
+    .screen.active{ display:flex; }
+
+    /* ===== Dashboard Styles (same layout, upgraded effects) ===== */
+    .game-card{
+      position: relative;
+      border-radius: 1.5rem;
+      background: linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+
+      box-shadow:
+        0 6px 30px rgba(0,0,0,.22),
+        inset 0 0 0 1px rgba(255,255,255,.03);
+      transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s var(--ease-out), background .35s var(--ease-out);
+      will-change: transform;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    /* Energy sweep */
+    .game-card::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background: radial-gradient(800px 200px at var(--mx,50%) var(--my,50%), rgba(56,189,248,.22), transparent 60%),
+                  radial-gradient(700px 240px at calc(var(--mx,50%) + 20%) calc(var(--my,50%) + 10%), rgba(192,132,252,.18), transparent 58%);
+      opacity:0;
+      transition: opacity .35s var(--ease-out);
+      pointer-events:none;
+    }
+
+    /* Shimmer band */
+    .game-card::after{
+      content:"";
+      position:absolute;
+      top:-30%;
+      left:-70%;
+      width: 55%;
+      height: 160%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+      opacity:0;
+      pointer-events:none;
+      transform: translateX(-140%) skewX(-18deg);
+    }
+
+    .game-card:hover{
+      transform: translateY(-8px) scale(1.02);
+      background: linear-gradient(160deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.045) 100%);
+      border-color: rgba(56,189,248,.55);
+      box-shadow:
+        0 22px 55px rgba(0,0,0,.35),
+        0 0 0 1px rgba(56,189,248,.18),
+        0 0 42px rgba(56,189,248,.14);
+    }
+    .game-card:hover::before{ opacity: 1; }
+    .game-card:hover::after{
+      opacity: .9;
+      animation: shimmer 1.2s var(--ease-out) 1;
+    }
+    .game-card:active{
+      transform: translateY(-2px) scale(.99);
+    }
+
+    .glow-text{
+      text-shadow: 0 0 14px rgba(56,189,248,.55), 0 0 28px rgba(56,189,248,.25);
+      animation: neonFlicker 3.6s ease-in-out infinite;
+    }
+
+    /* Title glow */
+    .title-glow{
+      animation: glowPulse 2.8s ease-in-out infinite;
+    }
+
+    /* Floating orbs = same but a bit richer */
+    .orb {
+      filter: blur(40px);
+      opacity: .9;
+      transform: translateZ(0);
+    }
+
+    /* Icon container micro bounce */
+    .icon-tile{
+      transition: transform .35s var(--ease-out), filter .35s var(--ease-out);
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,.25));
+    }
+    .game-card:hover .icon-tile{
+      transform: translateY(-2px) scale(1.12) rotate(-.5deg);
+      filter: drop-shadow(0 18px 35px rgba(0,0,0,.35));
+    }
+
+    /* Soft scan overlay on entire dashboard */
+    .scanline{
+      position:absolute; inset:0;
+      pointer-events:none;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,.06), transparent);
+      mix-blend-mode: overlay;
+      opacity: .08;
+      animation: softScan 6.5s linear infinite;
+    }
+
+    /* ===== Sound UI (subtle, top-right) ===== */
+    .sound-panel{
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 50;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      padding:10px 12px;
+      border-radius: 16px;
+      background: rgba(2,6,23,.45);
+      border: 1px solid rgba(148,163,184,.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .sound-btn{
+      width: 40px; height: 40px;
+      border-radius: 14px;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(56,189,248,.14);
+      border: 1px solid rgba(56,189,248,.22);
+      transition: transform .2s var(--ease-out), background .2s var(--ease-out), box-shadow .2s var(--ease-out);
+      box-shadow: var(--glow-strong);
+      cursor: pointer;
+      user-select:none;
+    }
+    .sound-btn:hover{ transform: translateY(-1px) scale(1.03); background: rgba(56,189,248,.18); }
+    .sound-btn:active{ transform: scale(.98); }
+    .sound-muted{
+      background: rgba(148,163,184,.12) !important;
+      border-color: rgba(148,163,184,.18) !important;
+      box-shadow: 0 0 0 rgba(0,0,0,0) !important;
+    }
+    .sound-slider{
+      width: 110px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* ===== Tiny sparkles canvas (lightweight) ===== */
+    #sparkCanvas{
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      z-index: 0;
+      opacity: .55;
+      mix-blend-mode: screen;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="noise"></div>
+  <canvas id="sparkCanvas"></canvas>
+
+  <!-- Sound controls -->
+  <div class="sound-panel">
+    <div id="soundBtn" class="sound-btn" title="Sound on/off">
+      <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+    </div>
+    <input id="volume" class="sound-slider" type="range" min="0" max="100" value="55" />
+  </div>
+
+  <!-- ================= DASHBOARD SCREEN (HUB ONLY) ================= -->
+  <div id="dashboard-screen" class="screen active items-center justify-center p-6 relative">
+
+    <!-- Floating Elements Background (SAME placement) -->
+    <div class="absolute inset-0 overflow-hidden -z-10 pointer-events-none">
+      <div class="orb absolute top-[10%] left-[10%] w-64 h-64 bg-purple-600/25 rounded-full animate-[float_6s_ease-in-out_infinite]"></div>
+      <div class="orb absolute bottom-[10%] right-[10%] w-80 h-80 bg-blue-600/22 rounded-full animate-[float_8s_ease-in-out_infinite_reverse]"></div>
+      <div class="scanline"></div>
+    </div>
+
+    <!-- Title (SAME layout) -->
+    <div class="text-center mb-8 animate-[float_4s_ease-in-out_infinite] mt-auto md:mt-0 z-10">
+      <h1 class="title-glow text-6xl md:text-7xl font-black text-transparent bg-clip-text bg-gradient-to-br from-white via-sky-300 to-sky-500 drop-shadow-2xl"
+          style="font-family:'Russo One', sans-serif; -webkit-text-stroke:1px rgba(255,255,255,0.1);">
+        ARCADE<br><span class="text-5xl md:text-6xl text-purple-300">HUB</span>
+      </h1>
+      <p class="text-slate-300 mt-4 text-lg font-medium tracking-wide bg-slate-900/50 px-4 py-1 rounded-full inline-block backdrop-blur-sm border border-slate-700/50">
+        Select your challenge
+      </p>
+      <div class="mt-3 text-xs text-slate-400 opacity-80">
+        Tip: Tap any card — sounds + glow react
+      </div>
+    </div>
+
+    <!-- Cards Grid (SAME GRID / SAME STYLE) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mb-auto md:mb-0 z-10 pb-10">
+
+      <!-- Game Card 1: Memory -->
+      <div onclick="goTo('Memory.html')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition-opacity">
+          <i class="fas fa-brain text-9xl text-white transform rotate-12"></i>
+        </div>
+        <div class="icon-tile w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-sky-500/30">
+          <i class="fas fa-th"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Pattern Recall</h3>
+        <p class="text-sm text-slate-300">Test your visual memory. Watch, remember, repeat.</p>
+        <div class="mt-4 px-4 py-1 rounded-full bg-sky-500/20 border border-sky-500/30 text-sky-300 text-xs font-bold uppercase tracking-wider">Visual Memory</div>
+      </div>
+
+      <!-- Game Card 2: Math -->
+      <div onclick="goTo('Math.html')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition-opacity">
+          <i class="fas fa-calculator text-9xl text-white transform -rotate-12"></i>
+        </div>
+        <div class="icon-tile w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-400 to-indigo-600 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-purple-500/30">
+          <i class="fas fa-plus-minus"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Math Master</h3>
+        <p class="text-sm text-slate-300">Race against time. Solve equations from Grades 1-12.</p>
+        <div class="mt-4 px-4 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-xs font-bold uppercase tracking-wider">Logic & Speed</div>
+      </div>
+
+      <!-- Game Card 3: 2048 -->
+      <div onclick="goTo('2048.html')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition-opacity">
+          <i class="fas fa-border-all text-9xl text-white transform rotate-45"></i>
+        </div>
+        <div class="icon-tile w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-red-500 text-white flex items-center justify-center text-3xl mb-4 shadow-lg shadow-orange-500/30 font-['Russo_One']">
+          2048
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">2048 Classic</h3>
+        <p class="text-sm text-slate-300">Merge tiles to reach 2048. Slide to combine numbers!</p>
+        <div class="mt-4 px-4 py-1 rounded-full bg-orange-500/20 border border-orange-500/30 text-orange-300 text-xs font-bold uppercase tracking-wider">Strategy Puzzle</div>
+      </div>
+
+      <!-- Game Card 4: Logic Lock -->
+      <div onclick="goTo('LogicLock.html')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition-opacity">
+          <i class="fas fa-lock text-9xl text-white transform rotate-12"></i>
+        </div>
+        <div class="icon-tile w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-emerald-500/30">
+          <i class="fas fa-lock"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Logic Lock</h3>
+        <p class="text-sm text-slate-300">Unlock patterns and solve logic puzzles.</p>
+        <div class="mt-4 px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider">Brain Logic</div>
+      </div>
+
+      <!-- Game Card 5: Circuit Connect -->
+      <div onclick="goTo('CircuitConnect.html')" class="game-card group cursor-pointer rounded-3xl p-6 flex flex-col items-center text-center relative overflow-hidden">
+        <div class="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-25 transition-opacity">
+          <i class="fas fa-bolt text-9xl text-white transform -rotate-12"></i>
+        </div>
+        <div class="icon-tile w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-400 to-amber-500 text-white flex items-center justify-center text-4xl mb-4 shadow-lg shadow-yellow-500/30">
+          <i class="fas fa-bolt"></i>
+        </div>
+        <h3 class="text-2xl font-bold mb-2 text-white font-['Russo_One'] tracking-wide">Circuit Connect</h3>
+        <p class="text-sm text-slate-300">Connect circuits and complete the grid.</p>
+        <div class="mt-4 px-4 py-1 rounded-full bg-yellow-500/20 border border-yellow-500/30 text-yellow-300 text-xs font-bold uppercase tracking-wider">Circuit Puzzle</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    /* ============================
+       Arcade Sound Engine (WebAudio)
+       - Hover: soft "tick + sparkle"
+       - Click: punchy "zap + thump"
+       - Transition: rising "whoosh"
+       No external audio files needed.
+    ============================ */
+
+    let audioCtx = null;
+    let masterGain = null;
+    let isMuted = false;
+    let volume = 0.55;
+
+    const soundBtn = document.getElementById('soundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const volumeSlider = document.getElementById('volume');
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = volume;
+        masterGain.connect(audioCtx.destination);
+      }
+      // If suspended (mobile), resume on gesture
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function setMuted(m) {
+      isMuted = m;
+      if (masterGain) masterGain.gain.value = isMuted ? 0 : volume;
+      soundBtn.classList.toggle('sound-muted', isMuted);
+      soundIcon.className = isMuted ? "fa-solid fa-volume-xmark" : "fa-solid fa-volume-high";
+    }
+
+    volumeSlider.addEventListener('input', (e) => {
+      volume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+      if (masterGain && !isMuted) masterGain.gain.value = volume;
+    });
+
+    soundBtn.addEventListener('click', () => {
+      ensureAudio();
+      setMuted(!isMuted);
+      if (!isMuted) sfxClick(); else sfxHover();
+    });
+
+    // Small helpers
+    function now() { return audioCtx.currentTime; }
+
+    function makeOsc(type, freq, t0, t1, gainVal) {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gainVal, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t1);
+      o.connect(g);
+      g.connect(masterGain);
+      o.start(t0);
+      o.stop(t1);
+      return {o,g};
+    }
+
+    function makeNoise(t0, t1, gainVal, filterFreq=1800) {
+      const bufferSize = Math.floor(audioCtx.sampleRate * (t1 - t0));
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i=0;i<bufferSize;i++){
+        // pink-ish noise blend
+        data[i] = (Math.random()*2-1) * (0.6 + 0.4*(1 - i/bufferSize));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buffer;
+
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(filterFreq, t0);
+      bp.Q.setValueAtTime(1.6, t0);
+
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gainVal, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t1);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(masterGain);
+
+      src.start(t0);
+      src.stop(t1);
+    }
+
+    function sfxHover(){
+      if (isMuted) return;
+      ensureAudio();
+      const t0 = now();
+      // soft tick
+      makeOsc("triangle", 680, t0, t0 + 0.07, 0.07);
+      // sparkle
+      makeOsc("sine", 1320, t0 + 0.01, t0 + 0.09, 0.03);
+      makeNoise(t0 + 0.01, t0 + 0.07, 0.015, 2600);
+    }
+
+    function sfxClick(){
+      if (isMuted) return;
+      ensureAudio();
+      const t0 = now();
+      // punch (zap)
+      const o1 = audioCtx.createOscillator();
+      const g1 = audioCtx.createGain();
+      o1.type = "sawtooth";
+      o1.frequency.setValueAtTime(220, t0);
+      o1.frequency.exponentialRampToValueAtTime(90, t0 + 0.09);
+      g1.gain.setValueAtTime(0.0001, t0);
+      g1.gain.exponentialRampToValueAtTime(0.12, t0 + 0.01);
+      g1.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      o1.connect(g1); g1.connect(masterGain);
+      o1.start(t0); o1.stop(t0 + 0.13);
+
+      // bright click layer
+      makeOsc("square", 1200, t0 + 0.005, t0 + 0.07, 0.03);
+      makeNoise(t0, t0 + 0.10, 0.03, 1800);
+    }
+
+    function sfxTransition(){
+      if (isMuted) return;
+      ensureAudio();
+      const t0 = now();
+      // rising whoosh
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      const f = audioCtx.createBiquadFilter();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(240, t0);
+      o.frequency.exponentialRampToValueAtTime(720, t0 + 0.22);
+
+      f.type = "lowpass";
+      f.frequency.setValueAtTime(800, t0);
+      f.frequency.exponentialRampToValueAtTime(2800, t0 + 0.22);
+      f.Q.setValueAtTime(0.7, t0);
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.07, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+
+      o.connect(f); f.connect(g); g.connect(masterGain);
+      o.start(t0); o.stop(t0 + 0.25);
+
+      makeNoise(t0, t0 + 0.22, 0.02, 1400);
+    }
+
+    // Navigation wrapper (keeps your same links)
+    function goTo(url){
+      sfxClick();
+      sfxTransition();
+      // tiny delay for sound feel
+      setTimeout(() => { location.href = url; }, 85);
+    }
+
+    // Attach hover sound + pointer-reactive glow
+    const cards = Array.from(document.querySelectorAll('.game-card'));
+
+    let lastHoverAt = 0;
+    cards.forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const mx = ((e.clientX - r.left) / r.width) * 100;
+        const my = ((e.clientY - r.top) / r.height) * 100;
+        card.style.setProperty('--mx', mx + '%');
+        card.style.setProperty('--my', my + '%');
+      }, {passive:true});
+
+      card.addEventListener('pointerenter', () => {
+        const t = performance.now();
+        // throttle hover sound
+        if (t - lastHoverAt > 90) {
+          sfxHover();
+          lastHoverAt = t;
+        }
+      });
+    });
+
+    // Mobile unlock: first tap anywhere initializes audio
+    window.addEventListener('pointerdown', () => {
+      ensureAudio();
+    }, { once: true });
+
+    /* ============================
+       Sparkle Canvas (lightweight)
+    ============================ */
+    const canvas = document.getElementById('sparkCanvas');
+    const ctx = canvas.getContext('2d', { alpha: true });
+
+    function resize(){
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    window.addEventListener('resize', resize, {passive:true});
+    resize();
+
+    const sparks = [];
+    const MAX = 70;
+
+    function spawnSpark(){
+      if (sparks.length > MAX) sparks.shift();
+      sparks.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 0.6 + Math.random()*1.8,
+        a: 0.10 + Math.random()*0.22,
+        vx: (-0.15 + Math.random()*0.3),
+        vy: (-0.25 + Math.random()*0.5),
+        life: 140 + Math.random()*220,
+        hue: (Math.random() < 0.5) ? 200 : 280
+      });
+    }
+    for (let i=0;i<42;i++) spawnSpark();
+
+    function tick(){
+      ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+      for (let i=sparks.length-1;i>=0;i--){
+        const s = sparks[i];
+        s.life -= 1;
+        s.x += s.vx;
+        s.y += s.vy;
+
+        // wrap
+        if (s.x < -10) s.x = window.innerWidth + 10;
+        if (s.x > window.innerWidth + 10) s.x = -10;
+        if (s.y < -10) s.y = window.innerHeight + 10;
+        if (s.y > window.innerHeight + 10) s.y = -10;
+
+        const fade = Math.max(0, Math.min(1, s.life / 240));
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${s.hue}, 95%, 70%, ${s.a * fade})`;
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+        ctx.fill();
+
+        // tiny glow halo
+        ctx.beginPath();
+        ctx.fillStyle = `hsla(${s.hue}, 95%, 70%, ${0.03 * fade})`;
+        ctx.arc(s.x, s.y, s.r*6, 0, Math.PI*2);
+        ctx.fill();
+
+        if (s.life <= 0) sparks.splice(i,1);
+      }
+
+      // gentle respawn
+      if (sparks.length < 55) spawnSpark();
+      if (Math.random() < 0.20) spawnSpark();
+
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
