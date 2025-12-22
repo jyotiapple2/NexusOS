@@ -518,7 +518,7 @@
       });
     });
 
-    // Navigation function
+    // Navigation function (Modified for Back Button Glitch Fix)
     window.navigateTo = function(url) {
       sfxClick();
       // Visual feedback before navigate
@@ -528,6 +528,14 @@
         window.location.href = url;
       }, 500);
     };
+
+    // FIX: Restore visibility when returning via Back Button
+    window.addEventListener('pageshow', function(event) {
+      // Always ensure body is visible when the page is shown
+      // This handles both initial load and returning from history (bfcache)
+      document.body.style.opacity = '1';
+      document.body.style.transition = ''; // Remove transition to prevent delayed fade-in on back
+    });
 
     // Unlock audio context on first interaction (mobile policy)
     document.body.addEventListener('click', () => {
