@@ -1,0 +1,9 @@
+node_modules/
+digital-doctor-app/node_modules/
+digital-doctor-app/dist/
+digital-doctor-app/.astro/
+public-dist/
+.vercel/
+.DS_Store
+Thumbs.db
+*.log
