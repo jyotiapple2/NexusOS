@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111414"><title>Math Master · Ultimate Arcade</title>
+<style>:root{--accent:#ffadae;--ink:#854755}
+/* Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face{font-family:ArcadeDisplay;src:url(data:font/woff;base64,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) format("woff");font-weight:700;font-display:swap}
+:root{color-scheme:dark;--paper:#f1f0e9;--muted:#a4a9a8;--edge:#383d3c;--panel:#1a1e1e;--mono:ui-monospace,"Courier New",monospace;font-family:"Instrument Sans",Arial,Helvetica,sans-serif;color:var(--paper);background:#111414}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 82% -20%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 56%),#111414}
+button,input,a{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer;color:inherit;background:#252a29;border:1px solid #424846;border-radius:7px;padding:10px 14px;min-height:42px;touch-action:manipulation}
+button:hover,a.control:hover{border-color:var(--accent)}button:active{transform:translateY(1px)}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px;z-index:3}
+[hidden],.hidden{display:none!important}h1,h2,h3,p{margin:0}button,a{ -webkit-tap-highlight-color:transparent}
+.shell{width:min(1184px,100%);margin:auto;padding:0 clamp(15px,4vw,54px) 32px}
+.top{min-height:78px;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:15px;letter-spacing:-.04em;font-weight:850}.brand svg{width:29px;height:29px}.brand small{font-size:inherit;font-weight:500;color:#b8bcb8}
+.tools{display:flex;align-items:center;gap:8px}.control,.subtle{background:transparent;border:1px solid var(--edge);padding:9px 13px;border-radius:50px;font:600 12px var(--mono);letter-spacing:.01em;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px}
+.control svg{width:16px;height:16px}
+.intro{padding:clamp(26px,5vw,62px) 0 clamp(24px,3vw,36px)}.eyebrow,.metric small,.caption,.mini{font:650 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.12em}.eyebrow{color:var(--accent);display:flex;align-items:center;gap:9px}.eyebrow::before{content:"";width:20px;height:3px;background:var(--accent)}h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.075em;margin-top:10px;font-weight:780}.intro p,.desc,.guide li,.hint{color:#b7bcba;font-size:15px;line-height:1.5}.intro p{margin-top:13px}
+.station{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,.8fr);gap:20px;align-items:start}
+.console,.guide,.card,dialog{border:1px solid var(--edge);border-radius:14px;background:var(--panel)}.console{overflow:hidden}
+.hud{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding:12px clamp(12px,3vw,24px);gap:14px 24px;align-items:center;background:#202423}.metric{display:grid;gap:2px}.metric small,.caption{color:var(--muted)}.metric b{font:650 20px var(--mono);font-variant-numeric:tabular-nums}.hud .actions{margin-left:auto;display:flex;gap:5px}.hud button{padding:7px 9px;min-height:36px;font-size:12px}
+.stage{padding:clamp(12px,2.8vw,30px);position:relative;background:radial-gradient(#ffffff0e .8px,transparent .8px) 0 0/12px 12px}.stage h2,dialog h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;line-height:1.1}.stage h2{margin-bottom:14px}.hint{min-height:1.4em;padding:12px 4px 0;text-align:center;font-size:13px}.guide{overflow:hidden}.art{display:block;width:100%;height:auto}.guide .art{max-height:200px;background:var(--ink)}.guide .notes{padding:22px}.guide h2{font-size:19px;letter-spacing:-.04em}.guide ol{padding-left:22px;margin:14px 0 0}.guide li{padding:4px 0 4px 3px;font-size:14px}.guide li::marker{font:12px var(--mono);color:var(--accent)}
+.primary{background:var(--accent);color:#141817;border:0;font-weight:750;min-height:44px}.primary:hover{filter:brightness(1.08)}.stack{display:grid;gap:10px}
+dialog{width:min(400px,calc(100% - 28px));padding:26px;color:var(--paper);box-shadow:0 24px 90px #0008}dialog::backdrop{background:#070a0ae0}dialog[open]{animation:enter .18s ease-out}dialog h2{margin:10px 0 16px}dialog p{line-height:1.6;color:var(--muted);margin-bottom:20px}dialog .settings-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}input{accent-color:var(--accent)}input[type=range]{max-width:52%}input[type=checkbox]{width:20px;height:20px}dialog button{width:100%;margin-top:13px}.board{display:grid;margin:auto;gap:5px;padding:6px;border:1px solid #434947;background:#101413;border-radius:10px}.board button{min-height:0;min-width:0;padding:0;position:relative;aspect-ratio:1;border-radius:5px}.board button:focus-visible{outline-offset:-3px}
+@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes impact{50%{transform:scale(1.09)}}@keyframes reveal{from{opacity:.5;scale:.9}to{opacity:1;scale:1}}
+.flash{animation:impact .22s ease-out}.status{margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:650 12px var(--mono);color:var(--accent)}
+@media(max-width:720px){.station{grid-template-columns:1fr}.guide .art{display:none}.top{min-height:61px}.intro{padding:24px 0 20px}.guide .notes{padding:16px}.station{gap:12px}.guide ol{margin-top:6px}.guide li{padding-block:2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+h1,h2,.brand,.card-info h2{font-family:ArcadeDisplay,Arial,sans-serif;font-weight:700}
+.art .artifact{transform-origin:center;transform-box:fill-box}
+.game-card:is(:hover,:focus-visible) .artifact{animation:lift 3s ease-in-out infinite}
+@keyframes lift{50%{transform:translateY(-4px)}}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
+@media(max-width:370px){.brand{gap:5px;font-size:13px}.control{padding:8px;gap:4px}.tools{gap:4px}.hud{gap:10px}.metric b{font-size:17px}}
+
+.personal-best{border-top:1px solid var(--edge);margin-top:16px;padding-top:14px;color:var(--accent);font:600 12px var(--mono)}
+body:has(#paused[open],#settings[open]) #mem-board{visibility:hidden}
+
+.backlink{display:block;margin:15px auto 0;text-align:center;text-decoration:underline;font-size:14px}
+#math-menu,#math-play-area{max-width:475px;margin:0 auto}.difficulty{display:grid;position:relative;grid-template-columns:1fr auto;text-align:left;gap:5px;padding:14px 16px;background:#292b29}.difficulty b{font-size:18px}.difficulty small{color:#b9bcba;font:12px var(--mono);grid-column:1}.difficulty span{grid-column:2;grid-row:1/3;align-self:center;color:var(--accent)}.expression{text-align:center;padding:clamp(28px,4vw,48px) 0}.stage .expression h2{margin:10px 0;font:bold clamp(26px,4vw,46px) var(--mono);letter-spacing:-.07em}.time-track{height:4px;background:#424541;border-radius:4px;overflow:hidden}.time-track i{display:block;height:100%;background:var(--accent);transform-origin:left center}.urgent{color:#ffab98}#math-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.math-btn{display:flex;align-items:center;gap:12px;padding:14px;font:700 22px var(--mono)}.math-btn small{font-size:11px;color:#b2b8b4;border:1px solid #646966;border-radius:3px;padding:3px}.math-btn.correct{background:#364c36}.math-btn.wrong{background:#563d3a}
+</style></head>
+<body data-record="ua.math" data-pitch="392" data-wave="triangle"><div class="shell"><header class="top"><a class="brand" href="Ultimate-Arcade.html" aria-label="Ultimate Arcade game library"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#c7f981"/><path d="m4 22 8-15h6l-8 15zm10 0 6-11 8 14h-6l-2-4-1 1z" fill="#172018"/></svg><span>Ultimate <small>Arcade</small></span></a><div class="tools"><a class="control" href="Ultimate-Arcade.html">← Library</a><button id="audio" class="control"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 8q5 4 0 8m3-11q8 7 0 14"/></svg> Sound</button></div></header><main><div class="intro"><div class="eyebrow">Timed arithmetic</div><h1>Math Master</h1><p>Solve as many questions as you can in sixty seconds.</p></div><div class="station"><section class="console" aria-label="Math Master game"><div class="hud"><div class="metric"><small>Time</small><b id="math-timer">60</b></div><div class="metric"><small>Score</small><b id="math-score">0</b></div><div class="actions"><button id="pause">Pause</button></div></div><div class="stage"><div id="math-menu"><h2>Select difficulty</h2><div class="stack"><button class="difficulty" data-diff="easy"><b>Elementary</b><small>Grades 1–5 · Arithmetic</small><span>→</span></button><button class="difficulty" data-diff="medium"><b>Middle school</b><small>Grades 6–8 · Order of operations</small><span>→</span></button><button class="difficulty" data-diff="hard"><b>High school</b><small>Grades 9–12 · Algebra & powers</small><span>→</span></button></div></div><div id="math-play-area" hidden><div class="time-track"><i id="time-bar"></i></div><div class="expression"><span class="caption" id="question-no">Question</span><h2 id="math-question"></h2></div><div id="math-options"></div><p id="math-status" class="hint" role="status"></p></div></div></section><aside class="guide"><svg class="art" viewBox="0 0 420 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="dotsMath" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#17211e" opacity=".25"/></pattern></defs><rect width="420" height="200" fill="#854755"/><path d="M-30 200 190 0h125L95 200Z" fill="#ffadae" opacity=".12"/><rect width="420" height="200" fill="url(#dotsMath)"/><ellipse cx="210" cy="115" rx="161" ry="56" fill="none" stroke="#ffadae" opacity=".25" stroke-width=".8"/><ellipse cx="210" cy="115" rx="177" ry="66" fill="none" stroke="#ffadae" opacity=".25" stroke-width=".8"/><ellipse cx="210" cy="115" rx="193" ry="76" fill="none" stroke="#ffadae" opacity=".25" stroke-width=".8"/><g class="artifact"><polygon points="72.8,93.0 210.0,155.0 210.0,167.0 72.8,105.0" fill="#17211f" /><polygon points="347.2,93.0 210.0,155.0 210.0,167.0 347.2,105.0" fill="#101716" /><polygon points="210.0,31.0 347.2,93.0 210.0,155.0 72.8,93.0" fill="#25302d" stroke="#101817" stroke-width=".7"/><polygon points="171.6,46.7 210.0,64.0 210.0,74.0 171.6,56.7" fill="#48524a" /><polygon points="248.4,46.7 210.0,64.0 210.0,74.0 248.4,56.7" fill="#854755" /><polygon points="210.0,29.3 248.4,46.7 210.0,64.0 171.6,46.7" fill="#ffadae" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 210.0 46.46666666666667)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#23312b">+</text></g><polygon points="212.9,71.3 251.3,88.7 251.3,92.7 212.9,75.3" fill="#293630" /><polygon points="289.8,71.3 251.3,88.7 251.3,92.7 289.8,75.3" fill="#1d2623" /><polygon points="251.3,54.0 289.8,71.3 251.3,88.7 212.9,71.3" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 251.33333333333334 71.13333333333333)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">7</text></g><polygon points="254.2,90.0 292.7,107.4 292.7,111.4 254.2,94.0" fill="#293630" /><polygon points="331.1,90.0 292.7,107.4 292.7,111.4 331.1,94.0" fill="#1d2623" /><polygon points="292.7,72.6 331.1,90.0 292.7,107.4 254.2,90.0" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 292.66666666666663 89.8)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">×</text></g><polygon points="130.2,71.3 168.7,88.7 168.7,92.7 130.2,75.3" fill="#293630" /><polygon points="207.1,71.3 168.7,88.7 168.7,92.7 207.1,75.3" fill="#1d2623" /><polygon points="168.7,54.0 207.1,71.3 168.7,88.7 130.2,71.3" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 168.66666666666666 71.13333333333333)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">3</text></g><polygon points="171.6,84.0 210.0,101.4 210.0,111.4 171.6,94.0" fill="#48524a" /><polygon points="248.4,84.0 210.0,101.4 210.0,111.4 248.4,94.0" fill="#854755" /><polygon points="210.0,66.6 248.4,84.0 210.0,101.4 171.6,84.0" fill="#ffadae" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 210.0 83.8)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#23312b">=</text></g><polygon points="212.9,108.7 251.3,126.0 251.3,130.0 212.9,112.7" fill="#293630" /><polygon points="289.8,108.7 251.3,126.0 251.3,130.0 289.8,112.7" fill="#1d2623" /><polygon points="251.3,91.3 289.8,108.7 251.3,126.0 212.9,108.7" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 251.33333333333331 108.46666666666665)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">9</text></g><polygon points="88.9,90.0 127.3,107.4 127.3,111.4 88.9,94.0" fill="#293630" /><polygon points="165.8,90.0 127.3,107.4 127.3,111.4 165.8,94.0" fill="#1d2623" /><polygon points="127.3,72.6 165.8,90.0 127.3,107.4 88.9,90.0" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 127.33333333333334 89.8)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">÷</text></g><polygon points="130.2,108.7 168.7,126.0 168.7,130.0 130.2,112.7" fill="#293630" /><polygon points="207.1,108.7 168.7,126.0 168.7,130.0 207.1,112.7" fill="#1d2623" /><polygon points="168.7,91.3 207.1,108.7 168.7,126.0 130.2,108.7" fill="#41534e" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 168.66666666666669 108.46666666666665)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#b6cabd">2</text></g><polygon points="171.6,121.3 210.0,138.7 210.0,148.7 171.6,131.3" fill="#48524a" /><polygon points="248.4,121.3 210.0,138.7 210.0,148.7 248.4,131.3" fill="#854755" /><polygon points="210.0,104.0 248.4,121.3 210.0,138.7 171.6,121.3" fill="#ffadae" stroke="#101817" stroke-width=".7"/><g transform="matrix(1 .45 -1 .45 210.0 121.13333333333331)"><text text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="22" font-weight="bold" fill="#23312b">−</text></g></g><g stroke="#ffadae" opacity=".6"><path d="M12 22v-8h8m380 0h8v8M12 178v8h8m380 0h8v-8" fill="none"/></g></svg><div class="notes"><h2>How to play</h2><ol><li>Choose a difficulty, then click an answer or press its number key (1–4).</li><li>Earn 10, 20 or 30 points per correct answer, depending on difficulty.</li><li>A wrong choice costs five seconds. Choose again while time remains.</li></ol><p id="personal-best" class="personal-best" hidden data-unit="Best score"></p></div></aside></div></main></div><dialog id="settings" aria-labelledby="sound-title"><div class="eyebrow">Arcade controls</div><h2 id="sound-title">Sound settings</h2><label class="settings-row">Master volume<input type="range" min="0" max="100" id="volume"></label><label class="settings-row">Sound effects<input type="checkbox" id="sfx"></label><label class="settings-row">Mute all audio<input type="checkbox" id="mute"></label><form method="dialog"><button class="primary">Done</button></form></dialog><dialog id="result" aria-labelledby="result-title"><div class="eyebrow">Session result</div><h2 id="result-title"></h2><p id="result-detail"></p><button id="result-next" class="primary"></button><a class="backlink" href="Ultimate-Arcade.html">Return to library</a></dialog><dialog id="paused" aria-labelledby="pause-title"><h2 id="pause-title">Game paused</h2><form method="dialog"><button class="primary">Resume game</button></form></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch {} }
+};
+const recordKey = document.body.dataset.record;
+let personalBest=Math.max(0,Number(store.get(recordKey,0))||0);
+function showRecord(){
+  const el=$('personal-best');
+  if(el && personalBest){el.hidden=false;el.textContent=el.dataset.unit+' · '+personalBest;}
+}
+function record(value) {
+  if(value<=personalBest)return;
+  personalBest=value;store.set(recordKey,value);showRecord();
+}
+showRecord();
+function shuffled(values) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+function pulse(el) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    el.animate([{scale:1},{scale:1.09},{scale:1}], {duration:190});
+}
+// A single game clock freezes pending transitions and deadlines together.
+const clock = {
+  jobs: new Map(), blockers: new Set(), elapsedPause: 0, stoppedAt: 0,
+  now() { return (this.blockers.size ? this.stoppedAt : performance.now()) - this.elapsedPause; },
+  after(ms, fn) {
+    const job = {due:this.now()+ms, fn};
+    this.jobs.set(job, job);
+    if (!this.blockers.size) this.arm(job);
+    return job;
+  },
+  arm(job) {
+    job.id = setTimeout(() => { this.jobs.delete(job); job.fn(); }, Math.max(0,job.due-this.now()));
+  },
+  clear() { for (const job of this.jobs.keys()) clearTimeout(job.id); this.jobs.clear(); },
+  block(reason, on) {
+    const before = this.blockers.size;
+    if (on) this.blockers.add(reason); else this.blockers.delete(reason);
+    if (!before && this.blockers.size) {
+      this.stoppedAt = performance.now();
+      for (const job of this.jobs.keys()) clearTimeout(job.id);
+    } else if (before && !this.blockers.size) {
+      this.elapsedPause += performance.now()-this.stoppedAt;
+      for (const job of this.jobs.keys()) this.arm(job);
+    }
+  }
+};
+const sound = {
+  ctx:null, master:null, effects:null, voices:0,last:0,
+  enabled:store.get('ua.sfx','on')==='on', muted:store.get('ua.mute','off')==='on',
+  volume:Math.max(0,Math.min(1,Number(store.get('ua.volume',.55)) || 0)),
+  unlock() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    if (!this.ctx) {
+      try {this.ctx = new Audio();} catch {return;} this.master=this.ctx.createGain();
+      this.effects=this.ctx.createGain();this.effects.connect(this.master);
+      const limiter=this.ctx.createDynamicsCompressor();
+      this.master.connect(limiter); limiter.connect(this.ctx.destination); this.adjust();
+    }
+    if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{});
+  },
+  adjust() { if(this.master){this.master.gain.setTargetAtTime(this.muted?0:this.volume,this.ctx.currentTime,.015);this.effects.gain.setTargetAtTime(this.enabled?1:0,this.ctx.currentTime,.015);} },
+  play(kind) {
+    if(!this.ctx || this.muted || !this.enabled || document.hidden || this.voices>=16) return;
+    const ctx=this.ctx, now=ctx.currentTime, root=Number(document.body.dataset.pitch);
+    const notes=({win:[1,1.25,1.5,2],over:[.8,.6,.4],wrong:[.55,.49],merge:[1,1.5],correct:[1.25,1.68],warning:[1.8],scan:[.8,1.6],power:[.75,1,1.5],slide:[.85],tap:[1]})[kind]||[1];
+    if(this.voices+notes.length>16 || (kind==='tap' && now-this.last<.035)) return;
+    this.last=now;
+    notes.forEach((ratio,i)=>{
+      const t=now+i*.065, len=kind==='tap'?.075:kind==='win'?.34:.19;
+      const osc=ctx.createOscillator(), env=ctx.createGain(), filter=ctx.createBiquadFilter();
+      osc.type=kind==='wrong'?'sawtooth':document.body.dataset.wave;
+      osc.frequency.setValueAtTime(root*ratio*(kind==='slide'?.65:1.04),t);
+      osc.frequency.exponentialRampToValueAtTime(root*ratio,t+len*.7);
+      filter.type='lowpass';filter.frequency.setValueAtTime(root*ratio*5,t);
+      filter.frequency.exponentialRampToValueAtTime(root*ratio*1.2,t+len);
+      env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.135,t+.009);
+      env.gain.exponentialRampToValueAtTime(.0001,t+len);
+      osc.connect(filter);filter.connect(env);env.connect(this.effects);
+      this.voices++;osc.onended=()=>{this.voices--;osc.disconnect();filter.disconnect();env.disconnect();};
+      osc.start(t);osc.stop(t+len+.01);
+    });
+  }
+};
+for(const event of ['pointerdown','keydown']) document.addEventListener(event,()=>sound.unlock(),{once:true,capture:true});
+document.addEventListener('visibilitychange',()=>clock.block('hidden',document.hidden));
+const settings=$('settings');
+$('audio').onclick=()=>{clock.block('settings',true);settings.showModal();};
+settings.addEventListener('close',()=>clock.block('settings',false));
+$('volume').value=Math.round(sound.volume*100); $('mute').checked=sound.muted; $('sfx').checked=sound.enabled;
+$('volume').oninput=e=>{sound.volume=Number(e.target.value)/100;store.set('ua.volume',sound.volume);sound.adjust();};
+$('volume').onchange=()=>sound.play('tap');
+$('mute').onchange=e=>{sound.muted=e.target.checked;store.set('ua.mute',sound.muted?'on':'off');sound.adjust();};
+$('sfx').onchange=e=>{sound.enabled=e.target.checked;store.set('ua.sfx',sound.enabled?'on':'off');sound.adjust();sound.play('tap');};
+if($('pause')) $('pause').onclick=()=>{clock.block('manual',true);$('paused').showModal();};
+if($('paused')) $('paused').addEventListener('close',()=>clock.block('manual',false));
+function finish(title, detail, label, action) {
+  const dialog=$('result');
+  $('result-title').textContent=title;$('result-detail').textContent=detail;
+  $('result-next').textContent=label;
+  $('result-next').onclick=()=>{dialog.close();action();};
+  if(!dialog.open) dialog.showModal();
+}
+if($('result')) $('result').addEventListener('cancel',e=>e.preventDefault());
+function playingKeys(e) {return !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]') && !document.hidden;}
+function gridKeys(board, columns) {
+  board.addEventListener('keydown',e=>{
+    const cols=columns(), offset={ArrowUp:-cols,ArrowDown:cols,ArrowLeft:-1,ArrowRight:1}[e.key];
+    if(!offset) return;
+    const cells=[...board.children], i=cells.indexOf(document.activeElement);
+    if(i<0) return;
+    e.preventDefault();
+    const next=i+offset;
+    if(next>=0 && next<cells.length && (Math.abs(offset)!==1 || Math.floor(i/cols)===Math.floor(next/cols))) cells[next].focus();
+  });
+}
+
+const game={
+  score:0,active:false,locked:false,question:0,attempts:0,solved:0,
+  resetMenu(){
+    clock.clear();this.active=false;$('math-play-area').hidden=true;$('math-menu').hidden=false;
+    $('math-timer').textContent=60;$('math-timer').classList.remove('urgent');$('math-score').textContent=0;$('pause').hidden=true;
+  },
+  startGame(diff){
+    clock.clear();this.difficulty=diff;this.score=this.question=this.attempts=this.solved=0;
+    this.active=true;this.lastSecond=null;this.deadline=clock.now()+60000;
+    $('math-menu').hidden=true;$('math-play-area').hidden=false;$('pause').hidden=false;
+    $('math-score').textContent=0;sound.play('tap');this.nextQuestion();this.tick();
+  },
+            generateQuestion() {
+                let q = "", a = 0;
+                const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+                
+                if (this.difficulty === 'easy') {
+                    // Grades 1-5
+                    const type = r(0, 2); 
+                    const n1 = r(1, 20); const n2 = r(1, 20);
+                    if(type === 0) { q = `${n1} + ${n2}`; a = n1 + n2; }
+                    else if(type === 1) { q = `${Math.max(n1,n2)} - ${Math.min(n1,n2)}`; a = Math.max(n1,n2) - Math.min(n1,n2); }
+                    else { const m1=r(2,9), m2=r(2,9); q = `${m1} × ${m2}`; a=m1*m2; }
+                } 
+                else if (this.difficulty === 'medium') {
+                    // Grades 6-8
+                    const type = r(0, 2);
+                    if(type === 0) { const n1=r(10,30), n2=r(2,9); q=`${n1} × ${n2}`; a=n1*n2; }
+                    else if(type === 1) { const n2=r(3,12), ans=r(5,15); q=`${n2*ans} ÷ ${n2}`; a=ans; }
+                    else { const n1=r(2,10), n2=r(2,10), n3=r(1,20); q=`${n1} × ${n2} + ${n3}`; a=(n1*n2)+n3; }
+                } 
+                else {
+                    // Grades 9-12
+                    const type = r(0, 3);
+                    if(type === 0) { const x=r(2,12); q=`x² = ${x*x}, x > 0`; a=x; }
+                    else if(type === 1) { const x=r(2,15), c=r(1,20); q=`2x + ${c} = ${(2*x)+c}`; a=x; }
+                    else if(type === 2) { const n=r(2,5), p=r(2,3); q=`${n} ^ ${p}`; a=Math.pow(n,p); }
+                    else { const n1=r(10,50), n2=r(10,50), n3=r(5,15); q=`${n1} + ${n2} - ${n3}`; a = n1 + n2 - n3; }
+                }
+                return { q, a };
+            },
+
+  nextQuestion(){
+    if(!this.active)return;
+    this.locked=false;this.question++;
+    const data=this.generateQuestion();this.correctAnswer=data.a;
+    $('question-no').textContent='Question '+this.question+' / '+this.difficulty;
+    $('math-question').textContent=data.q.replace(/ \^ ([23])/,(_,n)=>n==='2'?'²':'³');
+    const offsets=[-7,-5,-3,-2,-1,1,2,3,5,7];
+    const choices=shuffled([data.a,...shuffled(offsets.map(v=>v+data.a).filter(v=>v>=0)).slice(0,3)]);
+    const turn=this.question;
+    $('math-options').replaceChildren(...choices.map((value,i)=>{
+      const btn=document.createElement('button');btn.className='math-btn';btn.dataset.value=value;
+      btn.innerHTML='<small>'+(i+1)+'</small><b>'+value+'</b>';btn.onclick=()=>{if(this.question===turn && btn.isConnected)this.handleAnswer(btn,value);};return btn;
+    }));
+    $('math-status').textContent='Choose an answer · Keys 1–4';
+  },
+  updateTime(){
+    const ms=Math.max(0,this.deadline-clock.now()),secs=Math.ceil(ms/1000);
+    $('time-bar').style.transform='scaleX('+ms/60000+')';
+    if(this.lastSecond!==secs){
+      $('math-timer').textContent=secs;$('math-timer').classList.toggle('urgent',secs<=10);
+      if(secs<=5 && secs>0)sound.play('warning');this.lastSecond=secs;
+    }
+    if(!ms){this.gameOver();return false;}return true;
+  },
+  tick(){if(this.active && this.updateTime())clock.after(100,()=>this.tick());},
+  handleAnswer(btn,value){
+    if(!this.active||clock.blockers.size||this.locked||btn.disabled||!this.updateTime())return;
+    this.attempts++;
+    if(value===this.correctAnswer){
+      this.locked=true;this.solved++;const points={easy:10,medium:20,hard:30}[this.difficulty];this.score+=points;
+      record(this.score);$('math-score').textContent=this.score;pulse($('math-score'));btn.classList.add('correct');
+      btn.lastChild.textContent+=' ✓';$('math-status').textContent='Correct · +'+points+' points';sound.play('correct');
+      clock.after(230,()=>{if(this.active&&this.updateTime())this.nextQuestion();});
+    }else{
+      btn.disabled=true;btn.classList.add('wrong');btn.lastChild.textContent+=' ×';sound.play('wrong');this.deadline-=5000;
+      $('math-status').textContent='Incorrect · −5 seconds. Try another answer.';this.updateTime();
+    }
+  },
+  gameOver(){
+    if(!this.active)return;clock.clear();this.active=false;this.locked=true;sound.play('over');
+    finish('Time’s up',this.score+' points · '+this.solved+' solved · '+this.attempts+' attempts.','Play again',()=>this.resetMenu());
+  }
+};
+document.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>game.startGame(b.dataset.diff));
+document.addEventListener('keydown',e=>{if(playingKeys(e)&&!e.repeat&&game.active&&/^[1-4]$/.test(e.key))$('math-options').children[Number(e.key)-1].click();});
+game.resetMenu();
+
+</script></body></html>
